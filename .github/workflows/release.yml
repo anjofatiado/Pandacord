@@ -168,7 +168,7 @@ jobs:
           release_files=(
             publish/desktop.asar
             publish/PandacordInstaller.exe
-            publish/ByaFluxInstallerCli.exe
+            publish/PandacordInstallerCli.exe
             publish/LICENSE
             publish/PandacordInstallerCli-Linux-x86_64
             publish/PandacordInstallerCli-Linux-aarch64
