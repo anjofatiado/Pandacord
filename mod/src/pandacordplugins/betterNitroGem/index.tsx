@@ -22,7 +22,7 @@ let restore: (() => void) | undefined;
 export default definePlugin({
   name: "BetterNitroGem",
   description: "Substitui as badges de Boost por gemas animadas, incluindo as do FakeBadges.",
-  authors: [{ name: "Haru", id: 1227436212982251533n }],
+  authors: [{ name: "Mottz", id: ID__EXAMPLEn }],
   enabledByDefault: false,
   dependencies: ["BadgeAPI"],
   settingsAboutComponent: () => (
