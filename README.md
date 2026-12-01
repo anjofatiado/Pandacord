@@ -11,14 +11,14 @@
 <sub></sub></p>
 
 <p>
-  <a href="https://github.com/SEU_USUARIO/Pandacord/releases/latest">
+  <a href="https://github.com/anjofatiado/Pandacord/releases/latest">
     <img src="https://img.shields.io/github/v/release/anjofatiado/Pandacord?style=for-the-badge&color=89CFF0&labelColor=0a1230" alt="Última versão">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-4aa3ff?style=for-the-badge&labelColor=0a1230" alt="Licença GPL-3.0">
   </a>
-  <a href="https://github.com/SEU_USUARIO/Pandacord/stargazers">
-    <img src="https://img.shields.io/github/stars/SEU_USUARIO/Pandacord?style=for-the-badge&color=89CFF0&labelColor=0a1230" alt="Estrelas">
+  <a href="https://github.com/anjofatiado/Pandacord/stargazers">
+    <img src="https://img.shields.io/github/stars/anjofatiado/Pandacord?style=for-the-badge&color=89CFF0&labelColor=0a1230" alt="Estrelas">
   </a>
   <img src="https://img.shields.io/badge/pnpm-ready-4aa3ff?style=for-the-badge&logo=pnpm&logoColor=white&labelColor=0a1230" alt="pnpm">
 </p>
