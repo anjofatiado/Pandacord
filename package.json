@@ -2,7 +2,7 @@
     "name": "pandacord-dev",
     "version": "0.1.00",
     "private": true,
-    "description": "Pandacord: comandos de desenvolvimento na raiz do projeto",
+    "description": "Pandacord: comandos de desenvolvimento na raiz.",
     "scripts": {
         "postinstall": "node scripts/dev.mjs install",
         "build": "node scripts/dev.mjs build",
