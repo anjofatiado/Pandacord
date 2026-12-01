@@ -1,9 +1,4 @@
-lockfileVersion: '9.0'
-
-settings:
-  autoInstallPeers: true
-  excludeLinksFromLockfile: false
-
-importers:
-
-  .: {}
+{
+  "mod": "87dcb6a316a00616a99495f508b11b12b68c064a",
+  "installer": "85253536d5c7f5e418fac344914261c316a3717d"
+}
