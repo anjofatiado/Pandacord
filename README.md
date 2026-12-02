@@ -5,7 +5,7 @@
 <br>
 <br>
 
-<h1>🐼 Pandacord</h1>
+<h1>Pandacord</h1>
 
 <p><b>Um mod para Discord fofo, rápido e fácil de instalar.</b><br>
 <sub></sub></p>
