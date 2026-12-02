@@ -48,7 +48,6 @@ O **Pandacord** adiciona recursos e personalização ao seu cliente do Discord.
         <li>Instalador próprio, sem dor de cabeça</li>
         <li>Atualizações acompanhando o projeto original</li>
         <li>Visual estiloso</li>
-        <li><i></i></li>
       </ul>
     </td>
     <td width="50%" valign="top">
