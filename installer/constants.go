@@ -11,14 +11,14 @@ import (
 	"image/color"
 )
 
-const ReleaseUrl = "https://api.github.com/repos/" + ByaFluxRepository + "/releases/latest"
+const ReleaseUrl = "https://api.github.com/repos/" + PandacordRepository + "/releases/latest"
 const ReleaseUrlFallback = ReleaseUrl
 const InstallerReleaseUrl = ReleaseUrl
 const InstallerReleaseUrlFallback = ReleaseUrl
 
-var UserAgent = "ByaFluxInstaller/" + buildinfo.InstallerGitHash
+var UserAgent = "PandacordInstaller/" + buildinfo.InstallerGitHash
 
-const SupportUrl = "https://github.com/" + ByaFluxRepository + "/issues"
+const SupportUrl = "https://github.com/" + PandacordRepository + "/issues"
 
 var (
 	DiscordGreen        = color.RGBA{0, 133, 69, 0xff}
