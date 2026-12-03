@@ -4,7 +4,7 @@ package main
 
 import "fmt"
 
-// Define a função que estava faltando para o modo CLI
-func reportPandacordInstall(err error) {
-    fmt.Println("[CLI] Erro na instalação:", err)
+// Define a função sem argumentos para bater com o patcher.go
+func reportPandacordInstall() {
+    fmt.Println("[CLI] Erro na instalação do Pandacord. Verifique os logs.")
 }
