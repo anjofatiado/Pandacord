@@ -1,4 +1,5 @@
 name: Publicar PandaCord
+
 on:
   push:
     branches: [main]
@@ -6,27 +7,52 @@ on:
     paths:
       - package.json
       - mod/package.json
+  
+  pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: Pandacord-${{ github.ref }}
-  cancel-in-progress: false
+ 
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   mod:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+
+      - name: Verificar versões
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          mod_version="$(node -p "require('./mod/package.json').version")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$version" = "$mod_version"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+          cache: pnpm
+          cache-dependency-path: mod/pnpm-lock.yaml
+
       - run: node scripts/configure.mjs
-      - run: npm install --global pnpm@12.18.0
       - run: pnpm --dir mod install --frozen-lockfile
       - run: pnpm --dir mod testTsc
       - run: pnpm --dir mod buildStandalone
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: mod
@@ -34,8 +60,11 @@ jobs:
             mod/dist/desktop.asar
             mod/LICENSE
           if-no-files-found: error
+          retention-days: 7
+
   installer:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@v6
@@ -54,6 +83,7 @@ jobs:
         working-directory: installer
         shell: msys2 {0}
         run: |
+          set -euo pipefail
           go mod download
           go test -tags cli ./...
           go install github.com/tc-hib/go-winres@d743268d7ea168077ddd443c4240562d4f5e8c3e
@@ -72,9 +102,12 @@ jobs:
           name: installers
           path: installer/PandacordInstaller*.exe
           if-no-files-found: error
+          retention-days: 7
+
   linux:
     needs: [mod]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
@@ -89,7 +122,7 @@ jobs:
         with:
           name: mod
           path: linux-bundle
-      - name: Test and build stable Linux installers
+      - name: Testar e compilar instaladores Linux
         working-directory: installer
         run: |
           set -euo pipefail
@@ -99,9 +132,9 @@ jobs:
           for target in amd64:x86_64 arm64:aarch64; do
             CGO_ENABLED=0 GOOS=linux GOARCH="${target%:*}" go build -tags cli -ldflags "-s -w -X equilotl/buildinfo.InstallerGitHash=$GITHUB_SHA -X equilotl/buildinfo.InstallerTag=v$version" -o "../linux-installers/PandacordInstallerCli-Linux-${target#*:}"
           done
-      - name: Verify Linux install and removal
+      - name: Verificar instalação e remoção no Linux
+        shell: bash
         run: |
-          #!/usr/bin/env bash
           set -euo pipefail
           binary="$(realpath linux-installers/PandacordInstallerCli-Linux-x86_64)"
           asar="$(realpath linux-bundle/dist/desktop.asar)"
@@ -120,17 +153,20 @@ jobs:
           "$binary" --uninstall --location "$fixture/discord"
           cmp "$fixture/original" "$fixture/discord/resources/app.asar"
           test ! -e "$fixture/discord/resources/_app.asar"
-          printf 'PASS Linux CLI: install, loader backup, uninstall and byte-for-byte restoration.\n'
-
+          printf 'PASS Linux CLI: install, loader backup, uninstall e restauração byte a byte.\n'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: linux-installers
           path: linux-installers/*
           if-no-files-found: error
+          retention-days: 7
+
   release:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+  
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [mod, installer, linux]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -139,25 +175,20 @@ jobs:
         with:
           path: release
           merge-multiple: true
-      - name: Include current Android installer
+      - name: Incluir instalador Android atual
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 scripts/include-mobile-release.py
-      - name: Publicar versao
+      - name: Publicar versão
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
-          mod_version="$(node -p "require('./mod/package.json').version")"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$version" = "$mod_version"
           tag="v$version"
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            test "$GITHUB_REF_NAME" = "$tag"
-          fi
+          title="Pandacord $tag"
 
           mkdir -p publish
           cp release/dist/desktop.asar publish/desktop.asar
@@ -165,6 +196,7 @@ jobs:
           cp release/PandacordInstaller.exe publish/PandacordInstaller.exe
           cp release/PandacordInstallerCli.exe publish/PandacordInstallerCli.exe
           cp release/PandacordInstallerCli-Linux-* publish/
+
           release_files=(
             publish/desktop.asar
             publish/PandacordInstaller.exe
@@ -178,9 +210,13 @@ jobs:
             test -s "$file"
           done
 
+      
+          (cd publish && sha256sum "${release_files[@]#publish/}" > SHA256SUMS.txt)
+          release_files+=(publish/SHA256SUMS.txt)
+
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${release_files[@]}" --clobber
           else
-            gh release create "$tag" "${release_files[@]}" --target "$GITHUB_SHA" --draft --title "Pandacord $GITHUB_SHA" --notes-file RELEASE_NOTES.md
+            gh release create "$tag" "${release_files[@]}" --target "$GITHUB_SHA" --draft --title "$title" --notes-file RELEASE_NOTES.md
           fi
-          gh release edit "$tag" --draft=false --title "Pandacord $GITHUB_SHA" --notes-file RELEASE_NOTES.md --latest
+          gh release edit "$tag" --draft=false --title "$title" --notes-file RELEASE_NOTES.md --latest
