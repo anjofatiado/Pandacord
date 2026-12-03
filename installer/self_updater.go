@@ -57,11 +57,11 @@ func GetInstallerDownloadLink() string {
 		if arch == "" {
 			return ""
 		}
-		filename = "ByaFluxInstallerCli-Linux-" + arch
+		filename = "PandacordInstallerCli-Linux-" + arch
 	default:
 		return ""
 	}
-	return "https://github.com/" + ByaFluxRepository + "/releases/latest/download/" + filename
+	return "https://github.com/" + PandacordRepository + "/releases/latest/download/" + filename
 }
 
 func CanUpdateSelf() bool {
