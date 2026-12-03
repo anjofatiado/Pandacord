@@ -28,11 +28,11 @@ func init() {
 		Log.Debug("Using EQUICORD_USER_DATA_DIR")
 		BaseDir = dir
 	} else if dir = os.Getenv("DISCORD_USER_DATA_DIR"); dir != "" {
-		Log.Debug("Using DISCORD_USER_DATA_DIR/../ByaFluxData")
-		BaseDir = path.Join(dir, "..", "ByaFluxData")
+		Log.Debug("Using DISCORD_USER_DATA_DIR/../PandacordData")
+		BaseDir = path.Join(dir, "..", "PandacordData")
 	} else {
 		Log.Debug("Using UserConfig")
-		BaseDir = appdir.New("ByaFlux").UserConfig()
+		BaseDir = appdir.New("Pandacord").UserConfig()
 	}
 	dir := os.Getenv("EQUICORD_DIRECTORY")
 	if dir == "" {
@@ -49,7 +49,7 @@ func init() {
 		Log.Debug("Using EQUICORD_DIRECTORY")
 		EquicordDirectory = dir
 	} else {
-		EquicordDirectory = path.Join(BaseDir, "byaflux.asar")
+		EquicordDirectory = path.Join(BaseDir, "pandacord.asar")
 	}
 }
 
@@ -166,7 +166,7 @@ func (di *DiscordInstall) patch() error {
 			return errors.New("Failed to grant Discord Flatpak access to " + EquicordDirectory + ": " + err.Error())
 		}
 	}
-	reportByaFluxInstall()
+	reportPandacordInstall()
 
 	return nil
 }
