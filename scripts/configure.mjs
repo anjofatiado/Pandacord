@@ -13,5 +13,5 @@ if (['equicord/equicord', 'equicord/equilotl', 'vendicated/vencord'].includes(re
 }
 brand.repository = repository;
 writeFileSync(resolve(root, 'brand.json'), JSON.stringify(brand, null, 2) + '\n');
-writeFileSync(resolve(root, 'installer/pandacord_config.go'), `package main\n\nconst ByaFluxRepository = ${JSON.stringify(repository)}\n`);
+writeFileSync(resolve(root, 'installer/pandacord_config.go'), `package main\n\nconst PandacordRepository = ${JSON.stringify(repository)}\n`);
 console.log(`Pandacord configurado: https://github.com/${repository}`);
