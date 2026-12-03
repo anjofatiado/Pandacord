@@ -1,0 +1,13 @@
+{
+  "name": "pandacord-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Site e API de download do Pandacord",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
