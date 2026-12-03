@@ -4,7 +4,7 @@ package main
 
 import "fmt"
 
-// reportPandacordInstall simula o comportamento da GUI para o modo CLI
+// Define a função que estava faltando para o modo CLI
 func reportPandacordInstall(err error) {
-    fmt.Printf("[CLI] Erro na instalação: %v\n", err)
+    fmt.Println("[CLI] Erro na instalação:", err)
 }
