@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { Logger } from "@utils/Logger";
 import type { Quest } from "@vencord/discord-types";
 import { NavigationRouter } from "@webpack/common/utils";

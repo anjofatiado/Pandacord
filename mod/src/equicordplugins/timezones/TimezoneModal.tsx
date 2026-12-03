@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { Heading } from "@components/Heading";
 import { Margins } from "@utils/margins";
 import { RenderModalProps } from "@vencord/discord-types";

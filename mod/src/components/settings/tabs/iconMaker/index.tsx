@@ -6,7 +6,7 @@
 
 import "./styles.css";
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import {
   animationTiming,

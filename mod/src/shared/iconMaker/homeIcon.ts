@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 
 export const PROJECT_KEY = "ByaFlux.IconMaker.v1";
 export const HOME_ICON_KEY = "ByaFlux.IconMaker.HomeIcon.v1";

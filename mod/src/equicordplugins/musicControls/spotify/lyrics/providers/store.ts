@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { settings } from "@equicordplugins/musicControls/settings";
 import { getLyrics, lyricFetchers, providers, updateLyrics } from "@equicordplugins/musicControls/spotify/lyrics/api";
 import { SpotifyStore, type Track } from "@equicordplugins/musicControls/spotify/SpotifyStore";

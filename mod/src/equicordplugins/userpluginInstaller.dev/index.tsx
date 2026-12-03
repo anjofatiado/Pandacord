@@ -6,7 +6,7 @@
 
 import "./misc/style.css";
 
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Notice } from "@components/Notice";

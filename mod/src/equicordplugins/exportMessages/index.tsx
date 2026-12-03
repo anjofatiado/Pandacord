@@ -6,7 +6,7 @@
 
 import "./styles.css";
 
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { copyToClipboard } from "@utils/clipboard";

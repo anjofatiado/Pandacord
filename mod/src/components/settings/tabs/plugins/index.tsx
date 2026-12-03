@@ -18,9 +18,9 @@
 
 import "./styles.css";
 
-import { isByaFluxPlugin } from "@shared/byafluxPlugins";
+import { isByaFluxPlugin } from "@shared/pandacordPlugins";
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { isPluginEnabled, stopPlugin } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";

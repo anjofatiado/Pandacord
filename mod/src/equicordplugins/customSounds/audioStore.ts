@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { get, set } from "@api/DataStore";
+import { get, set } from "@api/datastore";
 
 const STORAGE_KEY = "ScattrdCustomSounds";
 

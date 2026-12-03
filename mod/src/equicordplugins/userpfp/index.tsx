@@ -6,7 +6,7 @@
 
 import "./styles.css";
 
-import { get } from "@api/DataStore";
+import { get } from "@api/datastore";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";

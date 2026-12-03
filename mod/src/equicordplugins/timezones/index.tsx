@@ -7,8 +7,8 @@
 import "./styles.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
-import * as DataStore from "@api/DataStore";
-import { showNotification } from "@api/Notifications";
+import * as DataStore from "@api/datastore";
+import { showNotification } from "@api/notifications";
 import { definePluginSettings, migratePluginSetting } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";

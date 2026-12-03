@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
-import { showNotification } from "@api/Notifications";
+import * as DataStore from "@api/datastore";
+import { showNotification } from "@api/notifications";
 import { logger, themeRequest } from "@equicordplugins/themeLibrary/components/ThemeTab";
 import { OAuth2AuthorizeModal, openModal, showToast,UserStore } from "@webpack/common";
 

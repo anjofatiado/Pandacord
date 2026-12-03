@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { settings } from "@equicordplugins/musicControls/settings";
 import { getLyrics } from "@equicordplugins/musicControls/tidal/lyrics/api";
 import { EnhancedLyric } from "@equicordplugins/musicControls/tidal/lyrics/types";

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { Guild } from "@vencord/discord-types";
 import { proxyLazyWebpack } from "@webpack";
 import { Flux, FluxDispatcher, GuildStore, SortedGuildStore } from "@webpack/common";

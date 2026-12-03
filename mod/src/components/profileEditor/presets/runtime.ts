@@ -1,5 +1,5 @@
 /* ByaFlux. GPL-3.0-or-later. */
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { getUserSettingLazy } from "@api/UserSettings";
 import { getCurrentProfile } from "@equicordplugins/profileSets/utils/profile";
 import { fetchUserProfile } from "@utils/discord";

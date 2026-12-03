@@ -6,7 +6,7 @@
 
 import "./styles.css";
 
-import { get, set } from "@api/DataStore";
+import { get, set } from "@api/datastore";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Text } from "@components/Text";
 import { EquicordDevs } from "@utils/constants";

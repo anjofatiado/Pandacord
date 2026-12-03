@@ -22,7 +22,7 @@ import {
     get,
     keys,
     set,
-} from "@api/DataStore";
+} from "@api/datastore";
 import { sleep } from "@utils/misc";
 
 import { Flogger, Native } from "../..";

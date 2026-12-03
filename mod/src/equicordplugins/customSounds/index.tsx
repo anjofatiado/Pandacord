@@ -7,7 +7,7 @@
 import "./styles.css";
 
 import { AudioProcessor, PreprocessAudioData } from "@api/AudioPlayer";
-import { get as getFromDataStore } from "@api/DataStore";
+import { get as getFromDataStore } from "@api/datastore";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";

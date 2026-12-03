@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { Button } from "@components/Button";
 import { Margins } from "@components/margins";
 import type { Theme, ThemeLikeProps } from "@equicordplugins/themeLibrary/types";

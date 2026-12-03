@@ -6,7 +6,7 @@
 
 import "./styles.css";
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { EquicordDevs, IS_MAC } from "@utils/constants";

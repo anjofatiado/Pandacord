@@ -6,9 +6,9 @@
 
 import "./VencordTab.css";
 
-import { BYAFLUX_PROJECT_LOGO } from "@shared/byafluxLogo";
+import { BYAFLUX_PROJECT_LOGO } from "@shared/PandacordLogo";
 
-import { openNotificationLogModal } from "@api/Notifications/notificationLog";
+import { openNotificationLogModal } from "@api/notifications/notificationLog";
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";

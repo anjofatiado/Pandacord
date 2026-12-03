@@ -8,7 +8,7 @@ import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
 import { Heart } from "@components/Heart";
 import { OpenExternalIcon } from "@components/Icons";
-import { BYAFLUX_DONATE_URL, BYAFLUX_DISCORD_URL } from "@shared/byafluxSupport";
+import { BYAFLUX_DONATE_URL, BYAFLUX_DISCORD_URL } from "@shared/pandacordSupport";
 import { showToast } from "@webpack/common";
 
 function openProjectLink(url: string | null, unavailableMessage: string) {

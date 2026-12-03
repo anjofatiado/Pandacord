@@ -13,7 +13,7 @@ import { Notice } from "@components/Notice";
 import { PluginDependencyList } from "@components/settings/tabs/plugins";
 import { PluginCard } from "@components/settings/tabs/plugins/PluginCard";
 import { Text } from "@components/Text";
-import { BYAFLUX_DONATE_URL } from "@shared/byafluxSupport";
+import { BYAFLUX_DONATE_URL } from "@shared/pandacordSupport";
 import { ChangeList } from "@utils/ChangeList";
 import { classNameFactory } from "@utils/css";
 import { useForceUpdater } from "@utils/react";

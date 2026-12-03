@@ -5,7 +5,7 @@
  */
 
 import { playAudio } from "@api/AudioPlayer";
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { sleep } from "@utils/misc";
 import type { PluginNative } from "@utils/types";
 import type { Quest } from "@vencord/discord-types";

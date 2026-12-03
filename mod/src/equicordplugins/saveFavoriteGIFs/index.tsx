@@ -5,7 +5,7 @@
  */
 
 import { ApplicationCommandInputType } from "@api/Commands";
-import { showNotification } from "@api/Notifications";
+import { showNotification } from "@api/notifications";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import equicordToolbox from "@equicordplugins/equicordToolbox";
