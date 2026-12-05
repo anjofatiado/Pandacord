@@ -108,7 +108,7 @@ O Pandacord é construído em cima do trabalho incrível de:
 - [**Vencord**](https://github.com/Vendicated/Vencord)
 - [**Equicord**](https://github.com/Equicord/Equicord)
 - [**Equilotl**](https://github.com/Equicord/Equilotl)
-- [**ByaFlux**](https://github.com/ByaFlux/byaflux)
+
 
 ##  Licença
 
