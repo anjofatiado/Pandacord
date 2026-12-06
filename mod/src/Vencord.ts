@@ -39,8 +39,8 @@ import { StartAt } from "@utils/types";
 import { initializeProfileEditor } from "@components/profileEditor";
 import { SettingsRouter, showToast } from "@webpack/common";
 
-import { get as dsGet } from "./api/DataStore";
-import { showNotification } from "./api/Notifications";
+import { get as dsGet } from "./api/datastore";
+import { showNotification } from "./api/notifications";
 import { initPluginManager, PMLogger, startAllPlugins } from "./api/PluginManager";
 import { PlainSettings, Settings, SettingsStore } from "./api/Settings";
 import {
