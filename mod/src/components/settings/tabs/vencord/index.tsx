@@ -6,7 +6,7 @@
 
 import "./VencordTab.css";
 
-import { BYAFLUX_PROJECT_LOGO } from "@shared/PandacordLogo";
+import { PANDACORD_PROJECT_LOGO } from "@shared/PandacordLogo";
 
 import { openNotificationLogModal } from "@api/notifications/notificationLog";
 import { useSettings } from "@api/Settings";
@@ -176,7 +176,7 @@ function ByaFluxSettings() {
             <SpecialCard
                 title="Apoie o projeto"
                 description="Considere apoiar o desenvolvimento do ByaFlux com uma doação"
-                cardImage={BYAFLUX_PROJECT_LOGO}
+                cardImage={PANDACORD_PROJECT_LOGO}
                 cardImageClassName="vc-byaflux-support-logo"
                 backgroundImage={DONOR_BACKGROUND_IMAGE}
                 backgroundColor="#c3a3ce"

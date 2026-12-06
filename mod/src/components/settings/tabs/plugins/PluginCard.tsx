@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { BYAFLUX_ICON, isByaFluxPlugin } from "@shared/byaflux";
+import { PANDACORD_ICON, isPandacordPlugin } from "@shared/pandacord";
 import { showNotice } from "@api/Notices";
 import { hasAnyVisibleSettings, isPluginEnabled, pluginRequiresRestart, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings } from "@api/Settings";
@@ -89,7 +89,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     }
 
     const pluginInfo = [
-        { condition: isByaFluxPlugin(pluginMeta.folderName), src: BYAFLUX_ICON, alt: "ByaFlux", title: "Plugin ByaFlux" },
+        { condition: isPandacordPlugin(pluginMeta.folderName), src: PANDACORD_ICON, alt: "Pandacord", title: "Plugin Pandacord" },
         {
             condition: isModifiedPlugin,
             src: "https://equicord.org/assets/icons/equicord/modified.png",
