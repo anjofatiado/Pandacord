@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
           mod_version="$(node -p "require('./mod/package.json').version")"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$version" = "$mod_version"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             test "$GITHUB_REF_NAME" = "v$version"
@@ -188,7 +188,7 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
           tag="v$version"
-          title="Pandacord $tag"
+          title="Pandacord $tag $GITHUB_SHA"
 
           mkdir -p publish
           cp release/dist/desktop.asar publish/desktop.asar
@@ -205,6 +205,7 @@ jobs:
             publish/PandacordInstallerCli-Linux-x86_64
             publish/PandacordInstallerCli-Linux-aarch64
           )
+          shopt -s nullglob
           release_files+=(publish/PandacordMobile-*.apk)
           for file in "${release_files[@]}"; do
             test -s "$file"
@@ -220,3 +221,4 @@ jobs:
             gh release create "$tag" "${release_files[@]}" --target "$GITHUB_SHA" --draft --title "$title" --notes-file RELEASE_NOTES.md
           fi
           gh release edit "$tag" --draft=false --title "$title" --notes-file RELEASE_NOTES.md --latest
+
