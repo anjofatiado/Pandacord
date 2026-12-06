@@ -27,7 +27,6 @@
   <a href="#-sobre">Sobre</a> •
   <a href="#-instalação">Instalação</a> •
   <a href="#-compilando-do-código-fonte">Compilar</a> •
-  <a href="#-estrutura-do-projeto">Estrutura</a> •
   <a href="#-contribuindo">Contribuir</a> •
   <a href="#-créditos">Créditos</a>
 </p>
@@ -119,3 +118,4 @@ Distribuído sob a licença **GPL-3.0**. Veja o arquivo [LICENSE](LICENSE) para 
 <div align="center">
   <sub>Feito com carinho!</sub>
 </div>
+

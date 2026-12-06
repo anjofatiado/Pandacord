@@ -212,7 +212,7 @@ func cleanupDesyncedPatchedInstall(dir string) (bool, error) {
 		return false, nil
 	}
 
-	Log.Warn("Detected a patched install with a non-ByaFlux app.asar. Discord was likely updated while patched; removing stale _app.asar")
+	Log.Warn("Detected a patched install with a non-Pandacord app.asar. Discord was likely updated while patched; removing stale _app.asar")
 
 	if err = os.Remove(_appAsar); err != nil {
 		return false, CheckIfErrIsCauseItsBusyRn(err)
@@ -287,3 +287,4 @@ func (di *DiscordInstall) unpatch() error {
 }
 
 //endregion
+

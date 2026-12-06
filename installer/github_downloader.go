@@ -125,9 +125,9 @@ func InitGithubDownloader() {
 		return
 	}
 
-	Log.Debug("Found existing ByaFlux Install. Checking for hash...")
+	Log.Debug("Found existing Pandacord Install. Checking for hash...")
 
-	re := regexp.MustCompile(`// Equicord (\w+)`)
+	re := regexp.MustCompile(`// Pandacord (\w+)`)
 	match := re.FindSubmatch(b)
 	if match != nil {
 		InstalledHash = string(match[1])
@@ -205,12 +205,13 @@ func installLatestBuilds() (retErr error) {
 
 func validateStableRelease(release GithubRelease) error {
 	if release.Draft || release.Prerelease || !regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`).MatchString(release.TagName) {
-		return errors.New("Expected a stable ByaFlux release")
+		return errors.New("Expected a stable Pandacord release")
 	}
 	for _, asset := range release.Assets {
 		if asset.Name == "desktop.asar" && asset.Size > 0 {
 			return nil
 		}
 	}
-	return errors.New("Stable ByaFlux release has no desktop.asar")
+	return errors.New("Stable Pandacord release has no desktop.asar")
 }
+
