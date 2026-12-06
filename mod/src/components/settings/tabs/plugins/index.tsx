@@ -18,7 +18,7 @@
 
 import "./styles.css";
 
-import { isByaFluxPlugin } from "@shared/pandacordPlugins";
+import { isPandacordPlugin } from "@shared/pandacordPlugins";
 
 import * as DataStore from "@api/datastore";
 import { isPluginEnabled, stopPlugin } from "@api/PluginManager";
@@ -117,8 +117,8 @@ export const ExcludedReasons: Record<PluginTarget, string> = {
     vesktop: "Vesktop/Equibop apps",
     equibop: "Vesktop/Equibop apps",
     web: "Vesktop/Equibop apps & Discord web",
-    dev: "Developer version of ByaFlux",
-    browser: "Web Browser version of ByaFlux"
+    dev: "Developer version of Pandacord",
+    browser: "Web Browser version of Pandacord"
 };
 
 function ExcludedPluginsList({ search }: { search: string; }) {
@@ -219,7 +219,7 @@ export default function PluginSettings() {
                 if (!isPluginEnabled(plugin.name)) return false;
                 break;
             case SearchStatus.BYAFLUX:
-                if (!isByaFluxPlugin(PluginMeta[plugin.name]?.folderName)) return false;
+                if (!isPandacordPlugin(PluginMeta[plugin.name]?.folderName)) return false;
                 break;
             case SearchStatus.EQUICORD:
                 if (!PluginMeta[plugin.name].folderName.startsWith("src/equicordplugins/")) return false;
@@ -426,7 +426,7 @@ export default function PluginSettings() {
                             { label: "Show Favorites", value: SearchStatus.FAVORITES },
                             { label: "Show Enabled", value: SearchStatus.ENABLED },
                             { label: "Show Disabled", value: SearchStatus.DISABLED },
-                            { label: "Show ByaFlux", value: SearchStatus.BYAFLUX },
+                            { label: "Show Pandacord", value: SearchStatus.BYAFLUX },
                             { label: "Show Equicord", value: SearchStatus.EQUICORD },
                             { label: "Show Vencord", value: SearchStatus.VENCORD },
                             { label: "Show New", value: SearchStatus.NEW },
@@ -493,3 +493,4 @@ export function PluginDependencyList({ deps }: { deps: string[]; }) {
         </>
     );
 }
+

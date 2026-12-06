@@ -29,17 +29,20 @@ import { getEntryPoint, isPluginFile, parseDevs, parseEquicordDevs, parseFile, P
     const equicordFlag = args.includes("--equicord");
     const vencordFlag = args.includes("--vencord");
     const byafluxFlag = args.includes("--byaflux");
+    const pandacordFlag = args.includes("--pandacord");
 
     let dirs: string[];
 
-    if (byafluxFlag) {
+    if (pandacordFlag) {
+        dirs = ["src/pandacordplugins/_api", "src/pandacordplugins/_core", "src/pandacordplugins"];
+    } else if (byafluxFlag) {
         dirs = ["src/byafluxplugins/_api", "src/byafluxplugins/_core", "src/byafluxplugins"];
     } else if (equicordFlag) {
         dirs = ["src/equicordplugins/_core", "src/equicordplugins"];
     } else if (vencordFlag) {
         dirs = ["src/plugins", "src/plugins/_core"];
     } else {
-        dirs = ["src/plugins", "src/plugins/_core", "src/equicordplugins/_core", "src/equicordplugins", "src/byafluxplugins/_api", "src/byafluxplugins/_core", "src/byafluxplugins"];
+        dirs = ["src/equicordplugins/_core", "src/equicordplugins", "src/pandacordplugins/_core", "src/pandacordplugins"];
     }
 
     const outputPath = args.find(a => !a.startsWith("--")) ?? null;
@@ -52,7 +55,7 @@ import { getEntryPoint, isPluginFile, parseDevs, parseEquicordDevs, parseFile, P
                 .filter(isPluginFile)
                 .map(async dirent => {
                     const [data] = await parseFile(await getEntryPoint(dir, dirent));
-                    plugins.sort().push(data);
+                    plugins.push(data);
                 })
         )
     );
@@ -65,3 +68,4 @@ import { getEntryPoint, isPluginFile, parseDevs, parseEquicordDevs, parseFile, P
         console.log(data);
     }
 })();
+

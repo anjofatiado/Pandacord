@@ -1,17 +1,17 @@
 {
     "name": "pandacord",
     "version": "0.1.00",
-    "private": "true",
+    "private": true,
     "description": "Pandacord — plugins para Discord",
-    "homepage": "https://github.com/Equicord/Equicord#readme",
+    "homepage": "https://github.com/anjofatiado/Pandacord#readme",
     "bugs": {
-        "url": "https://github.com/Equicord/Equicord/issues"
+        "url": "https://github.com/anjofatiado/Pandacord/issues"
     },
     "license": "GPL-3.0-or-later",
-    "author": "Equicord",
+    "author": "anjofatiado",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Equicord/Equicord.git"
+        "url": "git+https://github.com/anjofatiado/Pandacord.git"
     },
     "scripts": {
         "build": "node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs",
@@ -40,7 +40,7 @@
         "test": "pnpm buildStandalone && pnpm testTsc && pnpm lint:fix && pnpm fmt:check && pnpm lint:intl && pnpm lint:patches && pnpm generatePluginJson",
         "testWeb": "pnpm lint:fix && pnpm buildWeb && pnpm testTsc",
         "testTsc": "tsc --noEmit",
-        "generatePandacordPluginJson": "node --import tsx scripts/generatePluginList.ts --Pandacord"
+        "generatePandacordPluginJson": "node --import tsx scripts/generatePluginList.ts --pandacord"
     },
     "dependencies": {
         "@ffmpeg/ffmpeg": "catalog:",
@@ -97,3 +97,4 @@
     },
     "packageManager": "pnpm@12.18.0"
 }
+

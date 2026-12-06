@@ -204,6 +204,12 @@ export async function parseFile(fileName: string) {
                 case "authors":
                     if (!isArrayLiteralExpression(value)) throw fail("authors is not an array literal");
                     data.authors = value.elements.map(e => {
+                        if (isObjectLiteralExpression(e)) {
+                            const nameProp = getObjectProp(e, "name") as StringLiteral;
+                            const idProp = getObjectProp(e, "id") as BigIntLiteral;
+                            if (!nameProp || !idProp) throw fail("inline author is missing name or id");
+                            return { name: nameProp.text, id: idProp.text.slice(0, -1) };
+                        }
                         if (!isPropertyAccessExpression(e)) throw fail("authors array contains non-property access expressions");
                         const d = devs[getName(e)!] || equicordDevs[getName(e)!];
                         if (!d) throw fail(`couldn't look up author ${getName(e)}`);
@@ -251,7 +257,8 @@ export async function parseFile(fileName: string) {
             .replace(/\/index\.([jt]sx?)$/, "")
             .replace(/^src\/plugins\//, "")
             .replace(/^src\/equicordplugins\//, "")
-            .replace(/^src\/byafluxplugins\//, "");
+            .replace(/^src\/byafluxplugins\//, "")
+            .replace(/^src\/pandacordplugins\//, "");
 
         return [data] as const;
     }
@@ -278,3 +285,4 @@ export function isPluginFile({ name }: { name: string; }) {
     if (name === "index.ts") return false;
     return !name.startsWith("_") && !name.startsWith(".");
 }
+
