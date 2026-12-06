@@ -53,7 +53,7 @@ var (
 	win *g.MasterWindow
 )
 
-//go:embed winres/icon.png
+//go:embed winres/pandacord-logo.png
 var iconBytes []byte
 
 func init() {
