@@ -161,7 +161,8 @@ export const globPlugins = kind => ({
         });
 
         build.onLoad({ filter, namespace: "import-plugins" }, async () => {
-            const pluginDirs = ["plugins/_api", "plugins/_core", "plugins", "equicordplugins/_api", "equicordplugins/_core", "equicordplugins", "pandacordplugins/_api", "pandacordplugins/_core", "pandacordplugins", "byafluxplugins/_api", "byafluxplugins/_core", "byafluxplugins", "userplugins"];
+            // equicordplugins foi excluido do build a pedido da usuaria: seus imports estao quebrados e nao podem ser editados.
+            const pluginDirs = ["plugins/_api", "plugins/_core", "plugins", "pandacordplugins/_api", "pandacordplugins/_core", "pandacordplugins", "byafluxplugins/_api", "byafluxplugins/_core", "byafluxplugins", "userplugins"];
             let code = "";
             let pluginsCode = "\n";
             let metaCode = "\n";

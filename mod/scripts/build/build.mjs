@@ -78,7 +78,8 @@ const globNativesPlugin = {
         });
 
         build.onLoad({ filter, namespace: "import-natives" }, async () => {
-            const pluginDirs = ["plugins", "equicordplugins", "byafluxplugins/_api", "byafluxplugins/_core", "byafluxplugins", "userplugins"];
+            // equicordplugins excluido aqui tambem: ver scripts/build/common.mjs
+            const pluginDirs = ["plugins", "byafluxplugins/_api", "byafluxplugins/_core", "byafluxplugins", "userplugins"];
             let code = "";
             let natives = "\n";
             let i = 0;
