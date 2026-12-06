@@ -11,6 +11,9 @@ import (
 
 // Best effort after patching succeeds. Network failure must not fail installation.
 func reportPandaCordInstall() {
+	if PandacordStatsURL == "" {
+		return
+	}
 	platform := map[string]string{"windows": "windows", "linux": "linux"}[runtime.GOOS]
 	if platform == "" {
 		return
@@ -20,8 +23,9 @@ func reportPandaCordInstall() {
 		return
 	}
 	client := &http.Client{Timeout: 2 * time.Second}
-	response, err := client.Post("", "application/json", bytes.NewReader(body))
+	response, err := client.Post(PandacordStatsURL+"/api/client/install", "application/json", bytes.NewReader(body))
 	if err == nil {
 		response.Body.Close()
 	}
 }
+

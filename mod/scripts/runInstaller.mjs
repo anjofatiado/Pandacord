@@ -27,14 +27,15 @@ import { fileURLToPath } from "node:url";
 const BASE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE_DIR = join(BASE_DIR, "dist", "Installer");
 // This is only the developer injection tool: all patched code comes from dist/desktop.
-// Distributed ByaFlux installers and standalone updates keep using the owner's release.
-const BASE_URL = "https://github.com/Equicord/Equilotl/releases/latest/download/";
+// Os instaladores distribuidos usam a release do proprio repositorio (brand.json).
+const BASE_URL = "https://github.com/anjofatiado/Pandacord/releases/latest/download/";
 
 function getFilename() {
     const files = {
-        win32: { x64: "EquilotlCli.exe", arm64: "EquilotlCli-arm64.exe" },
-        linux: { x64: "EquilotlCli-linux", arm64: "EquilotlCli-linux-arm64" },
-        darwin: { x64: "EquilotlCli-x64", arm64: "EquilotlCli-arm64" }
+        win32: { x64: "PandacordInstallerCli.exe", arm64: "PandacordInstallerCli-arm64.exe" },
+        linux: { x64: "PandacordInstallerCli-Linux-x86_64", arm64: "PandacordInstallerCli-Linux-aarch64" },
+        // TODO: nao ha instalador CLI de macOS publicado nas releases do Pandacord.
+        darwin: { x64: "PandacordInstallerCli-macOS-x64", arm64: "PandacordInstallerCli-macOS-arm64" }
     };
     const filename = files[process.platform]?.[process.arch];
     if (!filename) throw new Error(`Plataforma não suportada: ${process.platform}/${process.arch}`);
@@ -42,8 +43,8 @@ function getFilename() {
 }
 
 async function ensureBinary() {
-    if (process.env.BYAFLUX_INSTALLER_PATH) {
-        const binary = resolve(process.env.BYAFLUX_INSTALLER_PATH);
+    if (process.env.PANDACORD_INSTALLER_PATH || process.env.BYAFLUX_INSTALLER_PATH) {
+        const binary = resolve(process.env.PANDACORD_INSTALLER_PATH || process.env.BYAFLUX_INSTALLER_PATH);
         if (!existsSync(binary)) throw new Error(`Instalador CLI não encontrado: ${binary}`);
         return binary;
     }
@@ -56,7 +57,7 @@ async function ensureBinary() {
     const validCache = existsSync(output) && existsSync(checksumPath)
         && checksum(readFileSync(output)) === readFileSync(checksumPath, "utf8");
     const etag = validCache && existsSync(etagPath) ? readFileSync(etagPath, "utf8") : null;
-    const headers = { "User-Agent": "ByaFlux-Dev" };
+    const headers = { "User-Agent": "Pandacord-Dev" };
     if (etag) headers["If-None-Match"] = etag;
     console.log("Preparando instalador CLI para a compilação local...");
     const response = await fetch(BASE_URL + filename, { headers });
@@ -98,16 +99,24 @@ try {
         const platform = process.platform === "win32" ? "windows" : process.platform === "linux" ? "linux" : null;
         if (platform) {
             const { version } = JSON.parse(readFileSync(join(BASE_DIR, "package.json"), "utf8"));
+            // A URL da API do Pandacord vem de brand.json (campo apiUrl). Sem ela
+            // configurada, o registro e ignorado em vez de ir para o servidor de outro projeto.
+            let apiUrl = "";
             try {
-                const response = await fetch("https://byaflux.discloud.dev/api/client/install", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ platform, version }),
-                    signal: AbortSignal.timeout(4000)
-                });
-                if (!response.ok) console.warn("Instalação concluída. O registro na API ficou indisponível.");
-            } catch {
-                console.warn("Instalação concluída. O registro na API ficou indisponível.");
+                apiUrl = JSON.parse(readFileSync(join(BASE_DIR, "..", "brand.json"), "utf8")).apiUrl || "";
+            } catch { /* brand.json sem apiUrl: sem registro */ }
+            if (apiUrl) {
+                try {
+                    const response = await fetch(`${String(apiUrl).replace(/\/$/, "")}/api/client/install`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ platform, version }),
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    if (!response.ok) console.warn("Instalação concluída. O registro na API ficou indisponível.");
+                } catch {
+                    console.warn("Instalação concluída. O registro na API ficou indisponível.");
+                }
             }
         }
     }
@@ -115,3 +124,4 @@ try {
     console.error(error.message);
     process.exitCode = Number.isInteger(error.status) && error.status > 0 ? error.status : 1;
 }
+

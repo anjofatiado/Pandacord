@@ -37,10 +37,14 @@ function installProfile(payload: any) {
   const userId = payload?.profileId;
   if (!/^\d{17,20}$/.test(userId ?? "") || !Array.isArray(payload.badges))
     throw new Error("Perfil inválido.");
-  const layout = readBadgeLayout(payload.badgeLayout);
-  const revision = Number.isSafeInteger(payload.layoutRevision)
-    ? payload.layoutRevision
-    : (layout?.revision ?? 0);
+  // A API do Pandacord devolve `layout`/`revision` (web/server.mjs);
+  // `badgeLayout`/`layoutRevision` sao os nomes antigos da API do ByaFlux.
+  const layout = readBadgeLayout(payload.layout ?? payload.badgeLayout);
+  const revision = Number.isSafeInteger(payload.revision)
+    ? payload.revision
+    : Number.isSafeInteger(payload.layoutRevision)
+      ? payload.layoutRevision
+      : (layout?.revision ?? 0);
   if ((cache.get(userId)?.revision ?? 0) > revision) return;
   const hidden = new Set(layout?.hidden ?? []);
   const badges = payload.badges
@@ -218,3 +222,4 @@ export default definePlugin({
     removeProfileBadgeTransform("ByaFlux.BadgeVisibility");
   },
 });
+
