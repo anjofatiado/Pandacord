@@ -59,7 +59,7 @@ export default definePlugin({
     const originalId = BadgeAPI.getDirectoryBadgeId;
     const originalBadge = Directory.getBadgeById;
     const directoryId: typeof originalId = function (badgeId, userId) {
-      if (badgeId === "byaflux-local-boost" && getBoostGemImage(boostGems[0].hash)) return 12;
+      if (badgeId === "byaflux-local-boost" && getBoostGemImage(boostGems[0].hash)) return "12";
       return originalId.call(BadgeAPI, badgeId, userId);
     };
     const directoryBadge: typeof originalBadge = function (id, userId) {

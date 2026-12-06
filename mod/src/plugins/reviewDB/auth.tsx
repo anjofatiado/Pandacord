@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as DataStore from "@api/DataStore";
+import * as DataStore from "@api/datastore";
 import { Logger } from "@utils/Logger";
 import { OAuth2AuthorizeModal, openModal, showToast, UserStore } from "@webpack/common";
 
