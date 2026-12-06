@@ -1,6 +1,6 @@
 {
     "name": "pandacord-dev",
-    "version": "0.1.00",
+    "version": "0.1.0",
     "private": true,
     "description": "Pandacord: comandos de desenvolvimento na raiz.",
     "scripts": {

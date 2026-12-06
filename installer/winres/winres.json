@@ -1,13 +1,13 @@
 {
   "RT_GROUP_ICON": {
     "APP": {
-      "0000": "icon.png"
+      "0000": "pandacord-logo.png"
     }
   },
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "description": "Instalador do ByaFlux para Discord",
+        "description": "Instalador do Pandacord para Discord",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "dpi-awareness": "system"
@@ -20,10 +20,10 @@
         "info": {
           "0409": {
             "Comments": "Comments",
-            "CompanyName": "ByaFlux",
-            "FileDescription": "ByaFlux Installer",
+            "CompanyName": "Pandacord",
+            "FileDescription": "Pandacord Installer",
             "LegalCopyright": "\u00a9 2026 Vencord and Equicord contributors - GPL3.0",
-            "ProductName": "ByaFlux Installer",
+            "ProductName": "Pandacord Installer",
             "ProductVersion": ""
           }
         }
@@ -31,3 +31,4 @@
     }
   }
 }
+

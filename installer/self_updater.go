@@ -51,7 +51,7 @@ func GetInstallerDownloadLink() string {
 		if runtime.GOARCH != "amd64" {
 			return ""
 		}
-		filename = Ternary(buildinfo.UiType == buildinfo.UiTypeCli, "ByaFluxInstallerCli.exe", "ByaFluxInstaller.exe")
+		filename = Ternary(buildinfo.UiType == buildinfo.UiTypeCli, "PandacordInstallerCli.exe", "PandacordInstaller.exe")
 	case "linux":
 		arch := map[string]string{"amd64": "x86_64", "arm64": "aarch64"}[runtime.GOARCH]
 		if arch == "" {
@@ -94,7 +94,7 @@ func UpdateSelf() error {
 	}
 	defer res.Body.Close()
 
-	tmp, err := os.CreateTemp(ownExeDir, "EquilotlUpdate")
+	tmp, err := os.CreateTemp(ownExeDir, "PandacordUpdate")
 	if err != nil {
 		return fmt.Errorf("Failed to create tempfile: %w", err)
 	}
@@ -170,3 +170,4 @@ func RelaunchSelf() error {
 	os.Exit(0)
 	return nil
 }
+

@@ -26,7 +26,7 @@ import gitRemote from "~git-remote";
 
 import { Updater } from ".";
 import { ASAR_FILE } from "./common";
-import { ByaFluxRelease, selectRelease } from "./byafluxRelease";
+import { PandacordRelease, selectRelease } from "./PandacordRelease";
 
 const API_BASE = `https://api.github.com/repos/${gitRemote}`;
 let PendingUpdate: ReturnType<typeof selectRelease> = null;
@@ -44,13 +44,13 @@ async function githubGet<T = any>(endpoint: string) {
 
 async function listUpdates() {
     if (!await fetchUpdate() || !PendingUpdate) return [];
-    return [{ hash: PendingUpdate.hash, author: "ByaFlux", message: "Nova versão do ByaFlux disponível" }];
+    return [{ hash: PendingUpdate.hash, author: "Pandacord", message: "Nova versão do Pandacord disponível" }];
 }
 
 async function fetchUpdate() {
     PendingUpdate = null;
-    if (gitRemote.startsWith("unconfigured/")) throw new Error("Configure o repositório do ByaFlux antes de publicar.");
-    const data = await githubGet<ByaFluxRelease>("/releases/latest");
+    if (gitRemote.startsWith("unconfigured/")) throw new Error("Configure o repositório do Pandacord antes de publicar.");
+    const data = await githubGet<PandacordRelease>("/releases/latest");
     PendingUpdate = selectRelease(data, gitHash, gitRemote, ASAR_FILE);
     return PendingUpdate !== null;
 }
@@ -77,3 +77,4 @@ const HttpUpdater: Updater = {
 };
 
 export default HttpUpdater;
+
