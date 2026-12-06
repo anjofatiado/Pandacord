@@ -58,9 +58,9 @@ func main() {
 	var helpFlag = flag.Bool("help", false, "View usage instructions")
 	var versionFlag = flag.Bool("version", false, "View the program version")
 	var updateSelfFlag = flag.Bool("update-self", false, "Update me to the latest version")
-	var installFlag = flag.Bool("install", false, "Install ByaFlux")
-	var updateFlag = flag.Bool("repair", false, "Repair ByaFlux")
-	var uninstallFlag = flag.Bool("uninstall", false, "Uninstall ByaFlux")
+	var installFlag = flag.Bool("install", false, "Install Pandacord")
+	var updateFlag = flag.Bool("repair", false, "Repair Pandacord")
+	var uninstallFlag = flag.Bool("uninstall", false, "Uninstall Pandacord")
 	var installOpenAsarFlag = flag.Bool("install-openasar", false, "Install OpenAsar")
 	var uninstallOpenAsarFlag = flag.Bool("uninstall-openasar", false, "Uninstall OpenAsar")
 	var locationFlag = flag.String("location", "", "The location of the Discord install to modify")
@@ -73,8 +73,8 @@ func main() {
 	}
 
 	if *versionFlag {
-		fmt.Println("ByaFluxInstaller CLI", buildinfo.InstallerTag, "("+buildinfo.InstallerGitHash+")")
-		fmt.Println("Copyright (C) 2026 Vendicated, thororen1234, Vencord, Equicord, and ByaFlux contributors")
+		fmt.Println("PandacordInstaller CLI", buildinfo.InstallerTag, "("+buildinfo.InstallerGitHash+")")
+		fmt.Println("Copyright (C) 2026 Vendicated, thororen1234, Vencord, Equicord, and Pandacord contributors")
 		fmt.Println("License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.")
 		return
 	}
@@ -113,18 +113,18 @@ func main() {
 			<-SelfUpdateCheckDoneChan
 			if IsSelfOutdated {
 				Log.Warn("Your installer is outdated.")
-				Log.Warn("To update, select the 'Update ByaFlux Installer' option to update, or run with --update-self")
+				Log.Warn("To update, select the 'Update Pandacord Installer' option to update, or run with --update-self")
 			}
 		}()
 
 		choices := []string{
-			"Install ByaFlux",
-			"Repair ByaFlux",
-			"Uninstall ByaFlux",
+			"Install Pandacord",
+			"Repair Pandacord",
+			"Uninstall Pandacord",
 			"Install OpenAsar",
 			"Uninstall OpenAsar",
 			"View Help Menu",
-			"Update ByaFlux Installer",
+			"Update Pandacord Installer",
 			"Quit",
 		}
 		_, choice, err := (&promptui.Select{
@@ -140,7 +140,7 @@ func main() {
 			return
 		case "Quit":
 			return
-		case "Update ByaFlux Installer":
+		case "Update Pandacord Installer":
 			if err := UpdateSelf(); err != nil {
 				Log.Error("Failed to update self:", err)
 				exitFailure()
@@ -158,7 +158,7 @@ func main() {
 	} else if uninstall {
 		errSilent = PromptDiscord("unpatch", *locationFlag, *branchFlag).unpatch()
 	} else if update {
-		Log.Info("Downloading latest ByaFlux files...")
+		Log.Info("Downloading latest Pandacord files...")
 		err = installLatestBuilds()
 		Log.Info("Done!")
 		if err == nil {
@@ -255,7 +255,7 @@ func PromptDiscord(action, dir, branch string) *DiscordInstall {
 	items := SliceMap(discords, func(d any) string {
 		install := d.(*DiscordInstall)
 		//goland:noinspection GoDeprecation
-		return fmt.Sprintf("%s - %s%s", strings.Title(install.branch), install.path, Ternary(install.isPatched, " [ByaFlux Installed]", ""))
+		return fmt.Sprintf("%s - %s%s", strings.Title(install.branch), install.path, Ternary(install.isPatched, " [Pandacord Installed]", ""))
 	})
 	items = append(items, "Custom Location")
 
@@ -301,5 +301,6 @@ func HandleScuffedInstall() {
 	fmt.Println("Hold On!")
 	fmt.Println("You have a broken Discord Install.")
 	fmt.Println("Please reinstall Discord before proceeding!")
-	fmt.Println("Otherwise, ByaFlux will likely not work.")
+	fmt.Println("Otherwise, Pandacord will likely not work.")
 }
+

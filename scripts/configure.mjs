@@ -13,5 +13,6 @@ if (['equicord/equicord', 'equicord/equilotl', 'vendicated/vencord'].includes(re
 }
 brand.repository = repository;
 writeFileSync(resolve(root, 'brand.json'), JSON.stringify(brand, null, 2) + '\n');
-writeFileSync(resolve(root, 'installer/pandacord_config.go'), `package main\n\nconst PandacordRepository = ${JSON.stringify(repository)}\n`);
+writeFileSync(resolve(root, 'installer/pandacord_config.go'), `package main\n\nconst PandacordRepository = ${JSON.stringify(repository)}\n\n// URL base da API do Pandacord para estatisticas de instalacao.\n// Vazia enquanto a API nao estiver publicada: nesse caso nenhum dado e enviado.\nconst PandacordStatsURL = ""\n`);
 console.log(`Pandacord configurado: https://github.com/${repository}`);
+

@@ -81,7 +81,7 @@ func main() {
 		os.Setenv("GDK_DPI_SCALE", "1")
 	}
 
-	win = g.NewMasterWindow("ByaFluxInstaller", 1200, 800, linuxFlags)
+	win = g.NewMasterWindow("PandacordInstaller", 1200, 800, linuxFlags)
 
 	icon, _, err := image.Decode(bytes.NewReader(iconBytes))
 	if err != nil {
@@ -132,7 +132,7 @@ func InstallLatestBuilds() (err error) {
 
 	err = installLatestBuilds()
 	if err != nil {
-		ShowErrorModal("Failed to install the latest ByaFlux builds from GitHub", err.Error(), SupportUrl)
+		ShowErrorModal("Failed to install the latest Pandacord builds from GitHub", err.Error(), SupportUrl)
 	}
 	return
 }
@@ -508,8 +508,8 @@ func renderInstaller() g.Widget {
 			renderErrorCard(
 				DiscordYellow,
 				color.Black,
-				"ByaFlux — plugins para o Discord. Baseado em Equicord e Vencord.\n"+
-					"Versões oficiais: https://github.com/"+ByaFluxRepository,
+				"Pandacord — plugins para o Discord. Baseado em Equicord e Vencord.\n"+
+					"Versões oficiais: https://github.com/"+PandacordRepository,
 				90,
 			),
 		),
@@ -552,7 +552,7 @@ func renderInstaller() g.Widget {
 				}
 
 				if d.isPatched {
-					text += " (ByaFlux Installed)"
+					text += " (Pandacord Installed)"
 				}
 
 				return g.Row(
@@ -649,7 +649,7 @@ func renderInstaller() g.Widget {
 								}
 							}).
 							Size((w-40)/4, 50),
-						Tooltip("Reinstall & Update ByaFlux"),
+						Tooltip("Reinstall & Update Pandacord"),
 					),
 				g.Style().
 					SetColor(g.StyleColorButton, DiscordRed).
@@ -674,16 +674,16 @@ func renderInstaller() g.Widget {
 			),
 		),
 
-		InfoModal("#patched", "Installed!", "ByaFlux was successfully installed!"),
-		InfoModal("#unpatched", "Uninstalled", "ByaFlux has been uninstalled!"),
+		InfoModal("#patched", "Installed!", "Pandacord was successfully installed!"),
+		InfoModal("#unpatched", "Uninstalled", "Pandacord has been uninstalled!"),
 		InfoModal("#scuffed-install", "Hold On!", "You have a broken Discord Install.\n"+
 			"Sometimes Discord decides to install to the wrong location for some reason!\n"+
-			"You need to fix this before patching, otherwise ByaFlux will likely not work.\n\n"+
+			"You need to fix this before patching, otherwise Pandacord will likely not work.\n\n"+
 			"Use the below button to jump there and delete any folder called Discord or Squirrel.\n"+
 			"If the folder is now empty, feel free to go back a step and delete that folder too.\n"+
 			"Then see if Discord still starts. If not, reinstall it"),
 		RawInfoModal("#openasar-confirm", "OpenAsar", "OpenAsar is an open-source alternative of Discord desktop's app.asar.\n"+
-			"ByaFlux is in no way affiliated with OpenAsar.\n"+
+			"Pandacord is in no way affiliated with OpenAsar.\n"+
 			"You're installing OpenAsar at your own risk. If you run into issues with OpenAsar,\n"+
 			"no support will be provided, join the OpenAsar Server instead!\n\n"+
 			"To install OpenAsar, press Accept and click 'Install OpenAsar' again.", "", true),
@@ -737,7 +737,7 @@ func loop() {
 		Layout(
 			g.Align(g.AlignCenter).To(
 				g.Style().SetFontSize(40).To(
-					g.Label("ByaFluxInstaller"),
+					g.Label("PandacordInstaller"),
 				),
 			),
 			g.Dummy(0, 40),
@@ -755,3 +755,4 @@ func loop() {
 
 	g.PopStyle()
 }
+
