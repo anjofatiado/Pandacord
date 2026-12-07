@@ -8,8 +8,6 @@ class RestRepository(
     private val service: RestService
 ) {
 
-    suspend fun getLatestRelease(repo: String) = service.getLatestRelease(repo)
-
     /** Newest `mobile-vX.Y.Z` release of the Pandacord repo that ships a manager APK. */
     suspend fun getManagerRelease() = service.listReleases("anjofatiado/Pandacord").transform { releases ->
         releases.firstOrNull { release ->

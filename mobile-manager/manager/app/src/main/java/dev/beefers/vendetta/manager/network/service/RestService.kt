@@ -15,13 +15,6 @@ class RestService(
     private val prefs: PreferenceManager
 ) {
 
-    suspend fun getLatestRelease(repo: String) = withContext(Dispatchers.IO) {
-        httpService.request<Release> {
-            url("https://api.github.com/repos/$repo/releases/latest")
-            githubAuth()
-        }
-    }
-
     suspend fun listReleases(repo: String) = withContext(Dispatchers.IO) {
         httpService.request<List<Release>> {
             url("https://api.github.com/repos/$repo/releases?per_page=20")
