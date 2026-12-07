@@ -1,4 +1,3 @@
-// Carrega a última versão pela API do Pandacord e monta a lista de downloads.
 import "./styles.css";
 
 interface ReleaseAsset {
@@ -27,7 +26,6 @@ document.querySelectorAll(".origin").forEach(el => {
     el.textContent = location.origin;
 });
 
-// ---------- Roteamento (History API, sem dependências) ----------
 
 interface Route {
     page: string;

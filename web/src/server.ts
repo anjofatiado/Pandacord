@@ -5,15 +5,11 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
-// O servidor é compilado para dist-server/, um nível abaixo de web/.
-// Em produção serve o build do Vite (web/dist); sem build, serve web/public.
 const WEB_ROOT = resolve(ROOT, "..");
 const DIST_DIR = join(WEB_ROOT, "dist");
 const PUBLIC_DIR = join(WEB_ROOT, "public");
 const STATIC_DIR = existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
 const DATA_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "stats.json");
-// Lista de banimentos do aplicativo Pandacord (web/data/bans.json).
-// Quem edita: os responsáveis pelo projeto, à mão ou por PR.
 // O mod NUNCA escreve aqui: ele só lê (GET /api/bans) e mantém a própria
 // lista local. IPs nunca são devolvidos pela API (só a contagem).
 const BANS_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "bans.json");
@@ -131,7 +127,6 @@ export function resetReleaseCache(): void {
     releaseCache = { at: 0, value: null };
 }
 
-// ---------- Lista de releases (com cache em memória) ----------
 
 interface ReleaseListItem {
     tag: string;
@@ -180,7 +175,6 @@ export function resetReleasesListCache(): void {
     releasesListCache = { at: 0, value: null };
 }
 
-// ---------- Plugins próprios do Pandacord (lidos do código do mod) ----------
 
 const PLUGINS_DIR = join(WEB_ROOT, "..", "mod", "src", "pandacordplugins");
 
@@ -224,7 +218,6 @@ export function resetPluginsCache(): void {
     pluginsCache = { at: 0, value: null };
 }
 
-// ---------- Banimentos do aplicativo Pandacord ----------
 
 export interface AppBanUser {
     id: string;
@@ -381,7 +374,6 @@ function validReport(body: Record<string, unknown>): body is { platform: string;
     return PLATFORMS.has(body.platform as string) && typeof body.version === "string" && body.version.length <= 40;
 }
 
-// ---------- API ----------
 
 async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     const path = url.pathname;
@@ -435,7 +427,6 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     }
 
     // Lista pública de banimentos do aplicativo. Os IPs nunca são expostos
-    // aqui (só a contagem): IP é dado pessoal e a lista é pública.
     if (path === "/api/bans" && req.method === "GET") {
         const bans = loadBans();
         return sendJson(res, 200, { users: bans.users, ips: bans.ips.length }, { "Cache-Control": "public, max-age=60" });
@@ -466,10 +457,6 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         return sendJson(res, 200, { downloads: total, byPlatform: stats.downloads, installs: stats.installs, since: stats.since }, { "Cache-Control": "public, max-age=60" });
     }
 
-    // ----- Rotas usadas pelo cliente (instalador e plugin PandaBadges) -----
-    // Serviços do Pandacord: IPs banidos recebem 403 em todas elas. O IP só
-    // é conhecido quando o usuário usa os serviços do Pandacord — o mod não
-    // tem acesso ao IP de ninguém no Discord.
     if (path.startsWith("/api/client/") && isIpBanned(ip)) {
         return sendJson(res, 403, { error: "Acesso negado." });
     }
@@ -492,7 +479,6 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     const profile = path.match(/^\/api\/client\/profiles\/(\d{17,20})\/badges$/);
     if (profile && req.method === "GET") {
         if (rateLimited(ip, "profiles", 120, 60_000)) return sendJson(res, 429, { error: "Muitas requisições." });
-        // Usuário banido do aplicativo: sem serviços do Pandacord (sem badges).
         if (isUserBanned(profile[1])) return sendJson(res, 403, { error: "Este usuário está banido do Pandacord." });
         return sendJson(res, 200, { profileId: profile[1], badges: [], layout: null, revision: 0 }, { "Cache-Control": "public, max-age=15" });
     }
@@ -504,10 +490,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     return sendJson(res, 404, { error: "Rota não encontrada." });
 }
 
-// ---------- Arquivos estáticos ----------
 
-// Rotas servidas pelo roteador do cliente (SPA). Caminhos fora desta lista
-// que não correspondem a um arquivo continuam respondendo 404.
 const SPA_ROUTES = new Set(["/", "/downloads", "/plugins", "/sobre"]);
 
 async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
@@ -519,8 +502,6 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL):
         return send(res, 400, "Requisição inválida");
     }
     if (pathname.includes("\0")) return send(res, 400, "Requisição inválida");
-    // Rotas do site (SPA): servem o index.html para o roteador do cliente.
-    // Qualquer outro caminho sem arquivo continua 404, como antes.
     if (SPA_ROUTES.has(pathname)) {
         try {
             const indexPath = join(STATIC_DIR, "index.html");
