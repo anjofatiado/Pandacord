@@ -106,6 +106,21 @@ func (di *DiscordInstall) patch() error {
 		}
 	}
 
+	// Never write a loader that points at a missing or corrupt build:
+	// Discord would crash on launch when it tries to require it. The
+	// hashes can match even when the local file is truncated (the build
+	// banner sits at the very start of the bundle), so validate the
+	// file itself and re-download it if it is unusable.
+	if err := validatePandacordAsar(EquicordDirectory); err != nil {
+		Log.Warn("Local Pandacord build is unusable, re-downloading:", err)
+		if err := InstallLatestBuilds(); err != nil {
+			return ErrAlreadyReported
+		}
+		if err := validatePandacordAsar(EquicordDirectory); err != nil {
+			return errors.New("patch: Pandacord build at " + EquicordDirectory + " is unusable: " + err.Error() + "\nDelete it and try installing again.")
+		}
+	}
+
 	PreparePatch(di)
 
 	if di.isPatched {
@@ -287,4 +302,3 @@ func (di *DiscordInstall) unpatch() error {
 }
 
 //endregion
-
