@@ -78,7 +78,7 @@ function NoteModal({ userId, userName, onClose, ...props }: RenderModalProps & {
     }
 
     return (
-        <Modal {...props} title={`Anotação sobre ${userName}`} size="md">
+        <Modal {...props} onClose={onClose} title={`Anotação sobre ${userName}`} size="md">
             <Paragraph>Anote qualquer coisa sobre essa pessoa. Só você vê essa anotação — ela fica salva no seu computador.</Paragraph>
             <TextArea
                 value={text}
