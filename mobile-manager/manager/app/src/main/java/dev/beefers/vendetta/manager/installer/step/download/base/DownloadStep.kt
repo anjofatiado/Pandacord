@@ -67,12 +67,16 @@ abstract class DownloadStep: Step() {
 
     override suspend fun run(runner: StepRunner) {
         val fileName = destination.name
+        // The system DownloadManager and File.copyTo do not create missing
+        // parent directories: make sure they exist or the download (and the
+        // copy that follows it) fails with a file error on a fresh install.
+        destination.parentFile?.mkdirs()
+        workingCopy.parentFile?.mkdirs()
         runner.logger.i("Checking if $fileName is cached")
         if (destination.exists()) {
             runner.logger.i("Checking if $fileName isn't empty")
             if (destination.length() > 0) {
                 runner.logger.i("$fileName is cached")
-                cached = true
 
                 runner.logger.i("Moving $fileName to working directory")
                 destination.copyTo(workingCopy, true)
