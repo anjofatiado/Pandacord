@@ -10,7 +10,7 @@ catalog:
     "@song-spotlight/api": "^2.2.0"
     "@streamparser/json": "^0.0.22"
     "@stylistic/eslint-plugin": "^5.10.0"
-    "@types/chrome": "^0.3.6"
+    "@types/chrome": "^0.3.9"
     "@types/fs-extra": "^11.0.4"
     "@types/node": "^26.0.1"
     "@types/react": "19.2.3"
