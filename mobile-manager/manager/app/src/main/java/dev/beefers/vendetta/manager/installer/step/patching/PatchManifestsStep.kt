@@ -14,9 +14,7 @@ import dev.beefers.vendetta.manager.installer.step.download.DownloadResourcesSte
 import dev.beefers.vendetta.manager.installer.util.ManifestPatcher
 import org.koin.core.component.inject
 
-/**
- * Modifies each APKs manifest in order to change the package and app name as well as whether or not its debuggable
- */
+
 class PatchManifestsStep : Step() {
 
     private val preferences: PreferenceManager by inject()
@@ -53,8 +51,8 @@ class PatchManifestsStep : Step() {
                 runner.logger.i("Deleting old AndroidManifest.xml in ${apk.name}")
                 zip.deleteEntry(
                     "AndroidManifest.xml",
-                    /* fillVoid = */ apk == libsApk || apk == baseApk
-                ) // Preserve alignment in libs apk
+                     apk == libsApk || apk == baseApk
+                )
 
                 runner.logger.i("Adding patched AndroidManifest.xml in ${apk.name}")
                 zip.writeEntry("AndroidManifest.xml", patchedManifestBytes)

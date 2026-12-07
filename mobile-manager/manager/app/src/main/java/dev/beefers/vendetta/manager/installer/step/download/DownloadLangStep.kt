@@ -5,9 +5,7 @@ import dev.beefers.vendetta.manager.R
 import dev.beefers.vendetta.manager.installer.step.download.base.DownloadStep
 import java.io.File
 
-/**
- * Downloads the languages split, will always be English because Discord doesn't store their strings in this split
- */
+
 @Stable
 class DownloadLangStep(
     dir: File,

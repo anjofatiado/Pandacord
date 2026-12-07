@@ -20,11 +20,7 @@ import org.koin.core.component.inject
 import java.io.File
 import kotlin.math.roundToInt
 
-/**
- * Specialized step used to download a file
- *
- * Files are downloaded to [destination] then copied to [workingCopy] for safe patching
- */
+
 @Stable
 abstract class DownloadStep: Step() {
 
@@ -34,19 +30,13 @@ abstract class DownloadStep: Step() {
     private val downloadManager: DownloadManager by inject()
     private val context: Context by inject()
 
-    /**
-     * Url of the desired file to download
-     */
+
     abstract val url: String
 
-    /**
-     * Where to download the file to
-     */
+
     abstract val destination: File
 
-    /**
-     * Where the downloaded file should be copied to so that it can be used for patching
-     */
+
     abstract val workingCopy: File
 
     override val group: StepGroup = StepGroup.DL
@@ -54,9 +44,7 @@ abstract class DownloadStep: Step() {
     var cached by mutableStateOf(false)
         private set
 
-    /**
-     * Verifies that a file was properly downloaded
-     */
+
     open suspend fun verify() {
         if (!destination.exists())
             error("Downloaded file is missing: ${destination.absolutePath}")
@@ -67,9 +55,8 @@ abstract class DownloadStep: Step() {
 
     override suspend fun run(runner: StepRunner) {
         val fileName = destination.name
-        // The system DownloadManager and File.copyTo do not create missing
-        // parent directories: make sure they exist or the download (and the
-        // copy that follows it) fails with a file error on a fresh install.
+
+
         destination.parentFile?.mkdirs()
         workingCopy.parentFile?.mkdirs()
         runner.logger.i("Checking if $fileName is cached")

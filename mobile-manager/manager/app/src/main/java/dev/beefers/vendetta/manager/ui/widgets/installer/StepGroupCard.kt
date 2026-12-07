@@ -29,14 +29,7 @@ import dev.beefers.vendetta.manager.installer.step.StepStatus
 import dev.beefers.vendetta.manager.installer.step.download.base.DownloadStep
 import dev.beefers.vendetta.manager.utils.thenIf
 
-/**
- * Collapsable card containing a group of steps
- *
- * @param name The name of this group
- * @param isCurrent Whether this card is expanded
- * @param steps The steps belonging to this group
- * @param onClick Action taken when the header of the group is clicked
- */
+
 @Composable
 fun StepGroupCard(
     name: String,
@@ -75,7 +68,7 @@ fun StepGroupCard(
 
             if (status != StepStatus.ONGOING && status != StepStatus.QUEUED) {
                 Text(
-                    text = "%.2fs".format(steps.sumOf { it.durationMs } / 1000f), // Displays the duration rounded to the hundredths place. ex. 10.13s
+                    text = "%.2fs".format(steps.sumOf { it.durationMs } / 1000f),
                     style = MaterialTheme.typography.labelMedium
                 )
             }

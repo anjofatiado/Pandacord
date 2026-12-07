@@ -11,12 +11,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 
-/**
- * Decodes a Discord version code that may arrive either as a JSON number
- * (what the tracker returns today, e.g. 356011) or as a quoted string.
- * Without this, a format change on the tracker side would silently break
- * the version lookup and leave the Install button dead on the home screen.
- */
+
 object VersionCodeSerializer : KSerializer<String> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("VersionCode", PrimitiveKind.STRING)

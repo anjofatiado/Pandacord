@@ -26,18 +26,10 @@ class DownloadManager(
             url,
             out
         ) {
-            // got to add this later
+
         }
 
-    /**
-     * Start a cancellable download with the system [DownloadManager].
-     * If the current [CoroutineScope] is cancelled, then the system download will be cancelled
-     * almost immediately.
-     * @param url Remote src url
-     * @param out Target path to download to
-     * @param onProgressUpdate Download progress update in a `[0,1]` range, and if null then the
-     *                         download is currently in a pending state. This is called every 100ms.
-     */
+
     suspend fun download(
         url: String,
         out: File,
@@ -55,23 +47,23 @@ class DownloadManager(
             .setAllowedOverRoaming(true)
             .let(downloadManager::enqueue)
 
-        // Repeatedly request download state until it is finished
+
         while (true) {
             try {
-                // Hand over control to a suspend function to check for cancellation
+
                 delay(100)
             } catch (_: CancellationException) {
-                // If the running CoroutineScope has been cancelled, then gracefully cancel download
+
                 downloadManager.remove(downloadId)
                 return DownloadResult.Cancelled(systemTriggered = false)
             }
 
-            // Request download status
+
             val cursor = DownloadManager.Query()
                 .setFilterById(downloadId)
                 .let(downloadManager::query)
 
-            // No results in cursor, download was cancelled
+
             if (!cursor.moveToFirst()) {
                 cursor.close()
                 return DownloadResult.Cancelled(systemTriggered = true)
@@ -123,7 +115,7 @@ class DownloadManager(
         DownloadManager.ERROR_DEVICE_NOT_FOUND -> "DEVICE_NOT_FOUND"
         DownloadManager.ERROR_CANNOT_RESUME -> "CANNOT_RESUME"
         DownloadManager.ERROR_FILE_ALREADY_EXISTS -> "FILE_ALREADY_EXISTS"
-        /* DownloadManager.ERROR_BLOCKED */ 1010 -> "NETWORK_BLOCKED"
+         1010 -> "NETWORK_BLOCKED"
         else -> "UNKNOWN_CODE"
     }
 

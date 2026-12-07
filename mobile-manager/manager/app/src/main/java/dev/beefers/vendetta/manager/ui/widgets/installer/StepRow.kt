@@ -17,16 +17,7 @@ import androidx.compose.ui.unit.sp
 import dev.beefers.vendetta.manager.R
 import dev.beefers.vendetta.manager.installer.step.StepStatus
 
-/**
- * Displays a steps name, status, and progress
- *
- * @param name The name of the step
- * @param status The steps current status
- * @param progress Represents the download progress, as a decimal
- * @param cached Whether the file this step downloads was already cached
- * @param duration How long the step took to run, in seconds
- * @param modifier [Modifier] for this StepRow
- */
+
 @Composable
 fun StepRow(
     name: String,
@@ -42,7 +33,7 @@ fun StepRow(
         modifier = modifier
     ) {
         @Suppress("LocalVariableName")
-        val _progress by animateFloatAsState(progress ?: 0f, label = "Progress") // Smoothly animate the progress indicator
+        val _progress by animateFloatAsState(progress ?: 0f, label = "Progress")
 
         StepIcon(status, size = 18.dp, progress = if(progress == null) null else _progress)
 
@@ -54,7 +45,7 @@ fun StepRow(
             modifier = Modifier.weight(1f, true),
         )
 
-        if (status != StepStatus.ONGOING && status != StepStatus.QUEUED) { // Only display for completed steps
+        if (status != StepStatus.ONGOING && status != StepStatus.QUEUED) {
             if (cached) {
                 Text(
                     text = stringResource(R.string.installer_cached),
@@ -67,7 +58,7 @@ fun StepRow(
             }
 
             Text(
-                text = "%.2fs".format(duration), // Displays the duration rounded to the hundredths place. ex. 10.13s
+                text = "%.2fs".format(duration),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
             )

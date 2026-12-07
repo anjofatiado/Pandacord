@@ -35,7 +35,7 @@ import dev.beefers.vendetta.manager.utils.showToast
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Compare two "x.y.z" versions: > 0 if [a] is newer, 0 if equal, < 0 if older. */
+
 fun compareSemver(a: String, b: String): Int {
     val pa = a.split('.').map { it.toIntOrNull() ?: 0 }
     val pb = b.split('.').map { it.toIntOrNull() ?: 0 }
@@ -62,7 +62,7 @@ class HomeViewModel(
     var discordVersions by mutableStateOf<Map<DiscordVersion.Type, DiscordVersion?>?>(null)
         private set
 
-    /** True when the tracker index could not be loaded and [discordVersions] holds the fallback. */
+
     var versionsLoadFailed by mutableStateOf(false)
         private set
 
@@ -85,10 +85,8 @@ class HomeViewModel(
                 discordVersions = loaded
                 versionsLoadFailed = false
             } else {
-                // Never leave the Install button dead because the tracker
-                // could not be reached: fall back to the newest Discord
-                // version this manager knows how to patch, and let the
-                // home screen warn the user instead of failing silently.
+
+
                 discordVersions = DiscordVersion.Type.entries.associateWith { type ->
                     DiscordVersion.fromVersionCode(type.maxVersionCode.toString())
                 }

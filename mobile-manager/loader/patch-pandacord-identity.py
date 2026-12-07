@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
-"""Replace user-visible KettuXposed branding in the loader module with Pandacord.
 
-Usage: patch-pandacord-identity.py <kettuxposed-checkout-dir>
 
-The loader module (KettuXposed) is cloned in CI at a pinned commit and patched
-there — its source is NOT vendored in this repository. Every replacement must
-match exactly once; if upstream renames something, the build fails loudly
-instead of shipping a half-rebranded module.
-"""
 import sys
 from pathlib import Path
 

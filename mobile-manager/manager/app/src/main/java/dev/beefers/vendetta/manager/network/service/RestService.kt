@@ -36,11 +36,7 @@ class RestService(
         }
     }
 
-    /**
-     * Sends the saved GitHub token (if any) with GitHub API requests, so commits,
-     * releases and update checks work while the repository is private. Without a
-     * token the requests are unauthenticated and only succeed for public repos.
-     */
+
     private fun io.ktor.client.request.HttpRequestBuilder.githubAuth() {
         val token = prefs.githubToken.trim()
         if (token.isNotBlank()) header("Authorization", "Bearer $token")

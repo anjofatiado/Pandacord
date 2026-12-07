@@ -43,7 +43,7 @@ object ManifestPatcher {
                     override fun child(ns: String?, name: String): NodeVisitor {
                         val nv = super.child(ns, name)
 
-                        // Add MANAGE_EXTERNAL_STORAGE when necessary
+
                         if (addExternalStoragePerm) {
                             super
                                 .child(null, "uses-permission")
@@ -90,7 +90,7 @@ object ManifestPatcher {
                                         super.attr(ns, name, resourceId, type, value)
                                     }
 
-                                    // Set the add external storage permission to be added after WRITE_EXTERNAL_STORAGE (which is after read)
+
                                     if (name == "name" && value == Manifest.permission.READ_EXTERNAL_STORAGE) {
                                         addExternalStoragePerm = true
                                     }

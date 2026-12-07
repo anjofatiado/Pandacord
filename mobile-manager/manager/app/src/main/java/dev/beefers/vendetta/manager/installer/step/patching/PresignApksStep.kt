@@ -15,11 +15,7 @@ import dev.beefers.vendetta.manager.installer.step.download.DownloadResourcesSte
 import dev.beefers.vendetta.manager.installer.util.Signer
 import java.io.File
 
-/**
- * Sign all patched apks before being ran through LSPatch, this is required due to LSPatch not liking unsigned apks.
- *
- * @param signedDir Where to output all signed apks
- */
+
 class PresignApksStep(
     private val signedDir: File
 ) : Step() {
@@ -37,7 +33,7 @@ class PresignApksStep(
         signedDir.mkdirs()
         val apks = listOf(baseApk, libsApk, langApk, resApk)
 
-        // Align resources.arsc due to targeting api 30 for silent install
+
         if(Build.VERSION.SDK_INT >= 30) {
             for (file in apks) {
                 runner.logger.i("Byte aligning ${file.name}")

@@ -79,7 +79,7 @@ fun ThemePickerOption(
             if (theme == Theme.SYSTEM) {
                 Icon(
                     imageVector = Icons.Outlined.Sync,
-                    contentDescription = null, // Covered by parent component
+                    contentDescription = null,
                     tint = colors.onSurface
                 )
             }

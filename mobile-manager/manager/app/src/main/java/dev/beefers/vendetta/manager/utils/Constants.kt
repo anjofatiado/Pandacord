@@ -9,7 +9,7 @@ object Constants {
         TeamMember("howu", "Criadora do Pandacord", "anjofatiado")
     )
 
-    // NOTE: This is no longer used
+
     val VENDETTA_DIR = Environment.getExternalStorageDirectory().resolve("Pandacord")
 
     val DUMMY_VERSION = DiscordVersion(1, 0, DiscordVersion.Type.STABLE)

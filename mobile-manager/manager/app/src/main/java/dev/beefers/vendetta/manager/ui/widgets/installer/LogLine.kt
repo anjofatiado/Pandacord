@@ -27,16 +27,7 @@ import dev.beefers.vendetta.manager.R
 import dev.beefers.vendetta.manager.installer.util.LogEntry
 import dev.beefers.vendetta.manager.utils.thenIf
 
-/**
- * UI for a log entry, displays the level and message and can be expanded with a click to show the timestamp
- *
- * @param log The log to display
- * @param alternateBackground Whether or not to use the alternating background
- * @param wrapText Whether or not the message should have line wrapping
- * @param logPadding Force message to contain this many characters, used to make all lines equal in length
- * @param onLongClick Action to take when long clicking, should just copy the log to clipboard
- * @param modifier [Modifier] for this component
- */
+
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun LogLine(
@@ -52,7 +43,7 @@ fun LogLine(
     }
 
     val levelColor = when (log.level) {
-        LogEntry.Level.DEBUG -> Color(0xFF10AF6F) // Green
+        LogEntry.Level.DEBUG -> Color(0xFF10AF6F)
         LogEntry.Level.INFO -> if (MaterialTheme.colorScheme.background.luminance() >= 0.5f) Color.Black else Color.White
         LogEntry.Level.ERROR -> MaterialTheme.colorScheme.error
     }
@@ -68,7 +59,7 @@ fun LogLine(
                     expanded = !expanded
                 }
             )
-            .thenIf(alternateBackground) { // Alternate background on each line
+            .thenIf(alternateBackground) {
                 background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.15f))
             }
             .thenIf(log.level == LogEntry.Level.ERROR) {

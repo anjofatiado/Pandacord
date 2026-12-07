@@ -68,7 +68,7 @@ class InstallerScreen(
             viewModel.expandGroup(viewModel.runner.currentStep?.group)
         }
 
-        // Listen for error messages from InstallService
+
         val intentListener: (Intent) -> Unit = remember {
             {
                 val msg = it.getStringExtra("vendetta.extras.EXTRA_MESSAGE")
@@ -146,7 +146,7 @@ class InstallerScreen(
                 if (viewModel.runner.completed) {
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Show launch only if success
+
                     val installSuccessful = viewModel.runner.currentStep?.status == StepStatus.SUCCESSFUL
                     if (installSuccessful) {
                         Button(

@@ -43,9 +43,7 @@ fun Context.showToast(@StringRes res: Int, vararg params: Any, short: Boolean = 
     ).show()
 }
 
-/**
- * Remembers an activity result launcher used to save files to a user-specified location
- */
+
 @Composable
 fun rememberFileSaveLauncher(content: String, mimeType: String = "text/plain"): ManagedActivityResultLauncher<String, Uri?> {
     val context = LocalContext.current
@@ -81,7 +79,7 @@ fun Context.getBitmap(@DrawableRes icon: Int, size: Int): Bitmap {
     return bitmap
 }
 
-// Thanks to https://gist.github.com/Muyangmin/e8ec1002c930d8df3df46b306d03315d
+
 fun getSystemProp(prop: String): String? {
     val line: String
     var input = null as BufferedReader?

@@ -108,7 +108,7 @@ class InstallerViewModel(
     }
 
     private fun saveToAppStorage(): File {
-        // Delete old logs to prevent junk buildup
+
         tempLogStorageDir.deleteRecursively()
         tempLogStorageDir.mkdirs()
 

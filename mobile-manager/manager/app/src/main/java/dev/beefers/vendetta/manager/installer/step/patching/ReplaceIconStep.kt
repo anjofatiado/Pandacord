@@ -18,9 +18,7 @@ import dev.beefers.vendetta.manager.installer.util.AxmlUtil
 import dev.beefers.vendetta.manager.utils.DiscordVersion
 import org.koin.core.component.inject
 
-/**
- * Replaces the existing app icons with Pandacord tinted ones
- */
+
 class ReplaceIconStep : Step() {
 
     private val preferences: PreferenceManager by inject()
@@ -35,7 +33,7 @@ class ReplaceIconStep : Step() {
 
         runner.logger.i("Reading resources.arsc")
         val arsc = ArscUtil.readArsc(baseApk)
-        
+
         val iconRscIds = AxmlUtil.readManifestIconInfo(baseApk)
         val squareIconFile = arsc.getMainArscChunk().getResourceFileName(iconRscIds.squareIcon, "anydpi-v26")
         val roundIconFile = arsc.getMainArscChunk().getResourceFileName(iconRscIds.roundIcon, "anydpi-v26")
@@ -49,8 +47,8 @@ class ReplaceIconStep : Step() {
             DiscordVersion.Type.ALPHA -> "canary"
             else -> null
         }
-        
-        for (rscFile in setOf(squareIconFile, roundIconFile)) { // setOf to not possibly patch same file twice
+
+        for (rscFile in setOf(squareIconFile, roundIconFile)) {
             val referencePath = if (postfix == null) rscFile else {
                 rscFile.replace("_$postfix.xml", ".xml")
             }
@@ -66,7 +64,7 @@ class ReplaceIconStep : Step() {
         }
 
         runner.logger.i("Writing and compiling resources.arsc")
-        ZipWriter(baseApk, /* append = */ true).use {
+        ZipWriter(baseApk,  true).use {
             it.deleteEntry("resources.arsc")
             it.writeEntry("resources.arsc", arsc.toByteArray())
         }

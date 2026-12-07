@@ -28,7 +28,7 @@ class ShizukuInstaller(private val context: Context) : Installer, KoinComponent 
         val tempDir = File("/data/local/tmp")
         val movedApks = mutableListOf<File>()
 
-        // Copy each split to tmp
+
         apks.forEach {
             val moveCommand = "cp ${it.absolutePath} ${tempDir.absolutePath}"
             val moveResult = executeShellCommand(moveCommand)

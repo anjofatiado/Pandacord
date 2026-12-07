@@ -81,18 +81,18 @@ object Signer : KoinComponent {
             generateKeyPair()
         }
         val builder = X509v3CertificateBuilder(
-            /* issuer = */ x500Name,
-            /* serial = */
+             x500Name,
+
             serialNumber,
-            /* notBefore = */
+
             Date(System.currentTimeMillis() - 1000L * 60L * 60L * 24L * 30L),
-            /* notAfter = */
+
             Date(System.currentTimeMillis() + 1000L * 60L * 60L * 24L * 366L * 30L),
-            /* dateLocale = */
+
             Locale.ENGLISH,
-            /* subject = */
+
             x500Name,
-            /* publicKeyInfo = */
+
             SubjectPublicKeyInfo.getInstance(pair.public.encoded)
         )
         val signer = JcaContentSignerBuilder("SHA1withRSA").build(pair.private)
@@ -107,7 +107,7 @@ object Signer : KoinComponent {
         val outputApk = cacheDir.resolve(apkFile.name)
 
         ApkSigner.Builder(listOf(signerConfig))
-            .setV1SigningEnabled(false) // TODO: enable so api <24 devices can work, however zip-alignment breaks
+            .setV1SigningEnabled(false)
             .setV2SigningEnabled(true)
             .setV3SigningEnabled(true)
             .setInputApk(apkFile)

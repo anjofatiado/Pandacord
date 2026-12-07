@@ -81,7 +81,6 @@ class HomeScreen : Screen {
                 }
             }
 
-        // == Dialogs == //
 
         StoragePermissionsDialog()
 
@@ -100,7 +99,6 @@ class HomeScreen : Screen {
             )
         }
 
-        // == Screen == //
 
         Scaffold(
             topBar = { TitleBar() },
@@ -178,9 +176,7 @@ class HomeScreen : Screen {
                     )
                 }
 
-                // Warn instead of failing silently when the tracker index
-                // could not be loaded: the button above still works, it
-                // installs the newest supported Discord version.
+
                 AnimatedVisibility(visible = viewModel.versionsLoadFailed) {
                     Text(
                         text = stringResource(R.string.msg_versions_load_failed),

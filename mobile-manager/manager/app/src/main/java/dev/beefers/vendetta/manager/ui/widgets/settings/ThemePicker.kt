@@ -46,7 +46,7 @@ import dev.beefers.vendetta.manager.utils.thenIf
 import kotlinx.coroutines.launch
 
 @Composable
-@SuppressLint("NewApi") // Dynamic color option shouldn't ever be enabled on unsupported apis anyways
+@SuppressLint("NewApi")
 fun ThemePicker(
     prefs: PreferenceManager
 ) {
@@ -104,7 +104,7 @@ fun ThemePicker(
                 }
             }
 
-            if (pagerState.currentPage > 0) { // Not first page
+            if (pagerState.currentPage > 0) {
                 IconButton(
                     onClick = {
                         scope.launch {
@@ -121,7 +121,7 @@ fun ThemePicker(
                 }
             }
 
-            if (pagerState.currentPage < 2) { // Not last page
+            if (pagerState.currentPage < 2) {
                 IconButton(
                     onClick = {
                         scope.launch {

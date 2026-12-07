@@ -10,14 +10,7 @@ import dev.beefers.vendetta.manager.installer.step.StepRunner
 import org.koin.core.component.inject
 import java.io.File
 
-/**
- * Prepares the Pandacord loader module.
- *
- * The module APK is bundled inside the manager (assets/pandacord-module.apk),
- * built in CI from KettuXposed with the Pandacord identity and bundle URL
- * patches (see mobile-manager/loader/). It is copied here instead of being
- * downloaded, so installing never depends on a third-party release.
- */
+
 @Stable
 class DownloadVendettaStep(
     workingDir: File
