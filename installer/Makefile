@@ -6,7 +6,7 @@ ARCH		?= $(shell go env GOARCH)
 VERSION 	?= $(shell git describe --tags --match "v[0-9]*" --abbrev=0)
 HASH 		:= $(shell git rev-parse --short HEAD | xargs)
 
-# "Developer ID Application: <name> (<team-id>)" or "-"
+
 IDENTITY 	?= -
 
 GUI 		?= 0
@@ -22,13 +22,13 @@ WINARCH 	:=
 ifeq ($(PLATFORM),windows)
 ifeq ($(ARCH),arm64)
 WINARCH 	:= -arm64
-endif # ARCH
+endif
 ifeq ($(GUI),0)
 LDFLAGS 	+= -extldflags=-static
 else
 LDFLAGS 	+= -H=windowsgui -extldflags=-static
-endif # GUI
-endif # PLATFORM
+endif
+endif
 
 ifeq ($(GUI),0)
 TAGS 		+= cli
@@ -37,10 +37,10 @@ else
 CGO 		:= 1
 ifeq ($(WAYLAND),1)
 TAGS 		+= wayland
-endif # WAYLAND
-endif # GUI
+endif
+endif
 
-# macOS specific
+
 MACOS_ARCHS := $(ARCH)
 ifeq ($(ARCH),universal)
 MACOS_ARCHS := amd64 arm64
@@ -69,7 +69,7 @@ ifeq ($(ARCH),universal)
 		build/installer-arm64 \
 		-output build/installer-universal
 	rm build/installer-amd64 build/installer-arm64
-endif # ARCH
+endif
 ifeq ($(GUI),1)
 	cp -R macos/Equilotl.app build/Equilotl.app
 	/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(VERSION)" build/Equilotl.app/Contents/Info.plist
@@ -78,7 +78,7 @@ ifeq ($(ARCH),universal)
 	mv build/installer-universal build/Equilotl.app/Contents/MacOS/Equilotl
 else
 	mv build/installer-$(ARCH) build/Equilotl.app/Contents/MacOS/Equilotl
-endif # ARCH
+endif
 	codesign --deep --force --options runtime --sign "$(IDENTITY)" build/Equilotl.app
 ifeq ($(DMG),1)
 ifeq ($(shell command -v create-dmg 2>/dev/null),)
@@ -96,12 +96,12 @@ endif
 		--app-drop-link 350 155 \
 		build/Equilotl.dmg \
 		build/Equilotl.app
-endif # DMG
-else # GUI
+endif
+else
 	mv build/installer-$(ARCH) build/EquilotlCli-$(PLATFORM)
-endif # GUI
+endif
 
-else ifeq ($(PLATFORM),windows) # PLATFORM
+else ifeq ($(PLATFORM),windows)
 	export GOROOT=/mingw64/lib/go
 	export GOPATH=/mingw64
 
@@ -111,7 +111,7 @@ else ifeq ($(PLATFORM),windows) # PLATFORM
 		-ldflags "$(LDFLAGS)" \
 		-o build/Equilotl$(POSTFIX)$(WINARCH).exe
 
-else # PLATFORM
+else
 	CGO_ENABLED=$(CGO) GOOS=$(PLATFORM) GOARCH=$(ARCH) go build \
 		-v \
 		-tags "$(TAGS)" \

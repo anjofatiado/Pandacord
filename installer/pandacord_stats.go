@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Best effort after patching succeeds. Network failure must not fail installation.
+
 func reportPandacordInstall() {
 	if PandacordStatsURL == "" {
 		return
@@ -28,4 +28,3 @@ func reportPandacordInstall() {
 		response.Body.Close()
 	}
 }
-

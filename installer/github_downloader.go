@@ -38,15 +38,7 @@ var InstalledHash = "None"
 var LatestHash = "Unknown"
 var IsDevInstall bool
 
-// GetLatestDesktopRelease returns the newest stable desktop release
-// (tag vX.Y.Z with a desktop.asar asset).
-//
-// /releases/latest cannot be used: it returns the newest release by
-// creation date, which is a mobile release (mobile-vX.Y.Z) whenever the
-// mobile release was published after the desktop one. Those releases
-// have no desktop.asar and their tag fails validateStableRelease, so
-// fetching "latest" breaks both the mod download and the self-update
-// check. Listing releases and picking the first desktop one avoids that.
+
 func GetLatestDesktopRelease() (*GithubRelease, error) {
 	return getLatestDesktopReleaseFrom(ReleasesListUrl)
 }

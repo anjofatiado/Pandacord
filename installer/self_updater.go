@@ -60,9 +60,8 @@ func GetInstallerDownloadLink() string {
 	default:
 		return ""
 	}
-	// Prefer a tag-specific URL: /releases/latest/download resolves to
-	// the newest release by creation date, which may be a mobile
-	// release without the installer asset.
+
+
 	if ReleaseData.TagName != "" {
 		return "https://github.com/" + PandacordRepository + "/releases/download/" + ReleaseData.TagName + "/" + filename
 	}
@@ -174,4 +173,3 @@ func RelaunchSelf() error {
 	os.Exit(0)
 	return nil
 }
-

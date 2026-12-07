@@ -14,8 +14,8 @@ import (
 )
 
 func TestGetLatestDesktopReleaseSkipsMobile(t *testing.T) {
-	// A release mobile (mobile-vX.Y.Z) é criada depois da release do
-	// desktop e é a "latest" por data; a seleção precisa pular ela.
+
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprint(w, `[

@@ -105,7 +105,7 @@ func (di *DiscordInstall) patch() error {
 		}
 	}
 
-	// Never write a loader that points at a missing or corrupt build:
+
 	if err := validatePandacordAsar(EquicordDirectory); err != nil {
 		Log.Warn("Local Pandacord build is unusable, re-downloading:", err)
 		if err := InstallLatestBuilds(); err != nil {
@@ -179,7 +179,6 @@ func (di *DiscordInstall) patch() error {
 
 	return nil
 }
-
 
 
 func isEquicordLoaderAppAsar(appAsar string) (bool, error) {
@@ -292,4 +291,3 @@ func (di *DiscordInstall) unpatch() error {
 	di.isPatched = false
 	return nil
 }
-
