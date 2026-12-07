@@ -267,7 +267,11 @@ func PromptDiscord(action, dir, branch string) *DiscordInstall {
 	handlePromptError(err)
 
 	if choice != "Custom Location" {
-		return discords[SliceIndex(items, choice)].(*DiscordInstall)
+		idx := SliceIndex(items, choice)
+		if idx < 0 || idx >= len(discords) {
+			die("Internal error: selected Discord install not found. Please try again or use --location.")
+		}
+		return discords[idx].(*DiscordInstall)
 	}
 
 	for {
@@ -277,7 +281,7 @@ func PromptDiscord(action, dir, branch string) *DiscordInstall {
 		}).Run()
 		handlePromptError(err)
 
-		if di := ParseDiscordNew(custom, "", strings.Contains(dir, "com.discordapp")); di != nil {
+		if di := ParseDiscordNew(custom, "", strings.Contains(custom, "com.discordapp")); di != nil {
 			return di
 		}
 
@@ -303,4 +307,3 @@ func HandleScuffedInstall() {
 	fmt.Println("Please reinstall Discord before proceeding!")
 	fmt.Println("Otherwise, Pandacord will likely not work.")
 }
-
