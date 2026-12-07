@@ -4,7 +4,7 @@ packages:
 # Dependency versions shared across all packages
 catalog:
     "@electron/asar": "^4.2.0"
-    "@ffmpeg/ffmpeg": "^0.12.10"
+    "@ffmpeg/ffmpeg": "^0.12.15"
     "@ffmpeg/util": "^0.12.1"
     "@intrnl/xxhash64": "^0.1.2"
     "@song-spotlight/api": "^2.2.0"
