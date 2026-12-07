@@ -285,8 +285,8 @@ catalogs:
       specifier: ^3.3.0
       version: 3.3.0
     ts-pattern:
-      specifier: ^5.9.0
-      version: 5.9.0
+      specifier: ^5.9.2
+      version: 5.9.2
     tsx:
       specifier: ^4.23.15
       version: 4.23.15
@@ -433,7 +433,7 @@ importers:
         version: 3.3.0
       ts-pattern:
         specifier: 'catalog:'
-        version: 5.9.0
+        version: 5.9.2
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -484,7 +484,7 @@ importers:
         version: 2.30.1
       ts-pattern:
         specifier: 'catalog:'
-        version: 5.9.0
+        version: 5.9.2
       type-fest:
         specifier: 'catalog:'
         version: 5.10.0
@@ -1785,8 +1785,8 @@ packages:
     resolution: {integrity: sha512-zAOzDnd5qsfEnjd9IGy1IRuvA7ygyyxxdxesbhMdutt8AHFjD8Vw8hU2rMF89HX1BKRWFYqKHrO8Q6lw0NeUZg==}
     hasBin: true
 
-  ts-pattern@5.9.0:
-    resolution: {integrity: sha512-6s5V71mX8qBUmlgbrfL33xDUwO0fq48rxAu2LBE11WBeGdpCPOsXksQbZJHvHwhrd3QjUusd3mAOM5Gg0mFBLg==}
+  ts-pattern@5.9.2:
+    resolution: {integrity: sha512-qAf+7M7Jjk7uebZeIo9uEzyintfuRtgHdzM9dqxRKcMi2dt76Ec+FH2wW3bnU9TuGLkZIJLoLs7cCQnU7Tu8ig==}
 
   tslib@2.6.2:
     resolution: {integrity: sha512-AEYxH93jGFPn/a2iVAwW87VuUIkR1FVUKB77NwMF7nBTDkDrrT/Hpt/IrCJ0QXhW27jTBDcf5ZY7w6RiqTMw2Q==}
@@ -2999,7 +2999,7 @@ snapshots:
       semver: 7.8.5
       strip-ansi: 6.0.1
 
-  ts-pattern@5.9.0: {}
+  ts-pattern@5.9.2: {}
 
   tslib@2.6.2: {}
 
