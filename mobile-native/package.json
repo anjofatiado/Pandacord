@@ -43,7 +43,7 @@
     "@types/lodash": "~4.17.20",
     "@types/react": "19.1.8",
     "es-toolkit": "^1.39.7",
-    "fuzzysort": "^3.1.0",
+    "fuzzysort": "^4.0.2",
     "intl-messageformat": "^10.7.16",
     "moment": "2.31.0",
     "react-devtools": "^7.0.1",
