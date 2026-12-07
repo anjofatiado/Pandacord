@@ -118,6 +118,38 @@ func TestReleaseHelpers(t *testing.T) {
 	}
 }
 
+func TestLatestReleaseSkipsMobileReleases(t *testing.T) {
+	// A release mobile (mobile-vX.Y.Z) é criada depois da release do
+	// desktop e é a "latest" por data; LatestRelease precisa pular ela.
+	mux := http.NewServeMux()
+	mux.HandleFunc("/repos/anjofatiado/Pandacord/releases", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `[
+			{"tag_name": "mobile-v0.1.1", "name": "PandacordMobile v0.1.1", "draft": false, "prerelease": false, "published_at": "2026-12-07T17:27:23Z", "assets": [{"name": "PandacordManager-0.1.1.apk", "size": 22603347, "browser_download_url": "https://github.com/anjofatiado/Pandacord/releases/download/mobile-v0.1.1/PandacordManager-0.1.1.apk"}]},
+			{"tag_name": "v0.1.1", "name": "Pandacord v0.1.1", "draft": false, "prerelease": false, "published_at": "2026-12-07T17:27:00Z", "assets": [{"name": "desktop.asar", "size": 12345678, "browser_download_url": "https://github.com/anjofatiado/Pandacord/releases/download/v0.1.1/desktop.asar"}]},
+			{"tag_name": "v0.1.0", "name": "Pandacord v0.1.0", "draft": false, "prerelease": false, "published_at": "2026-12-06T23:00:00Z", "assets": []}
+		]`)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{}`)
+	})
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	client := NewGitHubClient(server.URL, "")
+	rel, err := client.LatestRelease(context.Background(), "anjofatiado/Pandacord")
+	if err != nil {
+		t.Fatalf("LatestRelease: %v", err)
+	}
+	if rel.TagName != "v0.1.1" {
+		t.Errorf("TagName = %q, esperado %q (a mobile-v0.1.1 deveria ser pulada)", rel.TagName, "v0.1.1")
+	}
+	if rel.AssetByPlatform("asar") == nil {
+		t.Error("a release escolhida deveria ter o desktop.asar")
+	}
+}
+
 func TestReleaseByTag(t *testing.T) {
 	server, _ := fixtureServer(t)
 	client := NewGitHubClient(server.URL, "")
@@ -200,7 +232,7 @@ func TestGitHubSendsToken(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, releaseFixture)
+		fmt.Fprintf(w, "[%s]", releaseFixture)
 	}))
 	defer server.Close()
 
