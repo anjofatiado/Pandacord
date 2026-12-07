@@ -1,0 +1,86 @@
+name: Testes
+
+# Suíte completa de testes. O ci.yml roda as verificações rápidas em todo
+# push; este workflow roda a suíte completa em PRs, manualmente e toda
+# segunda-feira, para pegar regressões sem travar cada commit.
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: Pandacord-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mod-full:
+    name: mod (suíte completa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: mod/pnpm-lock.yaml
+
+      - run: node scripts/configure.mjs
+      - run: pnpm --dir mod install --frozen-lockfile
+      # buildStandalone + testTsc + lint:fix + fmt:check + lint:intl +
+      # lint:patches + generatePluginJson
+      - run: pnpm --dir mod test
+
+  web-full:
+    name: web (suíte completa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - run: pnpm --dir web install --frozen-lockfile
+      - run: pnpm --dir web typecheck
+      - run: pnpm --dir web build
+      - run: pnpm --dir web test
+
+  installer-full:
+    name: installer (go test CLI + GUI vet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version-file: installer/go.mod
+          cache-dependency-path: installer/go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node scripts/configure.mjs
+      - name: Vet e testes do instalador
+        working-directory: installer
+        run: |
+          set -euo pipefail
+          go vet -tags cli ./...
+          go test -tags cli ./...
+          # O build da GUI (tags 'static gui', CGO + mingw) só é validado
+          # no job Windows do release.yml.
