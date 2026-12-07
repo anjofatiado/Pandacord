@@ -26,7 +26,7 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 12.18.0
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
@@ -47,7 +47,7 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 12.18.0
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
@@ -68,7 +68,7 @@ jobs:
         with:
           go-version-file: installer/go.mod
           cache-dependency-path: installer/go.sum
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: node scripts/configure.mjs
