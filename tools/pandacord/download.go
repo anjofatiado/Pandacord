@@ -126,6 +126,13 @@ func downloadToFile(ctx context.Context, client *GitHubClient, asset *Asset, pat
 	if bar != nil {
 		bar.Finish()
 	}
+	if total > 0 {
+		if info, err := file.Stat(); err != nil {
+			return fmt.Errorf("verificar %s: %w", asset.Name, err)
+		} else if info.Size() != total {
+			return fmt.Errorf("baixar %s: download incompleto (esperado %d bytes, recebido %d)", asset.Name, total, info.Size())
+		}
+	}
 	return nil
 }
 
