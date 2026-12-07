@@ -217,6 +217,40 @@ func TestDownloadAssetHTTPError(t *testing.T) {
 	}
 }
 
+func TestDownloadAssetTruncated(t *testing.T) {
+	// Servidor fecha o corpo antes do tamanho anunciado no asset: o
+	// download deve falhar em vez de salvar um arquivo truncado.
+	body := []byte("x")
+	mux := http.NewServeMux()
+	mux.HandleFunc("/PandacordInstaller.exe", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		// Envia os headers sem Content-Length para a resposta sair em
+		// chunks: sem isso o servidor guardaria o corpo pequeno e
+		// anunciaria o Content-Length correto.
+		w.WriteHeader(http.StatusOK)
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		_, _ = w.Write(body)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	client := NewGitHubClient(server.URL, "")
+	rel := releaseForDownload(server.URL, make([]byte, 100), "")
+	asset, _ := ResolveAsset(rel, "windows")
+
+	dir := t.TempDir()
+	if _, err := DownloadAsset(context.Background(), client, rel, asset, dir, false, nil); err == nil {
+		t.Fatal("DownloadAsset deveria falhar com download truncado")
+	} else if !strings.Contains(err.Error(), "incompleto") {
+		t.Errorf("erro deveria mencionar download incompleto: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "PandacordInstaller.exe")); !os.IsNotExist(err) {
+		t.Error("arquivo truncado não deveria permanecer no disco")
+	}
+}
+
 func TestProgressBar(t *testing.T) {
 	var out bytes.Buffer
 	bar := NewProgressBar(&out, 100)
