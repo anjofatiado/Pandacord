@@ -45,7 +45,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version || '0.1.0' }}
       VERSION_CODE: ${{ inputs.version_code || '2' }}
-      KETTU_XPOSED_PIN: 8e3c4a9b655af5ec2a56ab6e7cd9cefa9b4fb78d
+      KETTU_XPOSED_PIN: 6ed9625998e0f9dce0b1ca8fd478fbd16b67ec16
     steps:
       - uses: actions/checkout@v4
         with:
