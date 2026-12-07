@@ -64,7 +64,7 @@ jobs:
           ls -la mod/dist/browser/browser.js mod/dist/browser/browser.css
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: "17"
           distribution: temurin
