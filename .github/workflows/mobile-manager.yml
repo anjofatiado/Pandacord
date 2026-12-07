@@ -47,7 +47,7 @@ jobs:
       VERSION_CODE: ${{ inputs.version_code || '2' }}
       KETTU_XPOSED_PIN: 6ed9625998e0f9dce0b1ca8fd478fbd16b67ec16
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
