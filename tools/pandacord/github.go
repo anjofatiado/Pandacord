@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -189,12 +190,28 @@ func classifyReleaseAssets(rel *Release) {
 	}
 }
 
+// Tags de releases do app desktop, como "v0.1.1". Releases mobile usam tags
+// "mobile-vX.Y.Z" e não trazem os assets do desktop (instaladores, asar).
+var desktopReleaseTagRe = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
+
+func isDesktopRelease(rel *Release) bool {
+	return rel != nil && !rel.Draft && !rel.Prerelease && desktopReleaseTagRe.MatchString(rel.TagName)
+}
+
 func (c *GitHubClient) LatestRelease(ctx context.Context, repo string) (*Release, error) {
-	body, err := c.get(ctx, "/repos/"+repo+"/releases/latest", nil)
+	// /releases/latest devolve a release mais recente por data de criação,
+	// o que inclui as releases mobile (mobile-vX.Y.Z). Elas não têm os
+	// assets do desktop, então a lista é filtrada pela tag vX.Y.Z.
+	releases, err := c.ListReleases(ctx, repo, 30)
 	if err != nil {
 		return nil, err
 	}
-	return decodeRelease(body)
+	for _, rel := range releases {
+		if isDesktopRelease(rel) {
+			return rel, nil
+		}
+	}
+	return nil, fmt.Errorf("nenhuma release estável do desktop encontrada em %s", repo)
 }
 
 func (c *GitHubClient) ReleaseByTag(ctx context.Context, repo, tag string) (*Release, error) {
