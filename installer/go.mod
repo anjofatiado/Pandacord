@@ -8,7 +8,7 @@ require (
 	github.com/ProtonMail/go-appdir v1.1.0
 	github.com/fatih/color v1.19.0
 	github.com/manifoldco/promptui v0.9.0
-	golang.org/x/sys v0.42.0
+	golang.org/x/sys v0.50.0
 )
 
 require (
