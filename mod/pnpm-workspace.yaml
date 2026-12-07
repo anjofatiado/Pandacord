@@ -23,7 +23,7 @@ catalog:
     "eslint-plugin-simple-header": "^1.2.1"
     "eslint-plugin-simple-import-sort": "^14.0.0"
     "fflate": "^0.8.3"
-    "fs-extra": "^11.3.6"
+    "fs-extra": "^11.4.1"
     "gifenc": "github:mattdesl/gifenc#64842fca317b112a8590f8fef2bf3825da8f6fe3"
     "gifuct-js": "^2.1.2"
     "html-minifier-terser": "^7.2.0"

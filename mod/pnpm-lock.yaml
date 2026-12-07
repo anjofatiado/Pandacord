@@ -228,8 +228,8 @@ catalogs:
       specifier: ^0.8.3
       version: 0.8.3
     fs-extra:
-      specifier: ^11.3.6
-      version: 11.3.6
+      specifier: ^11.4.1
+      version: 11.4.1
     gifenc:
       specifier: github:mattdesl/gifenc#64842fca317b112a8590f8fef2bf3825da8f6fe3
       version: https://codeload.github.com/mattdesl/gifenc/tar.gz/64842fca317b112a8590f8fef2bf3825da8f6fe3
@@ -494,7 +494,7 @@ importers:
         version: 11.0.4
       fs-extra:
         specifier: 'catalog:'
-        version: 11.3.6
+        version: 11.4.1
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -1392,8 +1392,8 @@ packages:
   flatted@3.4.2:
     resolution: {integrity: sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==}
 
-  fs-extra@11.3.6:
-    resolution: {integrity: sha512-w8ZNZr2mKIc7qeNaQ9AVPT1+iFaI+Avd4xudVOvdDJ8VytREi1Ft5Ih7hd9jjehod8vAM5GMsfQ/TpPf4EyoEA==}
+  fs-extra@11.4.1:
+    resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
     engines: {node: '>=14.14'}
 
   fsevents@2.3.3:
@@ -2610,7 +2610,7 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  fs-extra@11.3.6:
+  fs-extra@11.4.1:
     dependencies:
       graceful-fs: 4.2.11
       jsonfile: 6.2.1
