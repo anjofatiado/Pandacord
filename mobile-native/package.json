@@ -34,7 +34,7 @@
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-unused-imports": "^3.2.0",
     "typescript": "^5.8.3",
-    "yargs-parser": "^21.1.1"
+    "yargs-parser": "^22.0.0"
   },
   "dependencies": {
     "@gullerya/object-observer": "^6.1.4",
