@@ -118,8 +118,8 @@ export default defineCorePlugin({
 
                 FluxDispatcher.dispatch({ type: "USER_UPDATE", user: { id: userId } });
             } catch {
-                // Sem rede ou API fora do ar: mantém o cache (vazio) e tenta de novo
-                // na próxima vez que o perfil for aberto.
+
+
             } finally {
                 pendingRequests.delete(userId);
             }

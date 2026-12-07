@@ -5,7 +5,7 @@ export namespace Metro {
         readonly paths?: Readonly<Record<ModuleID, string>> | undefined;
     };
 
-    /** Only available on Discord's development environment, will never be defined on release builds */
+
     export type InverseDependencyMap = Record<ModuleID, ModuleID[]>;
 
     export type FactoryFn = (
@@ -20,7 +20,7 @@ export namespace Metro {
         dependencyMap: DependencyMap | Nullish,
     ) => void;
 
-    /** Only available on Discord's development environment, will never be defined on release builds */
+
     export interface HotModuleReloadingData {
         _acceptCallback: (() => void) | Nullish;
         _disposeCallback: (() => void) | Nullish;
@@ -42,21 +42,15 @@ export namespace Metro {
         error?: any;
         factory: FactoryFn | undefined;
         hasError: boolean;
-        /**
-         * Only available on Discord's development environment, will never be defined on release builds
-         * */
+
         hot?: HotModuleReloadingData | undefined;
         importedAll: any;
         importedDefault: any;
         isInitialized: boolean;
-        /**
-         * Only available on Discord's development environment, will never be defined on release builds
-         * */
+
         path?: string | undefined;
         publicModule: Module;
-        /**
-         * Only available on Discord's development environment, will never be defined on release builds
-         * */
+
         verboseName?: string | undefined;
 
         __filePath?: string;
@@ -70,9 +64,9 @@ export namespace Metro {
         factory: FactoryFn,
         moduleId: ModuleID,
         dependencyMap?: DependencyMap | undefined,
-        /** Only available on Discord's development environment, will never be defined on release builds */
+
         verboseName?: string | undefined,
-        /** Only available on Discord's development environment, will never be defined on release builds */
+
         inverseDependencies?: InverseDependencyMap | undefined
     ) => void;
 

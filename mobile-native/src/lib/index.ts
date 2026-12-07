@@ -35,10 +35,7 @@ export function unload() {
     delete window.bunny;
 }
 
-/**
- * For internal use only, do not use!
- * @internal
- */
+
 unload.push = (fn: typeof _disposer[number]) => {
     _disposer.push(fn);
 };

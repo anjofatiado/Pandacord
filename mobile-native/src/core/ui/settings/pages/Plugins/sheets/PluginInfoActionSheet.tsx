@@ -118,7 +118,7 @@ export default function PluginInfoActionSheet({
           if (isVendettaPlugin) {
             await VdPluginManager.removePlugin(plugin.id);
           } else {
-            // If you have an uninstallPlugin function, call it here
+
           }
           showToast("Plugin uninstalled successfully");
         } catch (e) {

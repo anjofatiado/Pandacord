@@ -109,7 +109,7 @@ export async function updateRepository(repoUrl: string) {
 
     let updated = false;
 
-    // This repository never existed, update it!
+
     if (!storedRepo) {
         for (const id in repo) {
             if (corePluginInstances.has(id)) {
@@ -133,7 +133,7 @@ export async function updateRepository(repoUrl: string) {
             await updateAndWritePlugin(repoUrl, pluginId, Boolean(storedRepo && pluginSettings[pluginId]));
         } else {
             const manifest = await preloadStorageIfExists(`plugins/manifests/${pluginId}.json`);
-            if (!manifest) { // File does not exist, so do refetch and stuff
+            if (!manifest) {
                 await updateAndWritePlugin(repoUrl, pluginId, Boolean(storedRepo && pluginSettings[pluginId]));
             }
         }
@@ -263,7 +263,7 @@ export async function startPlugin(id: string, { throwIfDisabled = false, disable
     }
 
     try {
-        
+
         pluginInstance.start?.();
         pluginSettings[id]!.enabled = true;
     } catch (error) {

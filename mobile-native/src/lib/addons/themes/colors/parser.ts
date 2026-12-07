@@ -58,7 +58,7 @@ export function parseColorManifest(manifest: ColorManifest): InternalColorDefini
         };
     }
 
-    if (manifest.spec === 2) { // is Vendetta theme
+    if (manifest.spec === 2) {
         const semanticDefinitions: InternalColorDefinition["semantic"] = {};
         const background: InternalColorDefinition["background"] | undefined = manifest.background ? {
             ...omit(manifest.background, ["alpha"]),
@@ -225,9 +225,9 @@ export function normalizeToHex(colorString: string | undefined): string | undefi
     const color = Number(processColor(colorString));
 
     return chroma.rgb(
-        color >> 16 & 0xff, // red
-        color >> 8 & 0xff, // green
-        color & 0xff, // blue
+        color >> 16 & 0xff,
+        color >> 8 & 0xff,
+        color & 0xff,
         color >> 24 & 0xff
     ).hex();
 }

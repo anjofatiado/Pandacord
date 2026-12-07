@@ -55,7 +55,7 @@ export const initVendettaObject = (): any => {
             find: createStackBasedFilter(metro.findExports),
             findAll: createStackBasedFilter(metro.findAllExports),
             findByProps: (...props: any[]) => {
-                // TODO: remove this hack to fix Decor
+
                 if (props.length === 1 && props[0] === "KeyboardAwareScrollView") {
                     props.push("listenToKeyboardEvents");
                 }
@@ -80,7 +80,7 @@ export const initVendettaObject = (): any => {
             },
             findByPropsAll: (...props: any) => metro.findByPropsAll(...props),
             findByName: (name: string, defaultExp?: boolean | undefined) => {
-                // TODO: remove this hack to fix Decor
+
                 if (name === "create" && typeof defaultExp === "undefined") {
                     return metro.findByName("create", false).default;
                 }

@@ -7,9 +7,9 @@ body:
     attributes:
       value: |
         > [!IMPORTANT]
-        > ## Before you submit this issue...
+        >
         > We might reject any issues that can't be solved within the repository, or reports that are too general. For example:
-        > 
+        >
         > <details>
         >   <summary><b>"Kettu crashes upon starting..."</b></summary>
         >   > There are lots of different things that could be causing this, but it's probably not related to this repository.
@@ -24,7 +24,7 @@ body:
         > </details>
         >
         > If you think that your problem belongs to one of these, you should avoid submitting this report unless you are told to do so.
-        > 
+        >
         > Please report the problem or ask for help in the appropriate place. For example, if the problem occurs in Kettu Manager, report it in the Kettu Manager repository.
 
   - type: checkboxes
@@ -70,7 +70,7 @@ body:
       label: Native crash trace
       description: If this bug causes a native crash, please paste the crash trace here. On Android, this can be accessed by doing `logcat | grep AndroidRuntime`.
       render: shell
-  
+
   - type: input
     id: discord-version
     attributes:

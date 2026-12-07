@@ -102,7 +102,7 @@ export async function removeFont(name: string) {
     try {
         await clearFolder(`downloads/fonts/${name}`);
     } catch {
-        // ignore
+
     }
 }
 

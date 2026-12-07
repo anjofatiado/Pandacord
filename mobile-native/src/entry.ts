@@ -7,7 +7,7 @@ globalThis.window = globalThis;
 
 async function initializeKettu() {
     try {
-        // Make 'freeze' and 'seal' do nothing
+
         Object.freeze = Object.seal = Object;
 
         await require("@metro/internals/caches").initMetroCache();
@@ -40,10 +40,10 @@ if (typeof window.__r === "undefined") {
     const unpatches: Array<() => void> = [];
 
     const deferMethodExecution = (
-        object: any, 
-        method: string, 
-        condition?: (...args: any[]) => boolean, 
-        resume?: (queue: DeferredQueue) => void, 
+        object: any,
+        method: string,
+        condition?: (...args: any[]) => boolean,
+        resume?: (queue: DeferredQueue) => void,
         returnWith?: (queue: DeferredQueue) => any
     ) => {
         const restore = instead(method, object, function (this: any, args: any[], original: any) {
@@ -95,7 +95,7 @@ if (typeof window.__r === "undefined") {
 
         const startDiscord = async () => {
             await initializeKettu();
-            
+
             for (const unpatch of unpatches) unpatch();
             unpatches.length = 0;
 
