@@ -31,7 +31,7 @@ func init() {
 	go func() {
 		Log.Debug("Checking for Installer Updates...")
 
-		res, err := GetGithubRelease(InstallerReleaseUrl, InstallerReleaseUrlFallback)
+		res, err := GetLatestDesktopRelease()
 		if err != nil {
 			Log.Warn("Failed to check for self updates:", err)
 			SelfUpdateCheckDoneChan <- false
@@ -59,6 +59,12 @@ func GetInstallerDownloadLink() string {
 		filename = "PandacordInstallerCli-Linux-" + arch
 	default:
 		return ""
+	}
+	// Prefer a tag-specific URL: /releases/latest/download resolves to
+	// the newest release by creation date, which may be a mobile
+	// release without the installer asset.
+	if ReleaseData.TagName != "" {
+		return "https://github.com/" + PandacordRepository + "/releases/download/" + ReleaseData.TagName + "/" + filename
 	}
 	return "https://github.com/" + PandacordRepository + "/releases/latest/download/" + filename
 }

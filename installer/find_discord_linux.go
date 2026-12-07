@@ -31,11 +31,11 @@ func init() {
 	}
 	if sudoUser != "" {
 		if sudoUser == "root" {
-			Log.Error("ByaFlux for Linux must not be run as the root user. Please rerun as normal user. Use sudo or doas to run as root.")
+			Log.Error("Pandacord for Linux must not be run as the root user. Please rerun as normal user. Use sudo or doas to run as root.")
 			os.Exit(1)
 		}
 
-		Log.Debug("ByaFlux for Linux was run with root privileges, actual user is", sudoUser)
+		Log.Debug("Pandacord for Linux was run with root privileges, actual user is", sudoUser)
 		Log.Debug("Looking up HOME of", sudoUser)
 
 		u, err := user.Lookup(sudoUser)
@@ -46,7 +46,7 @@ func init() {
 			_ = os.Setenv("HOME", u.HomeDir)
 		}
 	} else if os.Getuid() == 0 {
-		Log.Error("ByaFlux for Linux was run as root but neither SUDO_USER nor DOAS_USER are set. Please rerun me as a normal user, with sudo/doas, or manually set SUDO_USER to your username")
+		Log.Error("Pandacord for Linux was run as root but neither SUDO_USER nor DOAS_USER are set. Please rerun me as a normal user, with sudo/doas, or manually set SUDO_USER to your username")
 		os.Exit(1)
 	}
 	Home = os.Getenv("HOME")

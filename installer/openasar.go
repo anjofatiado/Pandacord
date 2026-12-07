@@ -104,13 +104,21 @@ func (di *DiscordInstall) InstallOpenAsar() error {
 		return err
 	}
 
-	_, copyErr := io.Copy(outFile, res.Body)
+	written, copyErr := io.Copy(outFile, res.Body)
 	closeErr := outFile.Close()
 	if copyErr != nil {
 		return copyErr
 	}
 	if closeErr != nil {
 		return closeErr
+	}
+	if written <= 0 {
+		return errors.New("Failed to fetch OpenAsar - downloaded an empty file")
+	}
+	if contentLength := res.Header.Get("Content-Length"); contentLength != "" {
+		if expected, err := strconv.ParseInt(contentLength, 10, 64); err == nil && written != expected {
+			return errors.New("Failed to fetch OpenAsar - truncated download: expected " + contentLength + " bytes, got " + strconv.FormatInt(written, 10))
+		}
 	}
 
 	restoreOnFailure = false

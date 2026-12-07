@@ -38,10 +38,23 @@ var InstalledHash = "None"
 var LatestHash = "Unknown"
 var IsDevInstall bool
 
-func GetGithubRelease(url, fallbackUrl string) (*GithubRelease, error) {
-	Log.Debug("Fetching", url)
+// GetLatestDesktopRelease returns the newest stable desktop release
+// (tag vX.Y.Z with a desktop.asar asset).
+//
+// /releases/latest cannot be used: it returns the newest release by
+// creation date, which is a mobile release (mobile-vX.Y.Z) whenever the
+// mobile release was published after the desktop one. Those releases
+// have no desktop.asar and their tag fails validateStableRelease, so
+// fetching "latest" breaks both the mod download and the self-update
+// check. Listing releases and picking the first desktop one avoids that.
+func GetLatestDesktopRelease() (*GithubRelease, error) {
+	return getLatestDesktopReleaseFrom(ReleasesListUrl)
+}
 
-	res, err := httpGet(url)
+func getLatestDesktopReleaseFrom(listUrl string) (*GithubRelease, error) {
+	Log.Debug("Fetching", listUrl)
+
+	res, err := httpGet(listUrl)
 	if err != nil {
 		Log.Error("Failed to send Request", err)
 		return nil, err
@@ -50,30 +63,24 @@ func GetGithubRelease(url, fallbackUrl string) (*GithubRelease, error) {
 	defer res.Body.Close()
 
 	if res.StatusCode >= 300 {
-		isRateLimitedOrBlocked := res.StatusCode == 401 || res.StatusCode == 403 || res.StatusCode == 429
-		triedFallback := url == fallbackUrl
-
-		if isRateLimitedOrBlocked && !triedFallback {
-			Log.Error(fmt.Sprintf("Failed to fetch %s (status code %d). Trying fallback url %s", url, res.StatusCode, fallbackUrl))
-			return GetGithubRelease(fallbackUrl, fallbackUrl)
-		}
-
 		err = errors.New(res.Status)
-		Log.Error(url, "returned Non-OK status", GithubError)
+		Log.Error(listUrl, "returned Non-OK status", res.Status)
 		return nil, err
 	}
 
-	var data GithubRelease
+	var releases []GithubRelease
 
-	if err = json.NewDecoder(res.Body).Decode(&data); err != nil {
+	if err = json.NewDecoder(res.Body).Decode(&releases); err != nil {
 		Log.Error("Failed to decode GitHub JSON Response", err)
 		return nil, err
 	}
 
-	if err := validateStableRelease(data); err != nil {
-		return nil, err
+	for i := range releases {
+		if err := validateStableRelease(releases[i]); err == nil {
+			return &releases[i], nil
+		}
 	}
-	return &data, nil
+	return nil, errors.New("No stable Pandacord desktop release found")
 }
 
 func InitGithubDownloader() {
@@ -91,7 +98,7 @@ func InitGithubDownloader() {
 			GithubDoneChan <- GithubError == nil
 		}()
 
-		data, err := GetGithubRelease(ReleaseUrl, ReleaseUrlFallback)
+		data, err := GetLatestDesktopRelease()
 		if err != nil {
 			GithubError = err
 			return

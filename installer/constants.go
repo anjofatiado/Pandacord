@@ -11,10 +11,7 @@ import (
 	"image/color"
 )
 
-const ReleaseUrl = "https://api.github.com/repos/" + PandacordRepository + "/releases/latest"
-const ReleaseUrlFallback = ReleaseUrl
-const InstallerReleaseUrl = ReleaseUrl
-const InstallerReleaseUrlFallback = ReleaseUrl
+const ReleasesListUrl = "https://api.github.com/repos/" + PandacordRepository + "/releases?per_page=20"
 
 var UserAgent = "PandacordInstaller/" + buildinfo.InstallerGitHash
 
