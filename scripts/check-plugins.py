@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""Confere se os plugins próprios do Pandacord estão consistentes entre três lugares:
 
-1. as pastas em mod/src/pandacordplugins/ (o código de verdade);
-2. os cartões da página /plugins em web/index.html (lista estática do site);
-3. (opcional, com --api-url) a resposta de GET /api/plugins do site rodando.
-
-O que é conferido:
-  - todo plugin com pasta precisa aparecer no site e na API;
-  - todo plugin do site e da API precisa ter uma pasta com index.tsx/index.ts;
-  - o número escrito no texto da página ("Dezessete plugins exclusivos")
-    precisa bater com a quantidade de cartões;
-  - o campo count da API precisa bater com a quantidade de plugins.
-
-Uso:
-    python3 scripts/check-plugins.py
-    python3 scripts/check-plugins.py --root /caminho/do/repo
-    python3 scripts/check-plugins.py --api-url http://localhost:3000
-
-A comparação ignora maiúsculas/minúsculas (a pasta é "pandaBadges" e o
-cartão é "PandaBadges").
-
-Código de saída: 0 = tudo consistente; 1 = divergência encontrada;
-2 = erro de uso (pastas/arquivos não encontrados).
-"""
 
 import argparse
 import json
@@ -51,7 +28,7 @@ def repo_root(explicit=None):
 
 
 def plugin_dirs(root):
-    """Pastas de plugins com index.tsx ou index.ts (igual ao /api/plugins)."""
+
     plugins_dir = root / PLUGINS_REL
     if not plugins_dir.is_dir():
         raise RuntimeError(f"pasta de plugins não encontrada: {plugins_dir}")
@@ -65,7 +42,7 @@ def plugin_dirs(root):
 
 
 def site_plugins(root):
-    """Nomes dos cartões da página /plugins e o número escrito no texto."""
+
     site_file = root / SITE_REL
     if not site_file.is_file():
         raise RuntimeError(f"arquivo do site não encontrado: {site_file}")
@@ -87,7 +64,7 @@ def site_plugins(root):
 
 
 def api_plugins(base_url):
-    """Plugins de GET {base_url}/api/plugins. Devolve (nomes, count) ou None."""
+
     url = base_url.rstrip("/") + "/api/plugins"
     request = urllib.request.Request(
         url, headers={"User-Agent": "Pandacord-check-plugins"}

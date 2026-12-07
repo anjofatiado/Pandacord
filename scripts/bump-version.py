@@ -1,37 +1,5 @@
 #!/usr/bin/env python3
-"""Sobe a versão do Pandacord em todos os arquivos canônicos.
 
-Uso:
-    python3 scripts/bump-version.py 0.1.1            # só mostra o diff (dry-run)
-    python3 scripts/bump-version.py 0.1.1 --write    # aplica de verdade
-    python3 scripts/bump-version.py 0.2.0-beta.1 --write --include-mobile
-
-Por padrão o script NÃO altera nada: ele só mostra o diff e diz o que faria.
-Use --write para aplicar.
-
-Arquivos canônicos (sempre atualizados):
-    package.json, mod/package.json, web/package.json
-    (campo "version") e tools/pandacord/version.go (const Version).
-
-Com --include-mobile, também atualiza:
-    mobile/app/build.gradle (versionName) e
-    mobile-native/scripts/build.mjs (versão do bundle).
-
-O script NÃO altera:
-    - lockfiles (mod/pnpm-lock.yaml, mobile-native/bun.lock): rode
-      pnpm install / bun install depois para regenerá-los;
-    - versionCode do Manager: ele é um input do disparo manual do workflow
-      mobile-manager.yml, não um valor fixo no código;
-    - versionName padrão do Manager (mobile-manager/.../build.gradle.kts):
-      é sobrescrito pelo workflow;
-    - docs, workflows e testes que citam a versão antiga como exemplo.
-
-Depois de aplicar, o script lista os outros arquivos que ainda mencionam a
-versão antiga, para revisão manual.
-
-Código de saída: 0 = ok; 1 = erro (versão inválida, arquivos divergentes,
-nenhuma alteração aplicada); 2 = erro de uso.
-"""
 
 import argparse
 import difflib
@@ -73,7 +41,7 @@ def repo_root(explicit=None):
 
 
 def read_current_version(root):
-    """Lê a versão atual do package.json da raiz."""
+
     text = (root / "package.json").read_text(encoding="utf-8")
     match = re.search(r'"version"\s*:\s*"([^"]+)"', text)
     if not match:
@@ -82,7 +50,7 @@ def read_current_version(root):
 
 
 def apply_edit(text, pattern, replacement, path):
-    """Aplica uma substituição exata; exige exatamente uma ocorrência."""
+
     matches = re.findall(pattern, text)
     if len(matches) != 1:
         raise RuntimeError(
@@ -92,7 +60,7 @@ def apply_edit(text, pattern, replacement, path):
 
 
 def compute_edits(root, old, new, include_mobile):
-    """Devolve [(caminho, texto_antigo, texto_novo)] para os arquivos canônicos."""
+
     edits = []
     specs = list(CANONICAL_EDITS) + (list(MOBILE_EDITS) if include_mobile else [])
     for rel, pattern_tpl, replacement_tpl in specs:
@@ -110,7 +78,7 @@ def compute_edits(root, old, new, include_mobile):
 
 
 def scan_other_mentions(root, old):
-    """Lista arquivos (fora dos canônicos) que ainda citam a versão antiga."""
+
     mentions = []
     canonical = {rel for rel, _, _ in CANONICAL_EDITS + MOBILE_EDITS}
     for dirpath, dirnames, filenames in os.walk(root):

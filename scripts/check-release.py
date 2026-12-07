@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Confere se uma release do Pandacord existe no GitHub e se todos os assets esperados estão publicados.
 
-Uso:
-    python3 scripts/check-release.py --tag v0.1.0
-    python3 scripts/check-release.py --tag mobile-v0.1.0
-    python3 scripts/check-release.py                # usa a release principal mais recente
-    python3 scripts/check-release.py --tag v0.1.0 --json
-
-Autenticação: o repositório é privado, então é preciso um token com acesso
-de leitura ao repo. Defina a variável de ambiente GITHUB_TOKEN (ou outra,
-com --token-env). Sem token, a API do GitHub devolve 404 e o script explica
-isso em vez de dizer que a release não existe.
-
-Código de saída: 0 = release completa; 1 = release incompleta ou com
-problema; 2 = erro de uso ou da API.
-"""
 
 import argparse
 import json
@@ -53,7 +38,7 @@ MOBILE_ASSETS = [
 
 
 def parse_tag(tag):
-    """Devolve (kind, version) para uma tag. kind é 'main' ou 'mobile'."""
+
     match = re.fullmatch(r"mobile-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)", tag)
     if match:
         return "mobile", match.group(1)
@@ -66,7 +51,7 @@ def parse_tag(tag):
 
 
 def expected_assets(tag):
-    """Lista de assets esperados para uma tag."""
+
     kind, version = parse_tag(tag)
     if kind == "mobile":
         return [name.format(v=version) for name in MOBILE_ASSETS]
@@ -76,7 +61,7 @@ def expected_assets(tag):
 
 
 def github_get(path, token):
-    """GET na API do GitHub. Devolve o JSON decodificado."""
+
     url = f"{API_BASE}{path}"
     request = urllib.request.Request(
         url,
@@ -110,7 +95,7 @@ def github_get(path, token):
 
 
 def fetch_release(repo, tag, token):
-    """Busca uma release por tag. Sem tag, usa a release principal mais recente."""
+
     if tag:
         return github_get(f"/repos/{repo}/releases/tags/{tag}", token)
     releases = github_get(f"/repos/{repo}/releases?per_page=20", token)
@@ -123,7 +108,7 @@ def fetch_release(repo, tag, token):
 
 
 def check_release(release, expected):
-    """Compara os assets da release com os esperados. Devolve o relatório."""
+
     present = {}
     for asset in release.get("assets", []):
         present[asset["name"]] = asset.get("size", 0)
