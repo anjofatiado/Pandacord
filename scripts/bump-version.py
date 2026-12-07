@@ -42,10 +42,7 @@ from pathlib import Path
 
 SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 
-# (caminho relativo à raiz do repo, padrão regex com {old} e {new})
 CANONICAL_EDITS = [
-    # O grupo (\s*:\s*) preserva o espaçamento original (o web/package.json
-    # é minificado: "version":"0.1.0" sem espaço).
     ("package.json", r'"version"(\s*:\s*)"{old}"', r'"version"\1"{new}"'),
     ("mod/package.json", r'"version"(\s*:\s*)"{old}"', r'"version"\1"{new}"'),
     ("web/package.json", r'"version"(\s*:\s*)"{old}"', r'"version"\1"{new}"'),
@@ -61,7 +58,6 @@ MOBILE_EDITS = [
     ),
 ]
 
-# Arquivos ignorados na varredura por menções à versão antiga.
 SKIP_DIRS = {".git", "node_modules", "dist", "dist-server", ".next", "out"}
 SKIP_SUFFIXES = (".lock", ".lockb", ".png", ".jpg", ".jpeg", ".gif", ".webp",
                  ".ico", ".mp4", ".asar", ".apk", ".exe", ".zip", ".gz")
@@ -73,7 +69,6 @@ MAX_SCAN_BYTES = 1_000_000
 def repo_root(explicit=None):
     if explicit:
         return Path(explicit).resolve()
-    # scripts/ fica na raiz do repo.
     return Path(__file__).resolve().parent.parent
 
 

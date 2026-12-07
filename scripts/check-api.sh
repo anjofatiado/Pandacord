@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# Testa os endpoints da API do site do Pandacord e reporta o status de cada um.
-#
-# Uso:
-#   bash scripts/check-api.sh                    # testa http://localhost:3000
-#   bash scripts/check-api.sh http://localhost:3000
-#   bash scripts/check-api.sh https://pandacord.exemplo.com
-#   CHECK_API_TIMEOUT=10 bash scripts/check-api.sh http://localhost:3000
-#
-# Os endpoints que dependem do GitHub (/api/releases, /api/releases/latest e
-# /api/changelog) devolvem 502 quando o servidor não tem GITHUB_TOKEN e o repo
-# é privado. Nesse caso o teste é marcado como AVISO (o servidor está no ar,
-# só não consegue falar com o GitHub), não como falha.
-#
-# Código de saída: 0 = tudo certo (avisos não contam como falha);
-# 1 = algum endpoint falhou ou o servidor não respondeu.
 set -u
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
@@ -36,8 +21,6 @@ OK=0
 WARN=0
 FAIL=0
 
-# check "nome" "método" "caminho" "status esperado" ["trecho esperado no corpo"]
-# status esperado pode ser "200|502" (aceita qualquer um dos dois).
 check() {
     local name="$1" method="$2" path="$3" expected="$4" needle="${5:-}"
     local body_file code

@@ -10,8 +10,6 @@ repo = "anjofatiado/Pandacord"
 try:
     record = json.loads(gh("api", f"repos/{repo}/contents/android.json?ref=mobile-updates"))
 except subprocess.CalledProcessError:
-    # Sem branch mobile-updates / android.json: nao ha APK mobile configurado.
-    # A release segue sem ele em vez de falhar.
     print("Sem release mobile configurada (android.json na branch mobile-updates nao encontrado). Pulando APK.")
     raise SystemExit(0)
 channel = json.loads(base64.b64decode(record["content"]))

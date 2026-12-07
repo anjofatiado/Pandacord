@@ -35,7 +35,6 @@ from pathlib import Path
 PLUGINS_REL = Path("mod/src/pandacordplugins")
 SITE_REL = Path("web/index.html")
 
-# Números por extenso em PT-BR, para conferir o texto da página.
 NUMBER_WORDS = {
     "um": 1, "dois": 2, "três": 3, "tres": 3, "quatro": 4, "cinco": 5,
     "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11,

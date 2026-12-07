@@ -18,7 +18,6 @@ function run(executable, argv, options = {}) {
     process.exit(result.status ?? 1);
 }
 
-// ZIP checkouts have no Git history. A content hash also identifies local changes.
 export function sourceHash() {
     const hash = createHash('sha1');
     function add(directory) {
@@ -44,7 +43,6 @@ switch (command) {
     }
     case 'build': {
         const env = { ...process.env, EQUICORD_HASH: sourceHash() };
-        // Local builds use local source. Published standalone builds retain their own updater.
         run(process.execPath, ['--require=./scripts/suppressExperimentalWarnings.js', 'scripts/build/build.mjs', '--disable-updater', ...args], { env });
         break;
     }

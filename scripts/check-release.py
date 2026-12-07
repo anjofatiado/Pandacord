@@ -27,7 +27,6 @@ import urllib.request
 DEFAULT_REPO = "anjofatiado/Pandacord"
 API_BASE = "https://api.github.com"
 
-# Assets que não mudam de nome entre versões.
 BASE_ASSETS = [
     "browser.css",
     "browser.js",
@@ -41,7 +40,6 @@ BASE_ASSETS = [
     "SHA256SUMS.txt",
 ]
 
-# Assets com a versão no nome: {v} vira a versão da tag (ex.: 0.1.0).
 VERSIONED_MAIN_ASSETS = [
     "PandacordManager-{v}.apk",
     "PandacordMobile-{v}.apk",
