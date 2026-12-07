@@ -174,7 +174,7 @@ jobs:
           cp "$APK" "PandacordManager-$VERSION.apk"
 
       - name: Upload dos artefatos
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PandacordManager-${{ env.VERSION }}
           path: |
