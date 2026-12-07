@@ -5,6 +5,7 @@
     <string name="cd_library_license">Licença: %1$s</string>
     <string name="msg_cleared_cache">Cache limpo com êxito</string>
     <string name="msg_load_fail">Falha ao carregar commits</string>
+    <string name="msg_versions_load_failed">Não foi possível carregar a versão mais recente do Discord. Instalando a versão suportada mais recente — toque em Recarregar para tentar novamente.</string>
     <string name="msg_coming_soon">Disponível em breve</string>
     <string name="msg_invalid_version">Versão inválida do Discord</string>
     <string name="msg_seven_left">Mais 7 toques</string>
