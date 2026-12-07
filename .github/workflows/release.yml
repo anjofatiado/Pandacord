@@ -39,7 +39,7 @@ jobs:
             test "$GITHUB_REF_NAME" = "v$version"
           fi
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.18.0
       - uses: actions/setup-node@v6
