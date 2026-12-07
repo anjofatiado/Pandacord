@@ -22,7 +22,7 @@ globalThis.fetch = async (url, init) =>
         : realFetch(url, init);
 
 process.env.PANDACORD_DATA_DIR = new URL("./tmp-data/", import.meta.url).pathname;
-const { createApp, classifyAsset } = await import("../server.mjs");
+const { createApp, classifyAsset } = await import("../dist-server/server.js");
 
 let server, base;
 before(async () => {
