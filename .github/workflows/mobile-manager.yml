@@ -1,0 +1,217 @@
+name: Publicar PandacordManager
+
+# Build do Pandacord Manager (APK instalador) e do modulo loader, e
+# publicacao na release mobile-v<versao>.
+#
+# O Manager e um fork do KettuManager (OSL-3.0, ver mobile-manager/manager/).
+# O modulo loader e o KettuXposed clonado num commit fixo e adaptado em CI
+# com os scripts de mobile-manager/loader/ — o codigo dele NAO e vendido
+# neste repositorio. O bundle pandacord.js e compilado de mobile-native/
+# e embutido no modulo (assets/revenge.bundle); o modulo compilado vai
+# embutido no Manager (assets/pandacord-module.apk).
+#
+# O APK do Manager e assinado com o keystore dos secrets do repositorio
+# (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) — o mesmo
+# keystore do APK WebView e o mesmo pacote (com.pandacord.mobile), para o
+# Manager atualizar o app ja instalado no lugar.
+#
+# Disparo manual (Actions > Publicar PandacordManager > Run workflow).
+# Push em mobile-manager/** so valida o build, sem publicar.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versao do Pandacord (sem o 'v', ex.: 0.1.0)"
+        required: true
+        default: "0.1.0"
+      version_code:
+        description: "Version code do Manager (maior que o anterior)"
+        required: true
+        default: "2"
+  push:
+    paths:
+      - "mobile-manager/**"
+      - ".github/workflows/mobile-manager.yml"
+      - "mobile-native/**"
+
+permissions:
+  contents: write
+
+jobs:
+  manager:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version || '0.1.0' }}
+      VERSION_CODE: ${{ inputs.version_code || '2' }}
+      KETTU_XPOSED_PIN: 8e3c4a9b655af5ec2a56ab6e7cd9cefa9b4fb78d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build do bundle pandacord.js
+        working-directory: mobile-native
+        run: |
+          set -euo pipefail
+          bun i
+          bun run build
+          test -s dist/pandacord.js
+          ls -la dist/pandacord.js
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Android SDK
+        run: |
+          set -euo pipefail
+          SDK=/usr/local/lib/android/sdk
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          # O `|| true` e necessario: com pipefail, o `yes` morre com SIGPIPE
+          # quando o sdkmanager fecha a entrada e derrubaria o passo.
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Clonar modulo loader (KettuXposed, commit fixo)
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            rm -rf _kettu_xposed
+            if git clone https://github.com/C0C0B01/KettuXposed.git _kettu_xposed; then
+              break
+            fi
+            if [ "$attempt" = "5" ]; then
+              echo "KettuXposed clone failed after 5 attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          git -C _kettu_xposed checkout "$KETTU_XPOSED_PIN"
+          sed -i '/^org\.gradle\.java\.home=/d' _kettu_xposed/gradle.properties
+          python3 mobile-manager/loader/patch-pandacord-identity.py _kettu_xposed
+          python3 mobile-manager/loader/patch-pandacord-bundle.py _kettu_xposed
+
+      - name: Validar patches do loader
+        run: |
+          set -euo pipefail
+          grep -F -q 'LOADER_NAME = "Pandacord"' _kettu_xposed/app/src/main/kotlin/io/github/revenge/xposed/Constants.kt
+          grep -F -q '<string name="app_name">Pandacord</string>' _kettu_xposed/app/src/main/res/values/strings.xml
+          grep -F -q 'DEFAULT_BASE_URL = "https://raw.githubusercontent.com/anjofatiado/Pandacord/mobile-updates/"' _kettu_xposed/app/src/main/kotlin/io/github/revenge/xposed/modules/UpdaterModule.kt
+          grep -F -q 'DEFAULT_BUNDLE_NAME = "pandacord.js"' _kettu_xposed/app/src/main/kotlin/io/github/revenge/xposed/modules/UpdaterModule.kt
+          grep -F -q 'text = "Pandacord Recovery"' _kettu_xposed/app/src/main/kotlin/io/github/revenge/xposed/modules/LogBoxModule.kt
+
+      - name: Embutir bundle no modulo loader
+        run: |
+          set -euo pipefail
+          mkdir -p _kettu_xposed/app/src/main/assets
+          cp mobile-native/dist/pandacord.js _kettu_xposed/app/src/main/assets/revenge.bundle
+          test -s _kettu_xposed/app/src/main/assets/revenge.bundle
+
+      - name: Build do modulo loader
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          cd _kettu_xposed
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug
+
+      - name: Embutir modulo no Manager
+        run: |
+          set -euo pipefail
+          module_apk="$(find _kettu_xposed/app/build/outputs/apk/debug -type f -name '*.apk' | head -n 1 || true)"
+          if [ -z "$module_apk" ]; then
+            echo "Loader debug APK was not found under _kettu_xposed/app/build/outputs/apk/debug" >&2
+            find _kettu_xposed/app/build/outputs -type f >&2 || true
+            exit 1
+          fi
+          mkdir -p mobile-manager/manager/app/src/main/assets
+          cp "$module_apk" mobile-manager/manager/app/src/main/assets/pandacord-module.apk
+          test -s mobile-manager/manager/app/src/main/assets/pandacord-module.apk
+          cmp mobile-native/dist/pandacord.js <(unzip -p "$module_apk" assets/revenge.bundle)
+
+      - name: Restaurar keystore
+        run: |
+          set -euo pipefail
+          base64 -d <<< "$KEYSTORE_BASE64" > "$HOME/keystore.jks"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+
+      - name: Build do Pandacord Manager (release, assinado)
+        working-directory: mobile-manager/manager
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew :app:assembleRelease \
+            -PmanagerVersionCode="$VERSION_CODE" \
+            -PmanagerVersionName="$VERSION" \
+            -Pandroid.injected.signing.store.file="$HOME/keystore.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ls -la app/build/outputs/apk/release/app-release.apk
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Verificar APK do Manager
+        run: |
+          set -euo pipefail
+          APK=mobile-manager/manager/app/build/outputs/apk/release/app-release.apk
+          BT=/usr/local/lib/android/sdk/build-tools/36.0.0
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/aapt2" dump badging "$APK" | grep -E "package: name='com.pandacord.mobile' versionCode='$VERSION_CODE' versionName='$VERSION'"
+          cp "$APK" "PandacordManager-$VERSION.apk"
+
+      - name: Upload dos artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: PandacordManager-${{ env.VERSION }}
+          path: |
+            PandacordManager-${{ env.VERSION }}.apk
+            mobile-manager/manager/app/src/main/assets/pandacord-module.apk
+          if-no-files-found: error
+
+      - name: Publicar APK na release mobile-v
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "mobile-v$VERSION" > /dev/null 2>&1; then
+            gh release upload "mobile-v$VERSION" "PandacordManager-$VERSION.apk" --clobber
+          else
+            gh release create "mobile-v$VERSION" "PandacordManager-$VERSION.apk" \
+              --title "PandacordMobile v$VERSION" \
+              --notes "Pandacord Manager v$VERSION: instalador do Pandacord para Android. Instale o APK, abra o Manager e toque em Instalar — ele baixa o Discord oficial e injeta o Pandacord."
+          fi
+
+      - name: Atualizar bundle na branch mobile-updates
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf mobile-updates-checkout
+          git clone --depth 1 --branch mobile-updates "https://x-access-token:$GH_TOKEN@github.com/anjofatiado/Pandacord.git" mobile-updates-checkout
+          cp mobile-native/dist/pandacord.js mobile-updates-checkout/pandacord.js
+          cd mobile-updates-checkout
+          if git status --porcelain | grep -q pandacord.js; then
+            git add pandacord.js
+            git commit -m "mobile: atualizar pandacord.js (v$VERSION)"
+            git push origin mobile-updates
+          else
+            echo "pandacord.js sem alteracoes na branch mobile-updates"
+          fi
