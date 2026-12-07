@@ -8603,7 +8603,7 @@
       pandacordBadges_default = defineCorePlugin({
         manifest: {
           id: "pandacord.badges",
-          version: "0.1.0",
+          version: "0.1.1",
           type: "plugin",
           spec: 3,
           main: "",
