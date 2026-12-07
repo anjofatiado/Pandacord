@@ -1,7 +1,14 @@
-import { NativeSettings } from "@main/settings";
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { createHash, randomBytes } from "node:crypto";
-import { safeStorage, shell } from "electron";
 import { createServer, type Server } from "node:http";
+
+import { NativeSettings } from "@main/settings";
+import { safeStorage, shell } from "electron";
 const API = "https://byaflux.discloud.dev";
 type Secret = { value: string; encrypted: boolean };
 type Connection = {
@@ -219,7 +226,7 @@ export async function checkLayoutConnection(_: unknown, userId: string) {
   const connection = pending.get(userId);
   if (!connection) throw new Error("Inicie uma nova confirmação com Discord.");
   if (connection.profile) {
-    const profile = connection.profile;
+    const { profile } = connection;
     cancelLayoutConnection(null, userId);
     return profile;
   }

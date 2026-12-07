@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -47,7 +47,6 @@ let followedName: string = "";
 let followedChannel: string | null = null;
 let fluxUnsub: (() => void) | null = null;
 let inactivityTimer: ReturnType<typeof setTimeout> | null = null;
-let lastActivity: number = 0;
 
 const listeners = new Set<() => void>();
 function notifyAll() { listeners.forEach(fn => fn()); }
@@ -95,15 +94,14 @@ function joinChannel(channelId: string) {
 // ── Timer d'inactivite : unfollow auto apres delai d'inactivite ───────────
 function resetInactivityTimer() {
     if (inactivityTimer) clearTimeout(inactivityTimer);
-    lastActivity = Date.now();
     const timeout = settings.store.afkTimeout ?? (60 * 60 * 1000);
     if (!timeout || timeout <= 0) return;
     inactivityTimer = setTimeout(() => {
         if (followedId) {
-            Toasts.show({ 
-                message: t("Inactivity timeout: stopped following {}").replace("{}", followedName), 
-                type: Toasts.Type.FAILURE, 
-                id: Toasts.genId() 
+            Toasts.show({
+                message: t("Inactivity timeout: stopped following {}").replace("{}", followedName),
+                type: Toasts.Type.FAILURE,
+                id: Toasts.genId()
             });
             unfollow();
         }

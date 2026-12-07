@@ -1,4 +1,9 @@
-/* ByaFlux. GPL-3.0-or-later. Official Discord badge artwork, SVG content hashes verified before rasterization. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 export const progressionBadges = [
   {
     key: "gameTime",

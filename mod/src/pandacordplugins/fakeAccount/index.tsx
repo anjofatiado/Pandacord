@@ -1,19 +1,20 @@
 /*
- * Equicord, a Discord client mod
- * Copyright (c) 2024 Vendicated and contributors
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
 import { DataStore } from "@api/index";
+import { migratePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import definePlugin from "@utils/types";
-import { migratePluginSettings } from "@api/Settings";
-import { CustomAccount, customAccount, isCustomAccount } from "./custom";
 import { findStoreLazy, waitFor } from "@webpack";
 import { FluxDispatcher, IconUtils, Menu, Modal, openModal, React, TextInput, UserStore } from "@webpack/common";
+
+import { CustomAccount, customAccount, isCustomAccount } from "./custom";
 
 migratePluginSettings("FakeAccount", "FakeSwitcher");
 
@@ -520,7 +521,6 @@ export default definePlugin({
                 _premiumType: (user as any).premiumType ?? 0,
             });
         }
-
 
         patchStore();
         refreshPanel();

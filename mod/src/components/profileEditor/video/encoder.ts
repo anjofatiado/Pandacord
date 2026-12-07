@@ -1,4 +1,9 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { applyPalette, GIFEncoder, quantize } from "gifenc";
 export const MAX_GIF_BYTES = 8 * 1024 * 1024;
 export const MAX_CLIP_SECONDS = 10;
@@ -117,7 +122,7 @@ export async function inspectVideo(file: File, signal?: AbortSignal): Promise<Vi
 }
 export function validateOptions(options: VideoOptions, duration: number): VideoOptions {
   if (
-    Object.values(options).some((v) => !Number.isFinite(v)) ||
+    Object.values(options).some(v => !Number.isFinite(v)) ||
     options.start < 0 ||
     options.end <= options.start ||
     options.end > duration + 0.001 ||
@@ -155,7 +160,7 @@ export function encodingAttempts(size: number, fps: number) {
     { size: Math.min(size, 256), fps: Math.min(fps, 12) },
     { size: Math.min(size, 192), fps: 10 },
     { size: 128, fps: 8 },
-  ].filter((v, i, a) => a.findIndex((x) => x.size === v.size && x.fps === v.fps) === i);
+  ].filter((v, i, a) => a.findIndex(x => x.size === v.size && x.fps === v.fps) === i);
 }
 export function createFrameEncoder(size: number, fps: number) {
   const gif = GIFEncoder();
@@ -228,7 +233,7 @@ export async function convertVideo(
           tooLarge = true;
           break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
       if (!tooLarge) {
         const blob = encoder.finish();

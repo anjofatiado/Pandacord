@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
@@ -29,8 +35,6 @@ function onModeChange(mode: "mute" | "deafen", enabled: boolean) {
         if (!enabled) previousDeafen = undefined;
     }
 }
-
-
 
 function KeybindRecorder({ setValue, option }: { setValue: (v: string) => void; option: { default?: string; }; }) {
     const [recording, setRecording] = React.useState(false);
@@ -107,8 +111,6 @@ function KeybindRecorder({ setValue, option }: { setValue: (v: string) => void; 
     );
 }
 
-
-
 const settings = definePluginSettings({
     fakeMute: {
         type: OptionType.BOOLEAN,
@@ -125,11 +127,9 @@ const settings = definePluginSettings({
     keybind: {
         type: OptionType.COMPONENT,
         description: "Keybind to toggle Fake Deafen",
-        component: (props) => <KeybindRecorder {...props} />
+        component: props => <KeybindRecorder {...props} />
     }
 });
-
-
 
 function isInVoiceChannel(): boolean {
     try {
@@ -176,8 +176,6 @@ function handleKeyDown(e: KeyboardEvent) {
         toggleFakeDeafen();
     }
 }
-
-
 
 export default definePlugin({
     name: "FakeDeafen",

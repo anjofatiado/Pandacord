@@ -1,4 +1,9 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 export const FIELDS = [
   ["avatarDataUrl", "Foto de perfil", "Imagem estática ou animada"],
   ["bannerDataUrl", "Banner", "Imagem e animação do banner"],
@@ -42,10 +47,10 @@ export function makeProfile(
   profileKey(accountId);
   name = name.trim();
   if (!name || name.length > 64) throw Error("Dê um nome de até 64 caracteres ao perfil.");
-  const fields = allFields().filter((key) => selected.includes(key) && input[key] !== undefined);
+  const fields = allFields().filter(key => selected.includes(key) && input[key] !== undefined);
   if (!fields.length) throw Error("Selecione pelo menos um campo para salvar.");
   const data = Object.fromEntries(
-    fields.map((key) => [key, JSON.parse(JSON.stringify(input[key]))]),
+    fields.map(key => [key, JSON.parse(JSON.stringify(input[key]))]),
   );
   const expires = Number(data.customStatus?.expiresAtMs ?? 0);
   return {
@@ -90,8 +95,8 @@ const pendingKeys: Partial<Record<Field, string>> = {
 export function selectedData(preset: SavedProfile, selected: readonly Field[]): ProfileData {
   return Object.fromEntries(
     preset.fields
-      .filter((key) => selected.includes(key) && Object.hasOwn(preset.data, key))
-      .map((key) => [key, preset.data[key]]),
+      .filter(key => selected.includes(key) && Object.hasOwn(preset.data, key))
+      .map(key => [key, preset.data[key]]),
   );
 }
 export function pendingProfile(data: ProfileData): Record<string, unknown> {

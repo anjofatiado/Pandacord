@@ -1,9 +1,13 @@
-/* ByaFlux. GPL-3.0-or-later. Profile editor patch anchors follow the existing Decor integration. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import "@shared/profileStudio.css";
-import { ProfilePresetPanel } from "./presets/Panel";
-import { VideoGifPanel } from "./video/Panel";
-import ErrorBoundary from "@components/ErrorBoundary";
+
 import { addPatch } from "@api/PluginManager";
+import ErrorBoundary from "@components/ErrorBoundary";
 import {
   Modal,
   openModal,
@@ -11,8 +15,11 @@ import {
   UserProfileSettingsStore,
   useStateFromStores,
 } from "@webpack/common";
+
+import { ProfilePresetPanel } from "./presets/Panel";
+import { VideoGifPanel } from "./video/Panel";
 export function openProfilePresets() {
-  openModal((props) => (
+  openModal(props => (
     <Modal {...props} size="lg" title="Presets de perfil">
       <div className="bf-studio bs-modal">
         <ErrorBoundary>
@@ -23,7 +30,7 @@ export function openProfilePresets() {
   ));
 }
 export function openVideoGif() {
-  openModal((props) => (
+  openModal(props => (
     <Modal {...props} size="lg" title="Vídeo para GIF">
       <div className="bf-studio bs-modal">
         <ErrorBoundary>

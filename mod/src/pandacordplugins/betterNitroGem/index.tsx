@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import {
   addProfileBadgeTransform,
   notifyBadgeUpdates,
@@ -32,7 +38,7 @@ export default definePlugin({
         Gemas animadas para os nove níveis de Boost. A alteração é visual, apenas no seu ByaFlux.
       </Paragraph>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-        {boostGems.map((gem) => (
+        {boostGems.map(gem => (
           <div key={gem.id} style={{ textAlign: "center" }}>
             <img src={gem.image} alt={`Boost de ${gem.months} meses`} width={40} height={40} />
             <div>

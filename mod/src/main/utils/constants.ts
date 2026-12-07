@@ -17,9 +17,10 @@
 */
 
 import { app } from "electron";
-import { migrateLinuxData } from "./migrateLinuxData";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
+
+import { migrateLinuxData } from "./migrateLinuxData";
 
 const suffix = IS_DEV ? "dev" : "";
 

@@ -1,8 +1,15 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { PluginNative } from "@utils/types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
 import { React, UserStore, useStateFromStores } from "@webpack/common";
+
 import { badgeKey, BadgeLayout, moveLayoutItem, readBadgeLayout } from "./layout";
 import { BadgeVisibilityControl } from "./visibility";
 
@@ -86,9 +93,9 @@ function Editor({
     });
   }
   const shownOrder = [
-    ...new Set([...order.filter((key) => keys.has(key)), ...entries.map((b) => b.key)]),
+    ...new Set([...order.filter(key => keys.has(key)), ...entries.map(b => b.key)]),
   ];
-  const byKey = new Map(entries.map((e) => [e.key, e]));
+  const byKey = new Map(entries.map(e => [e.key, e]));
   const revision = profile?.layoutRevision ?? readBadgeLayout(profile?.badgeLayout)?.revision ?? 0;
   function accept(data: OwnerProfile) {
     if (data.connected && data.profileId !== currentUser.current)
@@ -119,7 +126,7 @@ function Editor({
     setBusy(true);
     if (userId)
       void Native.getEditorProfile(userId)
-        .then((value) => {
+        .then(value => {
           if (!mounted.current || currentUser.current !== userId) return;
           const data = value as OwnerProfile;
           accept(data);
@@ -129,7 +136,7 @@ function Editor({
               : "Confirme sua conta uma vez para salvar para todos no ByaFlux.",
           );
         })
-        .catch((error) => {
+        .catch(error => {
           if (mounted.current && currentUser.current === userId)
             setNotice(String(error.message ?? error));
         })
@@ -207,8 +214,8 @@ function Editor({
       setNotice("Use os controles do Discord acima para ocultar ou mostrar as badges oficiais.");
       return;
     }
-    setHidden((value) =>
-      value.includes(entry.key) ? value.filter((k) => k !== entry.key) : [...value, entry.key],
+    setHidden(value =>
+      value.includes(entry.key) ? value.filter(k => k !== entry.key) : [...value, entry.key],
     );
   }
   async function save() {
@@ -217,7 +224,7 @@ function Editor({
     const result = (await Native.saveProfileLayout(userId, {
       expectedRevision: revision,
       order: [...new Set([...shownOrder, ...(hidden.includes("discord:1") ? ["discord:1"] : [])])],
-      hidden: hidden.filter((key) => key === "discord:1" || keys.has(key)),
+      hidden: hidden.filter(key => key === "discord:1" || keys.has(key)),
     })) as OwnerProfile;
     if (!mounted.current) return;
     accept({ ...result, connected: true });
@@ -237,23 +244,23 @@ function Editor({
       <BadgeVisibilityControl
         hidden={hidden.includes("discord:1")}
         disabled={!profile?.connected || busy}
-        onChange={(checked) =>
-          setHidden((value) =>
+        onChange={checked =>
+          setHidden(value =>
             checked
               ? [...new Set([...value, "discord:1"])]
-              : value.filter((key) => key !== "discord:1"),
+              : value.filter(key => key !== "discord:1"),
           )
         }
       />
       <p>Arraste para reordenar. Clique nas badges do ByaFlux para ocultar ou mostrar.</p>
       <div className="bf-badge-layout-grid" role="group" aria-label="Ordem das badges">
-        {shownOrder.map((key) => {
+        {shownOrder.map(key => {
           const entry = byKey.get(key)!;
           const invisible = hidden.includes(key) || (!entry.custom && entry.nativeHidden);
           return (
             <div
               key={key}
-              ref={(node) => {
+              ref={node => {
                 node ? nodes.current.set(key, node) : nodes.current.delete(key);
               }}
               className={`bf-badge-layout-tile ${invisible ? "is-hidden" : ""} ${drag === key ? "is-dragging" : ""}`}
@@ -266,21 +273,21 @@ function Editor({
               onClick={() => {
                 if (!drag) toggle(entry);
               }}
-              onDragStart={(e) => {
+              onDragStart={e => {
                 setDrag(key);
                 e.dataTransfer.setData("text/plain", key);
                 e.dataTransfer.effectAllowed = "move";
               }}
-              onDragOver={(e) => {
+              onDragOver={e => {
                 if (drag) e.preventDefault();
               }}
-              onDrop={(e) => {
+              onDrop={e => {
                 e.preventDefault();
                 if (drag) move(drag, key);
                 setDrag(null);
               }}
               onDragEnd={() => setDrag(null)}
-              onKeyDown={(e) => {
+              onKeyDown={e => {
                 if (
                   e.altKey &&
                   ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)

@@ -124,4 +124,3 @@ try {
     console.error(error.message);
     process.exitCode = Number.isInteger(error.status) && error.status > 0 ? error.status : 1;
 }
-

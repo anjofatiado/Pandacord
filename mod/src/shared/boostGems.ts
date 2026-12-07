@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 export interface BoostGem {
   id: string;
   months: number;
@@ -77,7 +83,7 @@ export function setBoostGemsEnabled(value: boolean) {
 }
 export function getBoostGemImage(source: unknown): string | undefined {
   if (!enabled || typeof source !== "string") return;
-  return boostGems.find((gem) => source === gem.image || source.includes(gem.hash))?.image;
+  return boostGems.find(gem => source === gem.image || source.includes(gem.hash))?.image;
 }
 export function boostGemForBadge(badge: Record<string, unknown>): BoostGem | undefined {
   if (!enabled) return;
@@ -85,7 +91,7 @@ export function boostGemForBadge(badge: Record<string, unknown>): BoostGem | und
   const ids = [badge.id, badge.badge_id, badge.legacyBadgeId, badge.key];
   if (
     ids.some(
-      (id) =>
+      id =>
         typeof id === "string" && (/^byaflux_/.test(id) || /^byaflux-\d{17,20}-official-/.test(id)),
     )
   )
@@ -100,7 +106,7 @@ export function boostGemForBadge(badge: Record<string, unknown>): BoostGem | und
     badge.complex_icon_static_url,
   ];
   const image = icons.map(getBoostGemImage).find(Boolean);
-  if (image) return boostGems.find((gem) => gem.image === image);
+  if (image) return boostGems.find(gem => gem.image === image);
   for (const id of ids) {
     if (typeof id !== "string") continue;
     const tier =
@@ -132,7 +138,7 @@ export function getUserBoostGem(userId: string): BoostGem | undefined {
 }
 export function replaceUserBoostGems<T extends object>(userId: string, badges: T[]): T[] {
   if (!enabled) return badges;
-  return badges.map((badge) => {
+  return badges.map(badge => {
     const gem = boostGemForBadge(badge as Record<string, unknown>);
     if (!gem) return badge;
     if (!userGems.has(userId) && userGems.size >= 200)

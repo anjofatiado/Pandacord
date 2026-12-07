@@ -1,5 +1,5 @@
 /*
- * Nightcord, a Discord client mod
+ * Vencord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,6 +7,7 @@
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { HeaderBarButton } from "@api/HeaderBar";
 import { DataStore } from "@api/index";
+import { t, Toasts } from "@shared/nightcordCompat";
 import definePlugin from "@utils/types";
 import { findByPropsLazy } from "@webpack";
 import {
@@ -24,7 +25,6 @@ import {
     useState,
     VoiceStateStore
 } from "@webpack/common";
-import { t, Toasts } from "@shared/nightcordCompat";
 
 const GuildVoiceActions = findByPropsLazy("setServerMute", "setChannel") ?? findByPropsLazy("setChannel", "setServerMute");
 

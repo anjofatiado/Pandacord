@@ -8,9 +8,9 @@ import "./style.css";
 
 import {
   addProfileBadgeTransform,
-  removeProfileBadgeTransform,
   notifyBadgeUpdates,
   ProfileBadge,
+  removeProfileBadgeTransform,
 } from "@api/Badges";
 import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { isPluginEnabled } from "@api/PluginManager";
@@ -18,10 +18,9 @@ import { definePluginSettings, migratePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { StarFilled } from "@components/Icons";
-import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
-import { ContextMenuApi, Menu, Modal, openModal, React, UserStore } from "@webpack/common";
 import type { RenderModalProps } from "@vencord/discord-types";
+import { ContextMenuApi, Menu, Modal, openModal, React, UserStore } from "@webpack/common";
 import type { ComponentType } from "react";
 
 import { BadgeEditor } from "./editor";
@@ -67,7 +66,7 @@ function BadgePanel({ userId, ...props }: RenderModalProps & { userId: string })
 
 function openBadgeEditor() {
   const userId = UserStore.getCurrentUser()?.id;
-  if (userId) openModal((props) => <SafeBadgePanel {...props} userId={userId} />);
+  if (userId) openModal(props => <SafeBadgePanel {...props} userId={userId} />);
 }
 
 const SafeBadgePanel = ErrorBoundary.wrap(BadgePanel, { noop: true });

@@ -1,4 +1,9 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import * as DataStore from "@api/datastore";
 import { getUserSettingLazy } from "@api/UserSettings";
 import { getCurrentProfile } from "@equicordplugins/profileSets/utils/profile";
@@ -10,6 +15,7 @@ import {
   UserProfileStore,
   UserStore,
 } from "@webpack/common";
+
 import {
   Field,
   makeProfile,
@@ -61,7 +67,7 @@ export async function captureProfile(accountId: string, name: string, fields: Fi
     },
     fields,
   );
-  await DataStore.update<SavedProfile[]>(profileKey(accountId), (stored) => [
+  await DataStore.update<SavedProfile[]>(profileKey(accountId), stored => [
     ...readProfiles(stored, accountId),
     preset,
   ]);
@@ -72,16 +78,16 @@ export async function loadProfiles(accountId: string) {
 }
 export async function deleteProfile(accountId: string, id: string) {
   assertAccount(accountId);
-  await DataStore.update<SavedProfile[]>(profileKey(accountId), (stored) =>
-    readProfiles(stored, accountId).filter((p) => p.id !== id),
+  await DataStore.update<SavedProfile[]>(profileKey(accountId), stored =>
+    readProfiles(stored, accountId).filter(p => p.id !== id),
   );
 }
 export async function renameProfile(accountId: string, id: string, name: string) {
   assertAccount(accountId);
   name = name.trim();
   if (!name || name.length > 64) throw Error("Use um nome de até 64 caracteres.");
-  await DataStore.update<SavedProfile[]>(profileKey(accountId), (stored) =>
-    readProfiles(stored, accountId).map((p) => (p.id === id ? { ...p, name } : p)),
+  await DataStore.update<SavedProfile[]>(profileKey(accountId), stored =>
+    readProfiles(stored, accountId).map(p => (p.id === id ? { ...p, name } : p)),
   );
 }
 export async function applyProfile(preset: SavedProfile, fields: Field[]) {
@@ -91,12 +97,12 @@ export async function applyProfile(preset: SavedProfile, fields: Field[]) {
   const pending = pendingProfile(data);
   if (Object.keys(pending).length) {
     const unsaved = UserProfileSettingsStore.getPendingChanges() ?? {};
-    if (Object.values(unsaved).some((value) => value !== undefined))
+    if (Object.values(unsaved).some(value => value !== undefined))
       throw Error(
         "Salve ou descarte suas alterações atuais no editor do Discord antes de carregar um perfil.",
       );
     SettingsRouter.openUserSettings("Profile Customization");
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 150));
     assertAccount(preset.accountId);
     FluxDispatcher.dispatch({ type: "USER_PROFILE_SETTINGS_SET_PENDING_CHANGES", ...pending });
   }

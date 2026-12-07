@@ -1,10 +1,17 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import "@shared/profileStudio.css";
+
 import { saveFile } from "@utils/web";
 import { React, UserStore, useStateFromStores } from "@webpack/common";
+
+import { VideoEditor } from "./Editor";
 import { ConvertedGif, convertVideo, inspectVideo, VideoInfo, VideoOptions } from "./encoder";
 import { useGifAvatar } from "./runtime";
-import { VideoEditor } from "./Editor";
 const initial: VideoOptions = { start: 0, end: 3, size: 256, fps: 15, zoom: 1, x: 50, y: 50 };
 export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
   const account = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
@@ -61,7 +68,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
     setMessage("");
   }, [account]);
   const change = (patch: Partial<VideoOptions>) => {
-    setOptions((v) => ({ ...v, ...patch }));
+    setOptions(v => ({ ...v, ...patch }));
     setResult(undefined);
     setShowFinal(false);
     setMessage("");
@@ -89,7 +96,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
       const output = await convertVideo(
         source,
         selected,
-        (value) => {
+        value => {
           if (alive.current && run === generation.current) setProgress(value);
         },
         abort.signal,
@@ -157,7 +164,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
             type="file"
             accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
             hidden
-            onChange={(e) => {
+            onChange={e => {
               const selected = e.target.files?.[0];
               e.target.value = "";
               if (selected) {
@@ -169,11 +176,11 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
           />
           <div
             className="bs-file-drop"
-            onDragOver={(e) => {
+            onDragOver={e => {
               e.preventDefault();
               e.dataTransfer.dropEffect = "copy";
             }}
-            onDrop={(e) => {
+            onDrop={e => {
               e.preventDefault();
               const selected = e.dataTransfer.files?.[0];
               if (selected && !busy) {
@@ -214,7 +221,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
                   step="0.1"
                   value={options.start}
                   disabled={busy || !info}
-                  onChange={(e) => change({ start: Number(e.target.value) })}
+                  onChange={e => change({ start: Number(e.target.value) })}
                 />
               </div>
               <div>
@@ -229,7 +236,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
                   step="0.1"
                   value={options.end}
                   disabled={busy || !info}
-                  onChange={(e) => change({ end: Number(e.target.value) })}
+                  onChange={e => change({ end: Number(e.target.value) })}
                 />
               </div>
             </div>
@@ -242,9 +249,9 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
                   id="bf-video-size"
                   value={options.size}
                   disabled={busy}
-                  onChange={(e) => change({ size: Number(e.target.value) })}
+                  onChange={e => change({ size: Number(e.target.value) })}
                 >
-                  {[128, 256, 384, 512].map((size) => (
+                  {[128, 256, 384, 512].map(size => (
                     <option key={size} value={size}>
                       {size} × {size}
                     </option>
@@ -259,9 +266,9 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
                   id="bf-video-fps"
                   value={options.fps}
                   disabled={busy}
-                  onChange={(e) => change({ fps: Number(e.target.value) })}
+                  onChange={e => change({ fps: Number(e.target.value) })}
                 >
-                  {[10, 15, 20].map((fps) => (
+                  {[10, 15, 20].map(fps => (
                     <option key={fps} value={fps}>
                       {fps} FPS
                     </option>
@@ -280,7 +287,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
               step="0.1"
               value={options.zoom}
               disabled={busy}
-              onChange={(e) => change({ zoom: Number(e.target.value) })}
+              onChange={e => change({ zoom: Number(e.target.value) })}
             />
             <label className="bs-label" htmlFor="bf-video-x">
               Posição horizontal · {options.x.toFixed(0)}%
@@ -292,7 +299,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
               max={100}
               value={options.x}
               disabled={busy}
-              onChange={(e) => change({ x: Number(e.target.value) })}
+              onChange={e => change({ x: Number(e.target.value) })}
             />
             <label className="bs-label" htmlFor="bf-video-y">
               Posição vertical · {options.y.toFixed(0)}%
@@ -304,7 +311,7 @@ export function VideoGifPanel({ onApplied }: { onApplied?: () => void } = {}) {
               max={100}
               value={options.y}
               disabled={busy}
-              onChange={(e) => change({ y: Number(e.target.value) })}
+              onChange={e => change({ y: Number(e.target.value) })}
             />
           </details>
           <div className="bs-actions">

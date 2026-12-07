@@ -1,19 +1,7 @@
-/*!
- * Vencord, a modification for Discord's desktop app
- * Copyright (c) 2022 Vendicated and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 // DO NOT REMOVE UNLESS YOU WISH TO FACE THE WRATH OF THE CIRCULAR DEPENDENCY DEMON!!!!!!!
@@ -23,9 +11,9 @@ import "./fixWeirdAppRegionBug.css";
 import nativeTitleBarStyles from "./nativeTitleBar.css?managed";
 
 export * as Api from "./api";
-export * as ProfileEditor from "./components/profileEditor";
 export * as Plugins from "./api/PluginManager";
 export * as Components from "./components";
+export * as ProfileEditor from "./components/profileEditor";
 export * as Util from "./utils";
 export * as Updater from "./utils/updater";
 export * as Webpack from "./webpack";
@@ -33,11 +21,11 @@ export * as WebpackPatcher from "./webpack/patchWebpack";
 export { PlainSettings, Settings };
 
 import { enableStyle, initStyles } from "@api/Styles";
+import { initializeProfileEditor } from "@components/profileEditor";
 import { debounce } from "@shared/debounce";
 import { restoreHomeIcon } from "@shared/iconMaker/homeIcon";
 import { StartAt } from "@utils/types";
-import { initializeProfileEditor } from "@components/profileEditor";
-import { SettingsRouter, showToast } from "@webpack/common";
+import { SettingsRouter } from "@webpack/common";
 
 import { get as dsGet } from "./api/datastore";
 import { showNotification } from "./api/notifications";
@@ -52,13 +40,13 @@ import {
   shouldCloudSync,
 } from "./api/SettingsSync/cloudSync";
 import { relaunch } from "./utils/native";
+import { showUpdateBanner } from "./utils/updateBanner";
 import {
   checkForUpdates,
   setUpdateAvailableHandler,
   updateAndRestart,
   UpdateLogger,
 } from "./utils/updater";
-import { showUpdateBanner } from "./utils/updateBanner";
 import { onceReady } from "./webpack";
 import { patches } from "./webpack/patchWebpack";
 
@@ -180,7 +168,7 @@ async function init() {
   }
 
   if (IS_DEV) {
-    const pendingPatches = patches.filter((p) => !p.all && p.predicate?.() !== false);
+    const pendingPatches = patches.filter(p => !p.all && p.predicate?.() !== false);
     if (pendingPatches.length)
       PMLogger.warn(
         "Webpack has finished initialising, but some patches haven't been applied yet.",
@@ -188,7 +176,7 @@ async function init() {
         "that all plugins are working as intended.",
         "You are seeing this warning because this is a Development build of ByaFlux.",
         "\nThe following patches have not been applied:",
-        "\n\n" + pendingPatches.map((p) => `${p.plugin}: ${p.find}`).join("\n"),
+        "\n\n" + pendingPatches.map(p => `${p.plugin}: ${p.find}`).join("\n"),
       );
   }
 }
@@ -203,7 +191,7 @@ document.addEventListener(
   "DOMContentLoaded",
   () => {
     startAllPlugins(StartAt.DOMContentLoaded);
-    void restoreHomeIcon().catch((error) =>
+    void restoreHomeIcon().catch(error =>
       PMLogger.error("Não foi possível restaurar o ícone inicial.", error),
     );
 

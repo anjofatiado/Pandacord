@@ -135,7 +135,7 @@ function ColourChoices({
           </RoundButton>
         )}
         {leading}
-        {colors.map((color) => (
+        {colors.map(color => (
           <RoundButton
             key={color}
             label={`${label} ${color}`}
@@ -154,7 +154,7 @@ function ColourChoices({
             aria-label={label}
             type="color"
             value={value}
-            onChange={(event) => change(event.target.value)}
+            onChange={event => change(event.target.value)}
           />
         </label>
       </div>
@@ -192,7 +192,7 @@ function Range({
         max={max}
         step={step}
         value={value}
-        onChange={(event) => change(Number(event.target.value))}
+        onChange={event => change(Number(event.target.value))}
       />
     </label>
   );
@@ -246,7 +246,7 @@ function Gallery({
     if (keys.indexOf(selected) >= 16) setExpanded(true);
   }, [selected]);
   const thumbnails = useMemo(
-    () => Object.fromEntries(keys.map((key) => [key, silhouetteThumbnail(type, key, classic)])),
+    () => Object.fromEntries(keys.map(key => [key, silhouetteThumbnail(type, key, classic)])),
     [type, classic],
   );
   return (
@@ -257,7 +257,7 @@ function Gallery({
       </h3>
       <div className="bf-im-circles" role="radiogroup" aria-label={title}>
         {leading}
-        {keys.slice(0, expanded ? keys.length : 16).map((key) => (
+        {keys.slice(0, expanded ? keys.length : 16).map(key => (
           <label
             key={key}
             title={labels[key]}
@@ -311,7 +311,7 @@ export function IconMakerEditor() {
     foregroundInput = useRef<HTMLInputElement>(null),
     projectInput = useRef<HTMLInputElement>(null);
   const patch = (changes: Partial<IconProject>) => {
-    setProject((value) => ({ ...value, ...changes }));
+    setProject(value => ({ ...value, ...changes }));
     setMessage("");
   };
   const busy = !loaded || busyImage || !!exporting || saving,
@@ -325,7 +325,7 @@ export function IconMakerEditor() {
   const motionProjects = useMemo(
     () =>
       Object.fromEntries(
-        Object.keys(MOTIONS).map((key) => [
+        Object.keys(MOTIONS).map(key => [
           key,
           {
             ...defaultProject(),
@@ -372,8 +372,8 @@ export function IconMakerEditor() {
       if (now - previous >= 1000 / 30) {
         const elapsed = (now - previous) / duration;
         previous = now;
-        setThumbnailPhase((value) => (value + elapsed) % 1);
-        if (playing) setPhase((value) => (value + elapsed) % 1);
+        setThumbnailPhase(value => (value + elapsed) % 1);
+        if (playing) setPhase(value => (value + elapsed) % 1);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -466,7 +466,7 @@ export function IconMakerEditor() {
           : format === "gif"
             ? await exportGif(
                 snapshot,
-                (value) => {
+                value => {
                   if (alive.current) setProgress(value);
                 },
                 abort.signal,
@@ -510,7 +510,7 @@ export function IconMakerEditor() {
         snapshot.mode === "animated"
           ? await exportGif(
               compact,
-              (value) => {
+              value => {
                 if (alive.current) setProgress(value);
               },
               abort.signal,
@@ -605,7 +605,7 @@ export function IconMakerEditor() {
               aria-label="Classic Mode"
               checked={project.classic}
               disabled={busy}
-              onChange={(event) => patch({ classic: event.target.checked })}
+              onChange={event => patch({ classic: event.target.checked })}
             />
             <i>
               <span>◒</span>
@@ -618,7 +618,7 @@ export function IconMakerEditor() {
               role="switch"
               aria-label="Modo escuro"
               checked={darkUi}
-              onChange={(event) => setDarkUi(event.target.checked)}
+              onChange={event => setDarkUi(event.target.checked)}
             />
             <i>
               <Glyph name={darkUi ? "moon" : "sun"} />
@@ -717,7 +717,7 @@ export function IconMakerEditor() {
               step={0.01}
               value={phase}
               disabled={!!exporting}
-              onChange={(event) => {
+              onChange={event => {
                 setPlaying(false);
                 setPhase(Number(event.target.value));
               }}
@@ -755,7 +755,7 @@ export function IconMakerEditor() {
                 aria-label="Nome do arquivo"
                 value={name}
                 maxLength={64}
-                onChange={(event) => setName(event.target.value)}
+                onChange={event => setName(event.target.value)}
               />
             </label>
             <label>
@@ -763,11 +763,11 @@ export function IconMakerEditor() {
               <select
                 aria-label="Tamanho PNG"
                 value={project.pngSize}
-                onChange={(event) =>
+                onChange={event =>
                   patch({ pngSize: Number(event.target.value) as IconProject["pngSize"] })
                 }
               >
-                {[128, 256, 512, 1024].map((size) => (
+                {[128, 256, 512, 1024].map(size => (
                   <option key={size} value={size}>
                     {size} × {size}
                   </option>
@@ -781,11 +781,11 @@ export function IconMakerEditor() {
                   <select
                     aria-label="Tamanho GIF"
                     value={project.gifSize}
-                    onChange={(event) =>
+                    onChange={event =>
                       patch({ gifSize: Number(event.target.value) as IconProject["gifSize"] })
                     }
                   >
-                    {[128, 256, 512].map((size) => (
+                    {[128, 256, 512].map(size => (
                       <option key={size} value={size}>
                         {size} × {size}
                       </option>
@@ -797,11 +797,11 @@ export function IconMakerEditor() {
                   <select
                     aria-label="Fluidez"
                     value={project.fps}
-                    onChange={(event) =>
+                    onChange={event =>
                       patch({ fps: Number(event.target.value) as IconProject["fps"] })
                     }
                   >
-                    {[12, 20, 24].map((fps) => (
+                    {[12, 20, 24].map(fps => (
                       <option key={fps} value={fps}>
                         {fps} fps
                       </option>
@@ -815,7 +815,7 @@ export function IconMakerEditor() {
               <select
                 aria-label="Recorte do fundo"
                 value={project.backgroundShape}
-                onChange={(event) =>
+                onChange={event =>
                   patch({ backgroundShape: event.target.value as IconProject["backgroundShape"] })
                 }
               >
@@ -829,7 +829,7 @@ export function IconMakerEditor() {
               <select
                 aria-label="Tipo de fundo"
                 value={project.background}
-                onChange={(event) =>
+                onChange={event =>
                   patch({ background: event.target.value as IconProject["background"] })
                 }
               >
@@ -846,7 +846,7 @@ export function IconMakerEditor() {
                   aria-label="Segunda cor do fundo"
                   type="color"
                   value={project.backgroundColor2}
-                  onChange={(event) => patch({ backgroundColor2: event.target.value })}
+                  onChange={event => patch({ backgroundColor2: event.target.value })}
                 />
               </label>
             )}
@@ -897,7 +897,7 @@ export function IconMakerEditor() {
                 colors={palette}
                 value={project.backgroundColor}
                 auto={project.background === "image"}
-                change={(backgroundColor) => patch({ backgroundColor, background: "solid" })}
+                change={backgroundColor => patch({ backgroundColor, background: "solid" })}
                 leading={
                   <RoundButton
                     label="Escolher imagem de fundo"
@@ -924,7 +924,7 @@ export function IconMakerEditor() {
                     min={50}
                     max={200}
                     suffix="%"
-                    change={(backgroundScale) => patch({ backgroundScale })}
+                    change={backgroundScale => patch({ backgroundScale })}
                   />
                   <button onClick={() => patch({ backgroundImage: "", background: "solid" })}>
                     Remover imagem de fundo
@@ -936,7 +936,7 @@ export function IconMakerEditor() {
                 label="Cor do corpo"
                 colors={["#ffffff", "#000000"]}
                 value={project.bodyColor}
-                change={(bodyColor) => patch({ bodyColor })}
+                change={bodyColor => patch({ bodyColor })}
               />
               <ColourChoices
                 title="Cor dos olhos"
@@ -947,7 +947,7 @@ export function IconMakerEditor() {
                 setAuto={() => patch({ eyeAuto: true })}
                 autoText="Olhos automáticos (recortados)"
                 autoIcon="cut"
-                change={(eyeColor) => patch({ eyeColor, eyeAuto: false })}
+                change={eyeColor => patch({ eyeColor, eyeAuto: false })}
               />
               {project.foregroundImage && (
                 <div className="bf-im-upload-panel">
@@ -958,7 +958,7 @@ export function IconMakerEditor() {
                     min={50}
                     max={200}
                     suffix="%"
-                    change={(scale) => patch({ scale })}
+                    change={scale => patch({ scale })}
                   />
                   <Range
                     label="Rotação"
@@ -966,7 +966,7 @@ export function IconMakerEditor() {
                     min={-180}
                     max={180}
                     suffix="°"
-                    change={(rotation) => patch({ rotation })}
+                    change={rotation => patch({ rotation })}
                   />
                   <button onClick={() => patch({ foregroundImage: "" })}>
                     Remover imagem do corpo
@@ -1062,12 +1062,12 @@ export function IconMakerEditor() {
                 auto={project.effectAuto}
                 setAuto={() => patch({ effectAuto: true })}
                 autoText="Cor automática do efeito"
-                change={(effectColor) => patch({ effectColor, effectAuto: false })}
+                change={effectColor => patch({ effectColor, effectAuto: false })}
               />
               <section className="bf-im-chooser">
                 <h3>Posição do efeito</h3>
                 <div className="bf-im-circles">
-                  {(["auto", "front", "behind"] as const).map((layer) => (
+                  {(["auto", "front", "behind"] as const).map(layer => (
                     <RoundButton
                       key={layer}
                       label={
@@ -1134,7 +1134,7 @@ export function IconMakerEditor() {
                   min={1}
                   max={5}
                   step={0.1}
-                  change={(value) => patch({ duration: Math.round((6 - value) * 10) / 10 })}
+                  change={value => patch({ duration: Math.round((6 - value) * 10) / 10 })}
                 />
                 <small>{project.duration.toFixed(1)} s por ciclo</small>
                 <button className="bf-im-reset" onClick={() => patch({ duration: 3 })}>
@@ -1160,7 +1160,7 @@ export function IconMakerEditor() {
         type="file"
         aria-label="Imagem de fundo"
         accept="image/png,image/jpeg,image/webp"
-        onChange={(event) => {
+        onChange={event => {
           void upload(event.target.files?.[0], "backgroundImage");
           event.target.value = "";
         }}
@@ -1171,7 +1171,7 @@ export function IconMakerEditor() {
         type="file"
         aria-label="Imagem do corpo"
         accept="image/png,image/jpeg,image/webp"
-        onChange={(event) => {
+        onChange={event => {
           void upload(event.target.files?.[0], "foregroundImage");
           event.target.value = "";
         }}
@@ -1182,7 +1182,7 @@ export function IconMakerEditor() {
         type="file"
         aria-label="Arquivo do projeto"
         accept="application/json,.json"
-        onChange={(event) => {
+        onChange={event => {
           void importProject(event.target.files?.[0]);
           event.target.value = "";
         }}

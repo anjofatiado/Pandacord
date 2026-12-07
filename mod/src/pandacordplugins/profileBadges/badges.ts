@@ -3,8 +3,10 @@
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-import { progressionBadges } from "./progression";
+
 import { getBoostGemImage } from "@shared/boostGems";
+
+import { progressionBadges } from "./progression";
 export const imageUrl = (hash: string) =>
   getBoostGemImage(hash) ??
   (hash.startsWith("data:image/png;base64,")
@@ -66,7 +68,7 @@ export const boostLevels = [
 ];
 
 export function currentBadge(levels: readonly BadgeLevel[], id: string | undefined) {
-  return levels.find((b) => b.id === id) ?? levels[0];
+  return levels.find(b => b.id === id) ?? levels[0];
 }
 
 export const tieredBadges = [

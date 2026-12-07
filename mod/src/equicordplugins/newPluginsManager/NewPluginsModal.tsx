@@ -61,10 +61,10 @@ function NewPluginsModal({ modalProps, newPlugins, newSettings }: ModalComponent
 
   const sortedPlugins = useMemo(() => {
     const mapPlugins = (array: string[]) =>
-      array.map((pn) => Plugins[pn]).sort((a, b) => a.name.localeCompare(b.name));
+      array.map(pn => Plugins[pn]).sort((a, b) => a.name.localeCompare(b.name));
     return [
       ...mapPlugins([...newPlugins]),
-      ...mapPlugins([...newSettings.keys()].filter((p) => !newPlugins.has(p))),
+      ...mapPlugins([...newSettings.keys()].filter(p => !newPlugins.has(p))),
     ];
   }, []);
 
@@ -79,13 +79,13 @@ function NewPluginsModal({ modalProps, newPlugins, newSettings }: ModalComponent
   for (const p of sortedPlugins) {
     if (p.hidden) continue;
 
-    const isRequired = p.required || depMap[p.name]?.some((d) => settings.plugins[d].enabled);
+    const isRequired = p.required || depMap[p.name]?.some(d => settings.plugins[d].enabled);
 
     if (isRequired) {
       const tooltipText = p.required ? (
         "This plugin is required for Equicord to function."
       ) : (
-        <PluginDependencyList deps={depMap[p.name]?.filter((d) => settings.plugins[d].enabled)} />
+        <PluginDependencyList deps={depMap[p.name]?.filter(d => settings.plugins[d].enabled)} />
       );
 
       requiredPluginCards.push(
@@ -182,7 +182,7 @@ export async function openNewPluginsModal() {
   const newSettings = await getNewSettings();
   if ((newPlugins.size || newSettings.size) && !hasSeen) {
     hasSeen = true;
-    const modalKey = openModal((modalProps) => (
+    const modalKey = openModal(modalProps => (
       <ErrorBoundary noop onError={() => closeModal(modalKey)}>
         <NewPluginsModal
           modalProps={modalProps}

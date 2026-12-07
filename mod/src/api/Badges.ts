@@ -1,19 +1,7 @@
 /*
- * Vencord, a modification for Discord's desktop app
- * Copyright (c) 2022 Vendicated and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import ErrorBoundary from "@components/ErrorBoundary";
@@ -183,7 +171,7 @@ export function _getBadges(args: BadgeUserArgs) {
     }
 
     const b = badge.getBadges
-      ? badge.getBadges(args).map((badge) => ({
+      ? badge.getBadges(args).map(badge => ({
           ...args,
           ...badge,
           component: badge.component && ErrorBoundary.wrap(badge.component, { noop: true }),
@@ -208,7 +196,7 @@ export function _getBadges(args: BadgeUserArgs) {
   // do globalbadges first so it shows before the contrib badges but after donor badges
   if (GlobalBadges) {
     badges.unshift(
-      ...GlobalBadges.map((badge) => ({
+      ...GlobalBadges.map(badge => ({
         ...args,
         ...badge,
       })),
@@ -217,7 +205,7 @@ export function _getBadges(args: BadgeUserArgs) {
 
   if (donorBadges) {
     badges.unshift(
-      ...donorBadges.map((badge) => ({
+      ...donorBadges.map(badge => ({
         ...args,
         ...badge,
       })),
@@ -226,7 +214,7 @@ export function _getBadges(args: BadgeUserArgs) {
 
   if (equicordDonorBadges) {
     badges.unshift(
-      ...equicordDonorBadges.map((badge) => ({
+      ...equicordDonorBadges.map(badge => ({
         ...args,
         ...badge,
       })),

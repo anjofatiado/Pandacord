@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 export const appearanceExports = [
   "MessageHeader",
   "MessageUsername",
@@ -122,11 +128,10 @@ export function createProfileBridge(
       const entry = !!parent?.entryShown || header;
       return React.createElement(Context.Provider, {
         value: { ...ctx, entryShown: entry },
-        children: [
-          native(type, options.hasSelection(ctx) ? options.project(props, ctx) : props),
-          header && !parent?.entryShown ? options.renderAction(ctx) : null,
-        ],
-      });
+      }, [
+        native(type, options.hasSelection(ctx) ? options.project(props, ctx) : props),
+        header && !parent?.entryShown ? options.renderAction(ctx) : null,
+      ]);
     };
     // A failed visual projection must not take Discord's entire profile tree down.
     class ProjectionBoundary extends React.Component {

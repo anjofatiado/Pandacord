@@ -11,11 +11,11 @@ import { addThemeChangeListener, removeThemeChangeListener } from "@api/Themes";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import {
     defaults,
-    generateTheme,
     EMOJI_PACKS,
     EmojiPack,
     FontChoice,
     FONTS,
+    generateTheme,
     iconClip,
     IconShape,
     Palette,
@@ -35,8 +35,8 @@ import {
 } from "@shared/themeMaker/preview";
 import { React, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
-import { saveAndActivateTheme, ThemeMakerAdapter } from "./service";
 import { contrastRatio, createHistory, editorHistory, snapshotKey } from "./editorState";
+import { saveAndActivateTheme, ThemeMakerAdapter } from "./service";
 
 const bridgeError = () =>
     new Error(

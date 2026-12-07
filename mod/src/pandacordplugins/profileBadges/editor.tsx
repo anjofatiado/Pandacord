@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Button } from "@components/Button";
 import { getBadgeRevision, subscribeToBadgeUpdates } from "@api/Badges";
+import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { classes } from "@utils/misc";
 import { Checkbox, React } from "@webpack/common";
@@ -55,7 +55,7 @@ export function LevelPicker({
 }) {
   return (
     <div className="vc-profilebadges-levels" role="group" aria-label="Nível da badge">
-      {levels.map((level) => (
+      {levels.map(level => (
         <Button
           key={level.id}
           type="button"
@@ -87,7 +87,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
   const [notice, setNotice] = React.useState("");
 
   function updateDrag(clientY: number) {
-    const current = session.current;
+    const { current } = session;
     if (!current || current.settling) return;
     current.pointerY = clientY;
     const offset = clientY - current.startY + (list.current?.scrollTop ?? 0) - current.startScroll;
@@ -98,8 +98,8 @@ export function BadgeEditor({ selection, save }: EditorProps) {
 
   function startDrag(key: string, event: React.PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 || session.current) return;
-    const rects = order.map((id) => rows.current.get(id)?.getBoundingClientRect());
-    if (rects.some((rect) => !rect)) return;
+    const rects = order.map(id => rows.current.get(id)?.getBoundingClientRect());
+    if (rects.some(rect => !rect)) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     const from = order.indexOf(key);
@@ -117,7 +117,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
   }
 
   function finishDrag(cancel = false) {
-    const current = session.current;
+    const { current } = session;
     if (!current || current.settling) return;
     current.settling = true;
     const to = cancel ? current.from : current.to;
@@ -140,7 +140,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
   React.useEffect(() => {
     if (!dragging) return;
     const timer = setInterval(() => {
-      const current = session.current;
+      const { current } = session;
       const element = list.current;
       if (!current || current.settling || !element) return;
       const bounds = element.getBoundingClientRect();
@@ -155,7 +155,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
     save({
       selectedBadges: enabled
         ? [...new Set([...selection.selectedBadges, key])]
-        : selection.selectedBadges.filter((item) => item !== key),
+        : selection.selectedBadges.filter(item => item !== key),
     });
   }
 
@@ -178,10 +178,10 @@ export function BadgeEditor({ selection, save }: EditorProps) {
         }}
       >
         {order.map((key, index) => {
-          const group = tieredBadges.find((group) => group.key === key);
+          const group = tieredBadges.find(group => group.key === key);
           const levels = group?.levels;
           const level = group ? currentBadge(group.levels, selection[group.field]).id : "";
-          const badge = staticBadges.find((badge) => badge.key === key);
+          const badge = staticBadges.find(badge => badge.key === key);
           const title = badge?.title ?? group?.title ?? key;
           const hash = badge?.hash ?? (levels ? currentBadge(levels, level).hash : "");
           const selected = selection.selectedBadges.includes(key);
@@ -195,7 +195,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
           return (
             <div
               key={key}
-              ref={(element) => {
+              ref={element => {
                 if (element) rows.current.set(key, element);
                 else rows.current.delete(key);
               }}
@@ -215,14 +215,14 @@ export function BadgeEditor({ selection, save }: EditorProps) {
                   size="iconOnly"
                   className="vc-profilebadges-handle"
                   aria-label={`Mover ${title}. Arraste ou use as setas para cima e para baixo.`}
-                  onPointerDown={(event) => startDrag(key, event)}
-                  onPointerMove={(event) => {
+                  onPointerDown={event => startDrag(key, event)}
+                  onPointerMove={event => {
                     if (session.current?.key === key) updateDrag(event.clientY);
                   }}
                   onPointerUp={() => finishDrag()}
                   onPointerCancel={() => finishDrag(true)}
                   onLostPointerCapture={() => finishDrag(true)}
-                  onKeyDown={(event) => {
+                  onKeyDown={event => {
                     if (event.key === "Escape") {
                       finishDrag(true);
                       return;
@@ -238,7 +238,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
                   }}
                 >
                   <span className="vc-profilebadges-grip" aria-hidden="true">
-                    {[0, 1, 2, 3].map((dot) => (
+                    {[0, 1, 2, 3].map(dot => (
                       <span key={dot} />
                     ))}
                   </span>
@@ -254,7 +254,7 @@ export function BadgeEditor({ selection, save }: EditorProps) {
                     <LevelPicker
                       levels={levels}
                       value={level}
-                      onChange={(value) => save({ [group!.field]: value })}
+                      onChange={value => save({ [group!.field]: value })}
                     />
                   )}
                 </div>

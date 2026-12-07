@@ -12,7 +12,6 @@ import { React } from "@webpack/common";
 import { JSX } from "react";
 
 import { ChromiumIcon, ClientIcon, DevBannerIcon, DiscordIcon, ElectronIcon, names, settings } from ".";
-
 import { normalizeBannerFormat } from "./format";
 
 export function makeDevBanner(state?: string): string | JSX.Element {

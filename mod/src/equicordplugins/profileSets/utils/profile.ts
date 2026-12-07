@@ -273,7 +273,7 @@ export async function getCurrentProfile(
       };
     } else if (effectToUse.skuId) {
       const collectibles = userProfile?.collectibles;
-      const collectible = collectibles?.find((c) => c?.skuId === effectToUse.skuId);
+      const collectible = collectibles?.find(c => c?.skuId === effectToUse.skuId);
       if (collectible) {
         profileEffect = {
           skuId: collectible.skuId,

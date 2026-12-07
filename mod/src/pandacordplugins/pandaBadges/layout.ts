@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 export interface BadgeLayout {
   revision: number;
   order: string[];
@@ -88,16 +94,16 @@ export function applyBadgeLayout<T extends BadgeLike>(
 ): T[] {
   if (!layout) return badges;
   const hidden = new Set(layout.hidden);
-  const visible = badges.filter((b) => !hidden.has(badgeKey(b) ?? ""));
+  const visible = badges.filter(b => !hidden.has(badgeKey(b) ?? ""));
   const ranks = new Map(layout.order.map((key, i) => [key, i]));
-  const known = visible.filter((b) => badgeKey(b)).map((badge, i) => ({ badge, i }));
+  const known = visible.filter(b => badgeKey(b)).map((badge, i) => ({ badge, i }));
   known.sort(
     (a, b) =>
       (ranks.get(badgeKey(a.badge)!) ?? Infinity) - (ranks.get(badgeKey(b.badge)!) ?? Infinity) ||
       a.i - b.i,
   );
   let index = 0;
-  return visible.map((b) => (badgeKey(b) ? known[index++].badge : b));
+  return visible.map(b => (badgeKey(b) ? known[index++].badge : b));
 }
 export function moveLayoutItem(order: string[], key: string, target: string): string[] {
   const from = order.indexOf(key),

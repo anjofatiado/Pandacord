@@ -10,48 +10,47 @@ import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
-import definePlugin from "@utils/types";
 import { Logger } from "@utils/Logger";
+import definePlugin from "@utils/types";
+import type { RenderModalProps } from "@vencord/discord-types";
 import { findStoreLazy, waitFor } from "@webpack";
 import {
-  Checkbox,
   ChannelMemberStore,
-  PresenceStore,
   ChannelStore,
+  Checkbox,
   GuildMemberStore,
   GuildRoleStore,
   GuildStore,
   Menu,
   Modal,
   openModal,
+  PresenceStore,
   React,
   SelectedGuildStore,
   UserStore,
   useStateFromStores,
 } from "@webpack/common";
-import type { RenderModalProps } from "@vencord/discord-types";
 
 import {
   bindMemberAppearanceStore,
   bindMemberListStore,
   bindSectionListStore,
-  projectMember,
-  sortedVisibleRoles,
   orderedRoles,
+  projectMember,
   readSelection,
   roleColour,
   roleKey,
   RoleSelection,
+  sortedVisibleRoles,
   toggleRole,
   visibleRoles,
 } from "./model";
-
 import {
   appearanceExports,
   createProfileBridge,
   profileExports,
-  roleSectionExports,
   type ProfileRoleContext,
+  roleSectionExports,
 } from "./profileBridge";
 
 const SelfPresenceStore = findStoreLazy("SelfPresenceStore");
@@ -72,7 +71,7 @@ function notify(repaint = false) {
 }
 function useChanges() {
   React.useSyncExternalStore(
-    (fn) => {
+    fn => {
       listeners.add(fn);
       return () => {
         listeners.delete(fn);
@@ -113,9 +112,9 @@ export function RoleEditor({ guildId, userId }: { guildId: string; userId: strin
     selected = visibleRoles(
       real,
       current,
-      available.map((r) => r.id),
+      available.map(r => r.id),
     );
-  const shown = available.filter((role) =>
+  const shown = available.filter(role =>
     role.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   );
   return (
@@ -126,7 +125,7 @@ export function RoleEditor({ guildId, userId }: { guildId: string; userId: strin
         aria-label="Buscar cargos"
         placeholder="Buscar cargos"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
       />
       <div className="bf-roles-list" role="group" aria-label="Cargos do servidor">
         <div className="bf-role-row">
@@ -134,7 +133,7 @@ export function RoleEditor({ guildId, userId }: { guildId: string; userId: strin
             @everyone
           </Checkbox>
         </div>
-        {shown.map((role) => (
+        {shown.map(role => (
           <div className="bf-role-row" key={role.id}>
             <Checkbox
               value={selected.includes(role.id)}
@@ -180,7 +179,7 @@ const SafePanel = ErrorBoundary.wrap(Panel, { noop: true });
 function open(guildId = SelectedGuildStore.getGuildId()) {
   const userId = UserStore.getCurrentUser()?.id;
   if (guildId && userId && GuildStore.getGuild(guildId))
-    openModal((props) => <SafePanel {...props} guildId={guildId} userId={userId} />);
+    openModal(props => <SafePanel {...props} guildId={guildId} userId={userId} />);
 }
 const contextMenu: NavContextMenuPatchCallback = (children, props) => {
   if (props.user?.id !== UserStore.getCurrentUser()?.id) return;
@@ -205,13 +204,13 @@ const contextMenu: NavContextMenuPatchCallback = (children, props) => {
           label="Gerenciar cargos visuais"
           action={() => open(guildId)}
         />
-        {roles(guildId).map((role) => {
+        {roles(guildId).map(role => {
           const userId = props.user.id;
           const real = GuildMemberStore.getMember(guildId, userId)?.roles ?? [];
           const checked = visibleRoles(
             real,
             selection(guildId, userId),
-            roles(guildId).map((r) => r.id),
+            roles(guildId).map(r => r.id),
           ).includes(role.id);
           return (
             <Menu.MenuCheckboxItem
@@ -295,7 +294,7 @@ function projectedProps(props: Record<string, any>, ctx: ProfileRoleContext) {
       const selectedRoles = sortedVisibleRoles(real, selected, available, ctx.guildId);
       next[key] = props[key].some((r: any) => typeof r === "object")
         ? selectedRoles
-        : selectedRoles.map((r) => r.id);
+        : selectedRoles.map(r => r.id);
     }
   return next;
 }
@@ -311,7 +310,7 @@ function VisualRoleList({ userId, guildId }: ProfileRoleContext) {
     <section className="bf-profile-role-section">
       <h3>Cargos</h3>
       <div className="bf-profile-role-list">
-        {selected.map((role) => (
+        {selected.map(role => (
           <span className="bf-profile-role" key={role.id}>
             <span className="bf-role-dot" style={{ background: roleColour(role) }} />
             {role.name}
@@ -356,14 +355,14 @@ function projectionContext(guildArg?: string, channelArg?: string) {
 function bindRuntime() {
   bridge = createProfileBridge(React, {
     enabled: () => active,
-    onError: (error) =>
+    onError: error =>
       new Logger("FakeRoles").error("Falha na projeção visual; usando perfil nativo.", error),
     useChanges,
     resolve: resolveContext,
-    hasSelection: (ctx) => !!settings.store.profiles?.[roleKey(ctx.userId, ctx.guildId)],
+    hasSelection: ctx => !!settings.store.profiles?.[roleKey(ctx.userId, ctx.guildId)],
     project: projectedProps,
-    renderRoles: (ctx) => <VisualRoleList {...ctx} />,
-    renderAction: (ctx) => (
+    renderRoles: ctx => <VisualRoleList {...ctx} />,
+    renderAction: ctx => (
       <button className="bf-profile-role-add" onClick={() => open(ctx.guildId)}>
         Cargos visuais
       </button>
@@ -389,7 +388,7 @@ function bindRuntime() {
     });
   }
   factory(React, "createElement");
-  waitFor(["jsx", "jsxs", "Fragment"], (runtime) => {
+  waitFor(["jsx", "jsxs", "Fragment"], runtime => {
     if (active) {
       factory(runtime, "jsx");
       factory(runtime, "jsxs");
@@ -401,7 +400,7 @@ function bindRuntime() {
     [appearanceExports, "display"],
   ] as const)
     for (const name of names)
-      waitFor([name], (module) => {
+      waitFor([name], module => {
         if (active) bridge?.register(module[name], mode, name);
       });
   displayStores.add(GuildMemberStore);
@@ -536,7 +535,7 @@ export default definePlugin({
         roles: visibleRoles(
           props.member.roles,
           readSelection(stored),
-          roles(guildId).map((r) => r.id),
+          roles(guildId).map(r => r.id),
         ),
       },
     };

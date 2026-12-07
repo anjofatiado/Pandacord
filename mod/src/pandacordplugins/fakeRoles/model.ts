@@ -39,7 +39,7 @@ export function roleKey(userId: string, guildId: string): string {
 }
 export function orderedRoles<T extends VisualRole>(roles: readonly T[], guildId: string): T[] {
   return roles
-    .filter((role) => role.id !== guildId)
+    .filter(role => role.id !== guildId)
     .slice()
     .sort((a, b) => (b.position ?? 0) - (a.position ?? 0) || compareSnowflakes(a.id, b.id));
 }
@@ -51,7 +51,7 @@ export function visibleRoles(
   if (!selection) return [...real];
   const allowed = new Set(available),
     hidden = new Set(selection.hidden);
-  return [...new Set([...real.filter((id) => !hidden.has(id)), ...selection.added])].filter((id) =>
+  return [...new Set([...real.filter(id => !hidden.has(id)), ...selection.added])].filter(id =>
     allowed.has(id),
   );
 }
@@ -130,10 +130,10 @@ export function sortedVisibleRoles(
     visibleRoles(
       real,
       selection,
-      roles.map((r) => r.id),
+      roles.map(r => r.id),
     ),
   );
-  return orderedRoles(roles, guildId).filter((r) => selected.has(r.id));
+  return orderedRoles(roles, guildId).filter(r => selected.has(r.id));
 }
 export function projectMember<T extends MemberRecord>(
   member: T,
@@ -143,11 +143,11 @@ export function projectMember<T extends MemberRecord>(
 ): T & MemberRecord {
   if (!selection) return member;
   const selected = sortedVisibleRoles(member.roles ?? [], selection, roles, guildId);
-  const colour = selected.find((r) => roleColors(r).primaryColor),
-    hoist = selected.find((r) => r.hoist);
+  const colour = selected.find(r => roleColors(r).primaryColor),
+    hoist = selected.find(r => r.hoist);
   return {
     ...member,
-    roles: selected.map((r) => r.id),
+    roles: selected.map(r => r.id),
     colorString: colour ? roleColour(colour) : undefined,
     colorStrings: colour ? roleColors(colour) : null,
     color: colour ? parseInt(roleColour(colour).slice(1), 16) : 0,
@@ -155,7 +155,7 @@ export function projectMember<T extends MemberRecord>(
     colorRoleName: colour?.name,
     highestRoleId: selected[0]?.id,
     hoistRoleId: hoist?.id,
-    iconRoleId: selected.find((r) => r.icon || r.unicodeEmoji)?.id,
+    iconRoleId: selected.find(r => r.icon || r.unicodeEmoji)?.id,
     hoistRole: hoist?.id ?? null,
     hoistedRole: hoist?.id ?? null,
   };
@@ -199,7 +199,7 @@ export function projectMemberList<T extends MemberListSnapshot>(
   const ordered = orderedRoles(roles, guildId),
     selected = sortedVisibleRoles(member.roles ?? [], selection, ordered, guildId);
   const offline = status === "offline" || status === "invisible",
-    hoist = selected.find((r) => r.hoist);
+    hoist = selected.find(r => r.hoist);
   const targetId = offline ? "offline" : (hoist?.id ?? "online");
   const sections = new Map<string, { header?: MemberRecord; rows: unknown[] }>();
   let offset = 0,
@@ -212,7 +212,7 @@ export function projectMemberList<T extends MemberListSnapshot>(
     if (header && groupRowId(header) !== meta.id) return source;
     const rows = source.rows.slice(offset + 1, offset + 1 + meta.count);
     if (rows.length !== meta.count) return source;
-    const index = rows.findIndex((row) => memberRowId(row) === userId);
+    const index = rows.findIndex(row => memberRowId(row) === userId);
     if (index >= 0) {
       originalId = meta.id;
       originalRow = rows[index] as MemberRecord;
@@ -226,11 +226,11 @@ export function projectMemberList<T extends MemberListSnapshot>(
   }
   if (offset !== source.rows.length) return source;
   if (!originalRow) {
-    const nativeHoist = ordered.find((r) => r.hoist && (member.roles ?? []).includes(r.id));
+    const nativeHoist = ordered.find(r => r.hoist && (member.roles ?? []).includes(r.id));
     const nativeId = offline ? "offline" : (nativeHoist?.id ?? "online");
     const nativeSection = sections.get(nativeId);
     // Replace one unloaded native slot without dropping another known member.
-    const unloaded = nativeSection?.rows.findIndex((value) => value == null) ?? -1;
+    const unloaded = nativeSection?.rows.findIndex(value => value == null) ?? -1;
     if (unloaded >= 0) {
       nativeSection!.rows.splice(unloaded, 1);
       originalId = nativeId;
@@ -277,32 +277,32 @@ export function projectMemberList<T extends MemberListSnapshot>(
       ...(template.member.user ? { user: template.member.user } : {}),
     };
   if (template.guildMember) row.guildMember = { ...template.guildMember, ...visual, userId };
-  let groups = source.groups.map((g) => ({ ...g }));
+  let groups = source.groups.map(g => ({ ...g }));
   if (originalId !== targetId) {
-    groups = groups.map((g) => ({
+    groups = groups.map(g => ({
       ...g,
       count: Math.max(0, g.count + (g.id === targetId ? 1 : g.id === originalId ? -1 : 0)),
     }));
-    if (!groups.some((g) => g.id === targetId)) groups.push({ id: targetId, count: 1 });
+    if (!groups.some(g => g.id === targetId)) groups.push({ id: targetId, count: 1 });
   }
-  if (!groups.some((g) => g.id === targetId)) return source;
-  if (!source.groups.some((g) => g.id === targetId)) {
-    const index = groups.findIndex((g) => g.id === targetId);
+  if (!groups.some(g => g.id === targetId)) return source;
+  if (!source.groups.some(g => g.id === targetId)) {
+    const index = groups.findIndex(g => g.id === targetId);
     const [targetGroup] = groups.splice(index, 1);
-    const rank = ordered.findIndex((r) => r.id === targetId);
-    const before = groups.findIndex((g) =>
+    const rank = ordered.findIndex(r => r.id === targetId);
+    const before = groups.findIndex(g =>
       targetId === "offline"
         ? false
         : targetId === "online"
           ? g.id === "offline"
           : g.id === "online" ||
             g.id === "offline" ||
-            ordered.findIndex((r) => r.id === g.id) > rank,
+            ordered.findIndex(r => r.id === g.id) > rank,
     );
     groups.splice(before < 0 ? groups.length : before, 0, targetGroup);
   }
   if (!sections.has(targetId)) {
-    const header = [...sections.values()].find((s) => s.header)?.header;
+    const header = [...sections.values()].find(s => s.header)?.header;
     if (!header) return source;
     sections.set(targetId, {
       header: {
@@ -325,20 +325,20 @@ export function projectMemberList<T extends MemberListSnapshot>(
   }
   const target = sections.get(targetId)!.rows;
   const insert = target.findIndex(
-    (peer) =>
+    peer =>
       peer == null || (memberRowId(peer) && compareMemberRows(row, peer as MemberRecord) < 0),
   );
   target.splice(insert < 0 ? target.length : insert, 0, row);
   const rows: unknown[] = [];
   groups = groups.filter(
-    (g) =>
+    g =>
       g.id !== originalId ||
       originalId === targetId ||
       g.count > 0 ||
       (sections.get(g.id)?.rows.length ?? 0) > 0,
   );
-  const indexed = source.groups.some((g) => typeof g.index === "number");
-  groups = groups.map((meta) => {
+  const indexed = source.groups.some(g => typeof g.index === "number");
+  groups = groups.map(meta => {
     const section = sections.get(meta.id)!;
     const index = rows.length;
     const header = section.header
@@ -358,7 +358,7 @@ export function projectMemberList<T extends MemberListSnapshot>(
     });
     return {
       ...meta,
-      ...(header && source.groups.some((g) => g.type === "GROUP") ? header : {}),
+      ...(header && source.groups.some(g => g.type === "GROUP") ? header : {}),
       ...(indexed ? { index } : {}),
     };
   });
@@ -482,7 +482,7 @@ export function bindSectionListStore(
           ? "members"
           : undefined;
       const id = (section: MemberRecord) => section.id ?? section.sectionId ?? section.key;
-      if (!field || sections.some((s) => typeof id(s) !== "string" || !Array.isArray(s[field])))
+      if (!field || sections.some(s => typeof id(s) !== "string" || !Array.isArray(s[field])))
         return sections;
       const rows: unknown[] = [],
         groups: MemberGroup[] = [];
@@ -509,8 +509,8 @@ export function bindSectionListStore(
       let current: MemberRecord | undefined;
       for (const row of projected.rows as MemberRecord[]) {
         if (row.type === "GROUP") {
-          const template = sections.find((s) => id(s) === row.id) ?? sections[0];
-          const role = ctx.roles.find((r) => r.id === row.id);
+          const template = sections.find(s => id(s) === row.id) ?? sections[0];
+          const role = ctx.roles.find(r => r.id === row.id);
           current = {
             ...template,
             id: row.id,

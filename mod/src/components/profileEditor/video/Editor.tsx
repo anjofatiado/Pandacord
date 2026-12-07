@@ -1,5 +1,11 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { React } from "@webpack/common";
+
 import { cropRect, VideoInfo, VideoOptions } from "./encoder";
 import { CropHandle, dragCrop, framePercent, shiftTrim, trimPoint } from "./geometry";
 const clock = (seconds: number) =>
@@ -99,7 +105,7 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
     };
   }, [sourceUrl, info.width, info.height, options.x, options.y, options.zoom, previewRef]);
   React.useEffect(() => {
-    const current = video.current;
+    const { current } = video;
     return () => current?.pause();
   }, [sourceUrl]);
   React.useEffect(() => {
@@ -256,11 +262,11 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
             width: `${rect.width}%`,
             height: `${rect.height}%`,
           }}
-          onPointerDown={(e) => startCrop(e, "move")}
+          onPointerDown={e => startCrop(e, "move")}
           onKeyDown={nudge}
         >
           <div className="bs-crop-circle" aria-hidden="true" />
-          {(["nw", "ne", "sw", "se"] as const).map((handle) => (
+          {(["nw", "ne", "sw", "se"] as const).map(handle => (
             <button
               type="button"
               key={handle}
@@ -268,7 +274,7 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
               aria-label={`Redimensionar recorte: ${handle}`}
               disabled={disabled}
               tabIndex={-1}
-              onPointerDown={(e) => startCrop(e, handle)}
+              onPointerDown={e => startCrop(e, handle)}
             />
           ))}
         </div>
@@ -309,7 +315,7 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
         step="0.01"
         value={position}
         disabled={disabled}
-        onChange={(e) => {
+        onChange={e => {
           video.current?.pause();
           seek(Number(e.target.value));
         }}
@@ -331,10 +337,10 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
             left: `${(options.start / info.duration) * 100}%`,
             width: `${(duration / info.duration) * 100}%`,
           }}
-          onPointerDown={(e) => startTime(e, "move")}
+          onPointerDown={e => startTime(e, "move")}
           title="Arraste para mover o trecho inteiro"
         />
-        {(["start", "end"] as const).map((edge) => (
+        {(["start", "end"] as const).map(edge => (
           <div
             key={edge}
             role="slider"
@@ -347,8 +353,8 @@ export function VideoEditor({ sourceUrl, info, options, disabled, change, previe
             aria-valuetext={clock(options[edge])}
             className={`bs-clip-handle ${edge}`}
             style={{ left: `${(options[edge] / info.duration) * 100}%` }}
-            onPointerDown={(e) => startTime(e, edge)}
-            onKeyDown={(e) => {
+            onPointerDown={e => startTime(e, edge)}
+            onKeyDown={e => {
               if (!disabled && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
                 e.preventDefault();
                 setPoint(

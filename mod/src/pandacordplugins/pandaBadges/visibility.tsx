@@ -1,6 +1,13 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import type { ProfileBadge } from "@api/Badges";
 import { Switch } from "@components/Switch";
 import { React } from "@webpack/common";
+
 import { isSubscriptionBadge } from "../profileBadges/local";
 import type { BadgeLayout } from "./layout";
 
@@ -9,7 +16,7 @@ export function applyBadgeVisibility(
   layout: BadgeLayout | null,
 ): ProfileBadge[] {
   if (!layout?.hidden.includes("discord:1")) return badges;
-  return badges.filter((badge) => {
+  return badges.filter(badge => {
     if (badge.id === "byaflux-local-nitro") return false;
     const { layoutKey } = badge as ProfileBadge & { layoutKey?: unknown };
     if (

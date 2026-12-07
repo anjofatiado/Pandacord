@@ -1,3 +1,9 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { fetchRemoteCatalog } from "./remote";
 const API = "https://byaflux.discloud.dev";
 
@@ -20,11 +26,11 @@ export async function reportOpen(_: unknown, version: string): Promise<void> {
 }
 
 export {
-  getEditorProfile,
   beginLayoutConnection,
-  checkLayoutConnection,
-  saveProfileLayout,
-  resetProfileLayout,
-  disconnectProfileLayout,
   cancelLayoutConnection,
+  checkLayoutConnection,
+  disconnectProfileLayout,
+  getEditorProfile,
+  resetProfileLayout,
+  saveProfileLayout,
 } from "./layout-native";

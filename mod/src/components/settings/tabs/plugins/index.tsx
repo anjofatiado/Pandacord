@@ -18,8 +18,6 @@
 
 import "./styles.css";
 
-import { isPandacordPlugin } from "@shared/pandacordPlugins";
-
 import * as DataStore from "@api/datastore";
 import { isPluginEnabled, stopPlugin } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
@@ -31,6 +29,7 @@ import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab } from "@components/settings";
 import { debounce } from "@shared/debounce";
+import { isPandacordPlugin } from "@shared/pandacordPlugins";
 import { ChangeList } from "@utils/ChangeList";
 import { classNameFactory } from "@utils/css";
 import { isTruthy } from "@utils/guards";
@@ -493,4 +492,3 @@ export function PluginDependencyList({ deps }: { deps: string[]; }) {
         </>
     );
 }
-

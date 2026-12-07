@@ -1,7 +1,14 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import "@shared/profileStudio.css";
+
 import { React, UserStore, useStateFromStores } from "@webpack/common";
-import { allFields, FIELDS, Field, SavedProfile } from "./model";
+
+import { allFields, Field, FIELDS, SavedProfile } from "./model";
 import {
   applyProfile,
   captureProfile,
@@ -38,8 +45,8 @@ function Fields({
               type="checkbox"
               checked={selected.includes(key)}
               disabled={disabled}
-              onChange={(e) =>
-                change(e.target.checked ? [...selected, key] : selected.filter((k) => k !== key))
+              onChange={e =>
+                change(e.target.checked ? [...selected, key] : selected.filter(k => k !== key))
               }
             />
             <span>
@@ -85,7 +92,7 @@ function CardPreview({ preset }: { preset: SavedProfile }) {
           </p>
         )}
         <div className="bs-chips">
-          {preset.fields.map((key) => (
+          {preset.fields.map(key => (
             <span className="bs-chip" key={key}>
               {FIELDS.find(([k]) => k === key)?.[1]}
             </span>
@@ -129,13 +136,13 @@ export function ProfilePresetPanel({ onLoaded }: { onLoaded?: () => void } = {})
     setFields(allFields());
     if (accountId)
       loadProfiles(accountId)
-        .then((items) => {
+        .then(items => {
           if (active) {
             setPresets(items);
             setLoaded(accountId);
           }
         })
-        .catch((e) => {
+        .catch(e => {
           if (active) setError(e.message);
         });
     return () => {
@@ -194,7 +201,7 @@ export function ProfilePresetPanel({ onLoaded }: { onLoaded?: () => void } = {})
             value={name}
             maxLength={64}
             disabled={disabled}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
           />
           <Fields selected={fields} change={setFields} disabled={disabled} />
           <div className="bs-actions">
@@ -269,7 +276,7 @@ export function ProfilePresetPanel({ onLoaded }: { onLoaded?: () => void } = {})
             maxLength={64}
             value={rename}
             disabled={busy}
-            onChange={(e) => setRename(e.target.value)}
+            onChange={e => setRename(e.target.value)}
           />
           <div className="bs-actions">
             <button
@@ -305,7 +312,7 @@ export function ProfilePresetPanel({ onLoaded }: { onLoaded?: () => void } = {})
         </div>
       )}
       <div className="bs-cards">
-        {presets.map((preset) => (
+        {presets.map(preset => (
           <article className="bs-card" key={preset.id}>
             <CardPreview preset={preset} />
             <div style={{ padding: "0 16px 17px" }}>

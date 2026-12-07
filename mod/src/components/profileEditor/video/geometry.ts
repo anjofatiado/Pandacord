@@ -1,4 +1,9 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { cropRect, MAX_CLIP_SECONDS, VideoInfo, VideoOptions } from "./encoder";
 export type CropHandle = "move" | "nw" | "ne" | "sw" | "se";
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));

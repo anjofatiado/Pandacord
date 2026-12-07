@@ -77,4 +77,3 @@ const HttpUpdater: Updater = {
 };
 
 export default HttpUpdater;
-

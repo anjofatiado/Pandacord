@@ -1,4 +1,11 @@
-/* Pandacord — profile badges and public layout. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import "./layout.css";
+
 import {
   addProfileBadge,
   addProfileBadgeTransform,
@@ -15,9 +22,9 @@ import { StarFilled } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import definePlugin, { PluginNative } from "@utils/types";
 import { Menu, Modal, openModal, React, UserStore } from "@webpack/common";
-import { BadgeLayoutEditor, BadgeCustomizationPanel } from "./editor";
+
+import { BadgeCustomizationPanel,BadgeLayoutEditor } from "./editor";
 import { applyBadgeLayout, BadgeLayout, readBadgeLayout } from "./layout";
-import "./layout.css";
 import { applyBadgeVisibility } from "./visibility";
 
 const Native = VencordNative.pluginHelpers.ByaBadges as PluginNative<typeof import("./native")>;
@@ -96,7 +103,7 @@ const provider: ProfileBadge = {
   getBadges: ({ userId }) => {
     const saved = cache.get(userId);
     if (running && (!saved || saved.until <= Date.now())) void loadProfile(userId);
-    return (saved?.badges ?? []).map((b) => ({
+    return (saved?.badges ?? []).map(b => ({
       id: `byaflux_${b.id}`,
       layoutKey: `byaflux:${b.id}`,
       name: b.name,
@@ -110,7 +117,7 @@ const provider: ProfileBadge = {
   },
 };
 export function openLayoutEditor() {
-  openModal((props) => (
+  openModal(props => (
     <Modal {...props} title="Personalize suas insígnias" size="md">
       <BadgeLayoutEditor onSaved={installProfile} />
     </Modal>
@@ -222,4 +229,3 @@ export default definePlugin({
     removeProfileBadgeTransform("ByaFlux.BadgeVisibility");
   },
 });
-

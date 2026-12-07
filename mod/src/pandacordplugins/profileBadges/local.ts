@@ -7,12 +7,12 @@
 import type { ProfileBadge } from "@api/Badges";
 
 import {
+  BadgeLevel,
   currentBadge,
   imageUrl,
   staticBadges,
-  tieredBadges,
   TieredBadgeKey,
-  BadgeLevel,
+  tieredBadges,
 } from "./badges";
 
 export interface BadgeSelection {
@@ -37,12 +37,12 @@ export const emptySelection: BadgeSelection = {
 };
 
 export const badgeKeys = [
-  ...staticBadges.map((badge) => badge.key),
-  ...tieredBadges.map((badge) => badge.key),
+  ...staticBadges.map(badge => badge.key),
+  ...tieredBadges.map(badge => badge.key),
 ];
 
 export function badgeOrder(order: readonly string[] = []): string[] {
-  return [...new Set([...order.filter((key) => badgeKeys.includes(key)), ...badgeKeys])];
+  return [...new Set([...order.filter(key => badgeKeys.includes(key)), ...badgeKeys])];
 }
 
 export function readSelection(value: unknown): BadgeSelection {
@@ -50,7 +50,7 @@ export function readSelection(value: unknown): BadgeSelection {
   const result: BadgeSelection = {
     ...emptySelection,
     selectedBadges: Array.isArray(raw.selectedBadges)
-      ? [...new Set(raw.selectedBadges.filter((key) => badgeKeys.includes(key)))]
+      ? [...new Set(raw.selectedBadges.filter(key => badgeKeys.includes(key)))]
       : [],
     order: badgeOrder(Array.isArray(raw.order) ? raw.order : []),
   };
@@ -74,7 +74,7 @@ export interface BadgeRect {
 export function dragTarget(rects: readonly BadgeRect[], center: number): number {
   return Math.max(
     0,
-    rects.findLastIndex((rect) => center >= rect.top + rect.height / 2),
+    rects.findLastIndex(rect => center >= rect.top + rect.height / 2),
   );
 }
 
@@ -101,7 +101,7 @@ export function isSubscriptionBadge(badge: ProfileBadge, kind: TieredBadgeKey): 
     icon_src?: string;
     simple_icon_url?: string;
   };
-  const group = tieredBadges.find((group) => group.key === kind)!;
+  const group = tieredBadges.find(group => group.key === kind)!;
   const ids = [badge.id, badge.key, data.badge_id, data.legacyBadgeId];
   const patterns: Record<TieredBadgeKey, RegExp> = {
     nitro: /^(?:premium|premium_tier_[123]|premium_tenure(?:_[a-z0-9]+)*|nitro(?:_[a-z0-9]+)*)$/i,
@@ -114,7 +114,7 @@ export function isSubscriptionBadge(badge: ProfileBadge, kind: TieredBadgeKey): 
   };
   if (
     ids.some(
-      (id) =>
+      id =>
         id === group.nativeId ||
         id === String(group.nativeId) ||
         (typeof id === "string" && patterns[kind].test(id)),
@@ -123,10 +123,10 @@ export function isSubscriptionBadge(badge: ProfileBadge, kind: TieredBadgeKey): 
     return true;
   const icons = [badge.iconSrc, data.icon, data.icon_src, data.simple_icon_url];
   return icons.some(
-    (icon) =>
+    icon =>
       typeof icon === "string" &&
       (group.levels as readonly BadgeLevel[]).some(
-        (level) =>
+        level =>
           icon.includes(level.hash) ||
           (!!level.source &&
             icon.includes(level.source.slice(level.source.lastIndexOf("/") + 1).split(".")[0])),
@@ -143,23 +143,23 @@ export function applyLocalBadges(
   if (!currentUserId || userId !== currentUserId) return badges;
   selection = readSelection(selection);
   const selected = new Set(selection.selectedBadges);
-  const chosen = staticBadges.filter((badge) => selected.has(badge.key));
-  const groups = tieredBadges.filter((group) => selected.has(group.key));
+  const chosen = staticBadges.filter(badge => selected.has(badge.key));
+  const groups = tieredBadges.filter(group => selected.has(group.key));
   for (const group of groups) {
     const badge = currentBadge(group.levels, selection[group.field]);
     chosen.push({ key: group.key, title: `${group.title} · ${badge.title}`, hash: badge.hash });
   }
   const order = badgeOrder(selection.order);
   chosen.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-  const replacedHashes = new Set(chosen.map((badge) => badge.hash));
+  const replacedHashes = new Set(chosen.map(badge => badge.hash));
   return [
     ...badges.filter(
-      (badge) =>
+      badge =>
         (typeof badge.id !== "string" || !badge.id.startsWith("byaflux-local-")) &&
-        !groups.some((group) => isSubscriptionBadge(badge, group.key)) &&
-        ![...replacedHashes].some((hash) => badge.iconSrc?.includes(hash)),
+        !groups.some(group => isSubscriptionBadge(badge, group.key)) &&
+        ![...replacedHashes].some(hash => badge.iconSrc?.includes(hash)),
     ),
-    ...chosen.map((badge) => ({
+    ...chosen.map(badge => ({
       id: `byaflux-local-${badge.key}`,
       name: badge.title,
       description: badge.title,

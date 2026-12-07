@@ -1,5 +1,11 @@
-/* ByaFlux. GPL-3.0-or-later. */
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import { FluxDispatcher, SettingsRouter, UserStore } from "@webpack/common";
+
 import { MAX_GIF_BYTES } from "./encoder";
 export async function useGifAvatar(blob: Blob, accountId: string) {
   if (blob.type !== "image/gif" || !blob.size || blob.size > MAX_GIF_BYTES)
@@ -13,7 +19,7 @@ export async function useGifAvatar(blob: Blob, accountId: string) {
   if (UserStore.getCurrentUser()?.id !== accountId)
     throw Error("A conta mudou. Abra o painel novamente.");
   SettingsRouter.openUserSettings("Profile Customization");
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await new Promise(resolve => setTimeout(resolve, 150));
   if (UserStore.getCurrentUser()?.id !== accountId)
     throw Error("A conta mudou. Abra o painel novamente.");
   FluxDispatcher.dispatch({

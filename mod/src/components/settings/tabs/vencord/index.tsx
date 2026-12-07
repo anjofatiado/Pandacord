@@ -6,8 +6,6 @@
 
 import "./VencordTab.css";
 
-import { PANDACORD_PROJECT_LOGO } from "@shared/PandacordLogo";
-
 import { openNotificationLogModal } from "@api/notifications/notificationLog";
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
@@ -23,6 +21,7 @@ import { SpecialCard } from "@components/settings/SpecialCard";
 import BadgeAPI from "@plugins/_api/badges";
 import NoTrack from "@plugins/_core/noTrack";
 import SettingsPlugin from "@plugins/_core/settings";
+import { PANDACORD_PROJECT_LOGO } from "@shared/PandacordLogo";
 import { gitRemote } from "@shared/vencordUserAgent";
 import { DONOR_ROLE_ID, GUILD_ID, IS_WINDOWS, VC_DONOR_ROLE_ID, VC_GUILD_ID } from "@utils/constants";
 import { Margins } from "@utils/margins";
