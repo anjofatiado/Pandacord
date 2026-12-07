@@ -38,6 +38,11 @@ p { margin: 0; }
 .nav__links { display: flex; gap: 4px; margin-left: auto; }
 .nav__links a { text-decoration: none; color: var(--fg-2); font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 8px; transition: color .15s, background .15s; }
 .nav__links a:hover { color: #fff; background: var(--bg-3); }
+.nav__links a.is-active { color: #fff; background: var(--bg-3); }
+
+/* ---------- Rotas: subpáginas sem o banner fixo ---------- */
+body:not([data-route="home"]) .hero { display: none; }
+body:not([data-route="home"]) .sheet { margin-top: var(--nav-h); }
 
 /* ---------- Botões ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px/1 var(--sans); text-decoration: none; padding: 15px 24px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; transition: transform .15s, background .15s, color .15s, border-color .15s; }
@@ -73,6 +78,7 @@ p { margin: 0; }
 
 /* ---------- Seções ---------- */
 .section { padding: clamp(64px, 9vw, 112px) 0 0; }
+.section--tight { padding-top: 8px; }
 .section h2 { font-size: clamp(30px, 4.6vw, 48px); font-weight: 700; letter-spacing: -.035em; max-width: 20ch; }
 .sub { margin-top: 16px; color: var(--fg-2); max-width: 60ch; }
 .note { margin-top: 22px; color: var(--fg-3); font-size: 14px; }
