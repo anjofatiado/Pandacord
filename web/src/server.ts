@@ -12,6 +12,11 @@ const DIST_DIR = join(WEB_ROOT, "dist");
 const PUBLIC_DIR = join(WEB_ROOT, "public");
 const STATIC_DIR = existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
 const DATA_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "stats.json");
+// Lista de banimentos do aplicativo Pandacord (web/data/bans.json).
+// Quem edita: os responsáveis pelo projeto, à mão ou por PR.
+// O mod NUNCA escreve aqui: ele só lê (GET /api/bans) e mantém a própria
+// lista local. IPs nunca são devolvidos pela API (só a contagem).
+const BANS_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "bans.json");
 
 function readBrandRepository(): string | undefined {
     try {
@@ -219,6 +224,60 @@ export function resetPluginsCache(): void {
     pluginsCache = { at: 0, value: null };
 }
 
+// ---------- Banimentos do aplicativo Pandacord ----------
+
+export interface AppBanUser {
+    id: string;
+    reason: string;
+    date: string;
+    bannedBy: string;
+}
+
+export interface AppBanIp {
+    ip: string;
+    reason: string;
+    date: string;
+    bannedBy: string;
+}
+
+interface AppBans {
+    users: AppBanUser[];
+    ips: AppBanIp[];
+}
+
+let bansCache: { at: number; value: AppBans | null } = { at: 0, value: null };
+
+function loadBans(): AppBans {
+    const now = Date.now();
+    if (bansCache.value && now - bansCache.at < 60_000) return bansCache.value;
+    let value: AppBans = { users: [], ips: [] };
+    try {
+        if (existsSync(BANS_FILE)) {
+            const parsed = JSON.parse(readFileSync(BANS_FILE, "utf8")) as Partial<AppBans>;
+            value = {
+                users: Array.isArray(parsed.users) ? parsed.users.filter(u => typeof u?.id === "string") : [],
+                ips: Array.isArray(parsed.ips) ? parsed.ips.filter(i => typeof i?.ip === "string") : [],
+            };
+        }
+    } catch (error) {
+        console.warn("Não foi possível ler bans.json:", (error as Error).message);
+    }
+    bansCache = { at: now, value };
+    return value;
+}
+
+export function resetBansCache(): void {
+    bansCache = { at: 0, value: null };
+}
+
+export function isUserBanned(userId: string): boolean {
+    return loadBans().users.some(u => u.id === userId);
+}
+
+export function isIpBanned(ip: string): boolean {
+    return loadBans().ips.some(i => i.ip === ip);
+}
+
 interface Stats {
     downloads: Record<string, number>;
     installs: number;
@@ -375,6 +434,13 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         }
     }
 
+    // Lista pública de banimentos do aplicativo. Os IPs nunca são expostos
+    // aqui (só a contagem): IP é dado pessoal e a lista é pública.
+    if (path === "/api/bans" && req.method === "GET") {
+        const bans = loadBans();
+        return sendJson(res, 200, { users: bans.users, ips: bans.ips.length }, { "Cache-Control": "public, max-age=60" });
+    }
+
     const download = path.match(/^\/api\/download\/([a-z0-9-]+)$/);
     if (download && (req.method === "GET" || req.method === "HEAD")) {
         if (rateLimited(ip, "download", 60, 60_000)) return sendJson(res, 429, { error: "Muitas requisições." });
@@ -401,6 +467,12 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     }
 
     // ----- Rotas usadas pelo cliente (instalador e plugin PandaBadges) -----
+    // Serviços do Pandacord: IPs banidos recebem 403 em todas elas. O IP só
+    // é conhecido quando o usuário usa os serviços do Pandacord — o mod não
+    // tem acesso ao IP de ninguém no Discord.
+    if (path.startsWith("/api/client/") && isIpBanned(ip)) {
+        return sendJson(res, 403, { error: "Acesso negado." });
+    }
 
     if ((path === "/api/client/install" || path === "/api/client/open") && req.method === "POST") {
         if (rateLimited(ip, "report", 20, 60_000)) return sendJson(res, 429, { error: "Muitas requisições." });
@@ -420,6 +492,8 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
     const profile = path.match(/^\/api\/client\/profiles\/(\d{17,20})\/badges$/);
     if (profile && req.method === "GET") {
         if (rateLimited(ip, "profiles", 120, 60_000)) return sendJson(res, 429, { error: "Muitas requisições." });
+        // Usuário banido do aplicativo: sem serviços do Pandacord (sem badges).
+        if (isUserBanned(profile[1])) return sendJson(res, 403, { error: "Este usuário está banido do Pandacord." });
         return sendJson(res, 200, { profileId: profile[1], badges: [], layout: null, revision: 0 }, { "Cache-Control": "public, max-age=15" });
     }
 

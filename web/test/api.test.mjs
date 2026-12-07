@@ -132,6 +132,55 @@ test("GET perfil de badges devolve o formato esperado pelo cliente", async () =>
     assert.equal((await fetch(`${base}/api/client/profiles/abc/badges`)).status, 404);
 });
 
+test("banimentos do aplicativo: GET /api/bans e 403 para banidos", async () => {
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { resetBansCache } = await import("../dist-server/server.js");
+    const dir = new URL("./tmp-data/", import.meta.url).pathname;
+    await mkdir(dir, { recursive: true });
+    // Começa com a lista vazia (o arquivo pode existir de um run anterior).
+    await writeFile(`${dir}bans.json`, JSON.stringify({ users: [], ips: [] }));
+    resetBansCache();
+    // Sem bans: lista vazia e serviços liberados.
+    const empty = await (await fetch(`${base}/api/bans`)).json();
+    assert.deepEqual(empty.users, []);
+    assert.equal(empty.ips, 0);
+
+    // Com um usuário e um IP banidos: a API lista o usuário (sem expor o IP)
+    // e nega os serviços para os dois.
+    await writeFile(`${dir}bans.json`, JSON.stringify({
+        users: [{ id: "123456789012345678", reason: "spam", date: "2026-12-07", bannedBy: "PandaAutoMod" }],
+        ips: [{ ip: "203.0.113.99", reason: "abuso", date: "2026-12-07", bannedBy: "PandaAutoMod" }]
+    }));
+    resetBansCache();
+    const listed = await (await fetch(`${base}/api/bans`)).json();
+    assert.equal(listed.users.length, 1);
+    assert.equal(listed.users[0].id, "123456789012345678");
+    assert.equal(listed.users[0].reason, "spam");
+    assert.equal(listed.ips, 1); // só a contagem: IPs não são expostos
+    assert.doesNotMatch(JSON.stringify(listed), /203\.0\.113\.99/);
+
+    const bannedProfile = await fetch(`${base}/api/client/profiles/123456789012345678/badges`);
+    assert.equal(bannedProfile.status, 403);
+    assert.match((await bannedProfile.json()).error, /banido/);
+
+    const bannedIp = await fetch(`${base}/api/client/install`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.99" },
+        body: JSON.stringify({ platform: "windows", version: "0.1.0" })
+    });
+    assert.equal(bannedIp.status, 403);
+
+    // Quem não está banido continua com os serviços normais.
+    const okProfile = await fetch(`${base}/api/client/profiles/999999999999999999/badges`);
+    assert.equal(okProfile.status, 200);
+    const okInstall = await fetch(`${base}/api/client/install`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "198.51.100.7" },
+        body: JSON.stringify({ platform: "windows", version: "0.1.0" })
+    });
+    assert.equal(okInstall.status, 200);
+});
+
 test("rotas do site servem a página (SPA)", async () => {
     for (const path of ["/downloads", "/plugins", "/sobre"]) {
         const res = await fetch(`${base}${path}`);
