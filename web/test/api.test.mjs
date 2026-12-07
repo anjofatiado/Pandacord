@@ -15,11 +15,30 @@ const release = {
     ]
 };
 
+const release2 = {
+    tag_name: "v0.0.9",
+    name: "Pandacord 0.0.9",
+    body: "notas antigas",
+    published_at: "2026-11-01T12:00:00Z",
+    draft: false,
+    prerelease: false,
+    html_url: "https://github.com/anjofatiado/Pandacord/releases/tag/v0.0.9",
+    assets: []
+};
+
 const realFetch = globalThis.fetch;
-globalThis.fetch = async (url, init) =>
-    String(url).startsWith("https://api.github.com/")
-        ? new Response(JSON.stringify(release), { status: 200, headers: { "Content-Type": "application/json" } })
-        : realFetch(url, init);
+globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.startsWith("https://api.github.com/")) {
+        if (u.includes("/releases/latest")) {
+            return new Response(JSON.stringify(release), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
+        if (u.includes("/releases")) {
+            return new Response(JSON.stringify([release, release2]), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
+    }
+    return realFetch(url, init);
+};
 
 process.env.PANDACORD_DATA_DIR = new URL("./tmp-data/", import.meta.url).pathname;
 const { createApp, classifyAsset } = await import("../dist-server/server.js");
@@ -45,6 +64,49 @@ test("GET /api/releases/latest lista só arquivos conhecidos e esconde a URL do 
     assert.deepEqual(data.assets.map(a => a.platform), ["windows", "linux-x64", "android"]);
     assert.equal(data.assets[0].download, "/api/download/windows");
     assert.equal("github" in data.assets[0], false);
+});
+
+test("GET /api/releases lista as releases com ?limit=", async () => {
+    const data = await (await fetch(`${base}/api/releases`)).json();
+    assert.equal(data.length, 2);
+    assert.equal(data[0].tag, "v0.1.0");
+    assert.equal(data[0].name, "Pandacord");
+    assert.equal(data[0].draft, false);
+    assert.equal(data[0].prerelease, false);
+    assert.equal(data[0].publishedAt, "2026-12-01T12:00:00Z");
+    assert.equal(data[1].tag, "v0.0.9");
+    const one = await (await fetch(`${base}/api/releases?limit=1`)).json();
+    assert.equal(one.length, 1);
+    assert.equal(one[0].tag, "v0.1.0");
+});
+
+test("GET /api/changelog devolve as notas da última release", async () => {
+    const data = await (await fetch(`${base}/api/changelog`)).json();
+    assert.equal(data.tag, "v0.1.0");
+    assert.equal(data.name, "Pandacord");
+    assert.equal(data.body, "notas");
+});
+
+test("GET /api/plugins lista os plugins próprios lidos do código", async () => {
+    const data = await (await fetch(`${base}/api/plugins`)).json();
+    assert.equal(data.count, data.plugins.length);
+    assert.ok(data.count >= 16);
+    const names = data.plugins.map(p => p.name);
+    for (const name of ["PandaNotes", "PandaCopy", "PandaVoiceTimer", "PandaLocalTime", "PandaReminders", "PandaGitHubLinks"]) {
+        assert.ok(names.includes(name), `falta o plugin ${name}`);
+    }
+    const notes = data.plugins.find(p => p.name === "PandaNotes");
+    assert.match(notes.description, /anota/i);
+});
+
+test("GET /api/download/:platform devolve erro claro para plataforma desconhecida", async () => {
+    const res = await fetch(`${base}/api/download/plan9`, { redirect: "manual" });
+    assert.equal(res.status, 404);
+    const data = await res.json();
+    assert.match(data.error, /plan9/);
+    assert.ok(data.platforms.includes("windows"));
+    assert.ok(data.platforms.includes("android"));
+    assert.ok(data.platforms.includes("asar"));
 });
 
 test("GET /api/download/:platform redireciona e conta", async () => {
