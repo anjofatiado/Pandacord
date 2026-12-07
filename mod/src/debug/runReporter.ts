@@ -67,7 +67,6 @@ async function runReporter() {
             }
         }
 
-
         for (const [searchType, args, stack] of Webpack.lazyWebpackSearchHistory) {
             let method = searchType;
 

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-
 import { app } from "electron";
 import EventEmitter from "events";
 import { dirname, join } from "path";

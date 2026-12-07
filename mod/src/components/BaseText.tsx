@@ -7,7 +7,5 @@
 import { Text, TextProps, TextTag } from "./Text";
 export * from "./Text";
 
-
 export const BaseText = Text;
 export type BaseTextProps<Tag extends TextTag = "div"> = TextProps<Tag>;
-

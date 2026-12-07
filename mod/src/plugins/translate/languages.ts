@@ -16,7 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-
 export type GoogleLanguage = keyof typeof GoogleLanguages;
 export type DeeplLanguage = keyof typeof DeeplLanguages;
 export type KagiLanguage = keyof typeof KagiLanguages;

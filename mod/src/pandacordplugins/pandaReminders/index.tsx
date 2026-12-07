@@ -11,9 +11,8 @@ import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { t, Toasts } from "@shared/nightcordCompat";
 import definePlugin, { OptionType } from "@utils/types";
-import { Modal, openModal, React, TextInput } from "@webpack/common";
-
 import type { RenderModalProps } from "@vencord/discord-types";
+import { Modal, openModal, React, TextInput } from "@webpack/common";
 
 const DS_KEY = "pandareminders-v1";
 const MAX_TEXT_LENGTH = 200;

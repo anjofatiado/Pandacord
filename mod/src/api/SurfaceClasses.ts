@@ -9,7 +9,6 @@ import { useForceUpdater } from "@utils/react";
 import { useEffect } from "@webpack/common";
 import type { CSSProperties, FocusEventHandler, MouseEventHandler, RefCallback } from "react";
 
-
 export type SurfaceId =
     | "base"
     | "sidebar"

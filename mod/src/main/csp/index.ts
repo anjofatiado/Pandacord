@@ -17,7 +17,6 @@ export const ImageAndCssSrc = [...ImageSrc, ...CssSrc];
 export const ImageScriptsAndCssSrc = [...ImageAndCssSrc, "script-src", "worker-src"];
 export const ImageMediaAndCssSrc = [...ImageAndMediaSrc, ...CssSrc];
 
-
 export const CspPolicies: PolicyMap = {
     "http://localhost:*": ImageAndCssSrc,
     "http://127.0.0.1:*": ImageAndCssSrc,

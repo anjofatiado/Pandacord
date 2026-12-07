@@ -18,7 +18,6 @@
 
 import { isTruthy } from "./guards";
 
-
 export const wordsFromCamel = (text: string) =>
     text.split(/(?=[A-Z][a-z])|(?<=[a-z])(?=[A-Z])/).map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase());
 export const wordsFromSnake = (text: string) => text.toLowerCase().split("_");

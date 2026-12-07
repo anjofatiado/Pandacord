@@ -210,7 +210,7 @@ export function _blacklistBadModules(requireCache: NonNullable<AnyWebpackRequire
 let devToolsOpen = false;
 if (IS_DEV && IS_DISCORD_DESKTOP) {
     setTimeout(() => {
-        DiscordNative ?.window.setDevtoolsCallbacks(() => devToolsOpen = true, () => devToolsOpen = false);
+        DiscordNative?.window.setDevtoolsCallbacks(() => devToolsOpen = true, () => devToolsOpen = false);
     }, 0);
 }
 

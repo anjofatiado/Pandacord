@@ -330,7 +330,7 @@ export function initWs(isManual = false) {
 
                 if (src.startsWith("function(")) {
                     src = "0," + src;
-                } else if (src.charCodeAt(0) >= 49 && src.charCodeAt(0) <= 57 ) {
+                } else if (src.charCodeAt(0) >= 49 && src.charCodeAt(0) <= 57) {
                     src = "0,function" + src.substring(src.indexOf("("));
                 }
 

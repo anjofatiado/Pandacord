@@ -55,10 +55,6 @@ const define: typeof Reflect.defineProperty = (target, p, attributes) => {
     });
 };
 
-
-
-
-
 define(Function.prototype, "m", {
     enumerable: false,
 
@@ -95,7 +91,6 @@ define(Function.prototype, "m", {
                 patchThisInstance();
             }
         });
-
 
         define(this, "O", {
             enumerable: false,

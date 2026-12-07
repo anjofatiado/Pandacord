@@ -48,7 +48,6 @@ if (!IS_VANILLA && !IS_EXTENSION) {
                 return net.fetch(pathToFileURL(safeUrl).toString());
             }
 
-
             switch (url) {
                 case "renderer.js.map":
                 case "preload.js.map":
@@ -79,7 +78,6 @@ if (!IS_VANILLA && !IS_EXTENSION) {
 
                 return net.fetch(pathToFileURL(safeUrl).toString());
             }
-
 
             switch (url) {
                 case "renderer.js.map":
