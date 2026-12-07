@@ -52,7 +52,6 @@ func main() {
 	InitGithubDownloader()
 	discords = FindDiscords()
 
-	// Used by log.go init func
 	flag.Bool("debug", false, "Enable debug info")
 
 	var helpFlag = flag.Bool("help", false, "View usage instructions")
@@ -254,7 +253,6 @@ func PromptDiscord(action, dir, branch string) *DiscordInstall {
 
 	items := SliceMap(discords, func(d any) string {
 		install := d.(*DiscordInstall)
-		//goland:noinspection GoDeprecation
 		return fmt.Sprintf("%s - %s%s", strings.Title(install.branch), install.path, Ternary(install.isPatched, " [Pandacord Installed]", ""))
 	})
 	items = append(items, "Custom Location")

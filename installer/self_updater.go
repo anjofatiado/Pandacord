@@ -21,7 +21,6 @@ var IsSelfOutdated = false
 var SelfUpdateCheckDoneChan = make(chan bool, 1)
 
 func init() {
-	//goland:noinspection GoBoolExpressions
 	if buildinfo.InstallerTag == buildinfo.VersionUnknown {
 		Log.Debug("Disabling self updater as this is not a release build")
 		return
@@ -65,7 +64,6 @@ func GetInstallerDownloadLink() string {
 }
 
 func CanUpdateSelf() bool {
-	//goland:noinspection GoBoolExpressions
 	return IsSelfOutdated && runtime.GOOS != "darwin"
 }
 

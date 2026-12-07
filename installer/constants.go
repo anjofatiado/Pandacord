@@ -42,7 +42,6 @@ var LinuxDiscordNames = []string{
 	"discord-ptb",
 	"discord-canary",
 	"discord-development",
-	// Flatpak
 	"com.discordapp.Discord",
 	"com.discordapp.DiscordPTB",
 	"com.discordapp.DiscordCanary",

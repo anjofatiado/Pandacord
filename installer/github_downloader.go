@@ -87,7 +87,6 @@ func InitGithubDownloader() {
 	}
 
 	go func() {
-		// Make sure UI updates once the request either finished or failed
 		defer func() {
 			GithubDoneChan <- GithubError == nil
 		}()
@@ -106,7 +105,6 @@ func InitGithubDownloader() {
 		Log.Debug("Latest hash is", LatestHash, "Local Install is", Ternary(LatestHash == InstalledHash, "up to date!", "outdated!"))
 	}()
 
-	// either .asar file or directory with main.js file (in DEV)
 	EquicordFile := EquicordDirectory
 
 	stat, err := os.Stat(EquicordFile)
@@ -114,12 +112,10 @@ func InitGithubDownloader() {
 		return
 	}
 
-	// dev
 	if stat.IsDir() {
 		EquicordFile = path.Join(EquicordFile, "main.js")
 	}
 
-	// Check hash of installed version if exists
 	b, err := os.ReadFile(EquicordFile)
 	if err != nil {
 		return
@@ -139,14 +135,6 @@ func InitGithubDownloader() {
 	}
 }
 
-// validatePandacordAsar checks that path holds a usable Pandacord build.
-//
-// A truncated or corrupt build is worse than no build at all: the
-// installer would happily patch Discord to require it, and Discord
-// would then crash on launch when the main process tries to load it.
-// The build banner ("// Pandacord <hash>") sits at the very start of
-// the bundle, so a truncated download can still contain it — a size
-// check is needed as well.
 const minPandacordAsarSize = 1024 * 1024
 
 var pandacordBannerRe = regexp.MustCompile(`// Pandacord \w+`)
@@ -156,7 +144,6 @@ func validatePandacordAsar(asarPath string) error {
 	if err != nil {
 		return fmt.Errorf("Pandacord build not found at %s: %w", asarPath, err)
 	}
-	// Dev install: a directory containing main.js
 	if stat.IsDir() {
 		if _, err := os.Stat(path.Join(asarPath, "main.js")); err != nil {
 			return fmt.Errorf("Pandacord dev directory at %s has no main.js: %w", asarPath, err)
@@ -219,10 +206,6 @@ func installLatestBuilds() (retErr error) {
 		return
 	}
 
-	// Download to a temp file in the same directory first. Writing
-	// straight to EquicordDirectory would truncate a good install on
-	// failure and leave a corrupt asar behind, which crashes Discord
-	// on launch. Only move it into place once it is fully validated.
 	dir := path.Dir(EquicordDirectory)
 	tmp, err := os.CreateTemp(dir, ".pandacord-download-*")
 	if err != nil {
@@ -249,9 +232,6 @@ func installLatestBuilds() (retErr error) {
 		retErr = err
 		return
 	}
-	// Only enforce Content-Length when the server actually sent one.
-	// Some CDNs omit it (chunked encoding); rejecting a complete
-	// download as "unexpected end of input" would break installs.
 	if contentLength := res.Header.Get("Content-Length"); contentLength != "" {
 		if expected := strconv.FormatInt(read, 10); expected != contentLength {
 			retErr = errors.New("Unexpected end of input. Content-Length was " + contentLength + ", but I only read " + expected)

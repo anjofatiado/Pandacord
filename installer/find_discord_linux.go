@@ -22,8 +22,6 @@ var (
 )
 
 func init() {
-	// If ran as root, the HOME environment variable will be that of root.
-	// SUDO_USER and DOAS_USER tell us the actual user
 	var sudoUser = os.Getenv("SUDO_USER")
 	if sudoUser == "" {
 		sudoUser = os.Getenv("DOAS_USER")
@@ -33,8 +31,6 @@ func init() {
 	}
 	if sudoUser != "" {
 		if sudoUser == "root" {
-			// A panic here would kill the installer with a stack trace.
-			// Fail cleanly with a message the user can act on instead.
 			Log.Error("ByaFlux for Linux must not be run as the root user. Please rerun as normal user. Use sudo or doas to run as root.")
 			os.Exit(1)
 		}
@@ -154,8 +150,7 @@ func ParseDiscord(p, _ string) *DiscordInstall {
 			return nil
 		}
 		discordName := strings.ToLower(name[len("com.discordapp."):])
-		if discordName != "discord" { //
-			// DiscordCanary -> discord-canary
+		if discordName != "discord" {
 			discordName = discordName[:7] + "-" + discordName[7:]
 		}
 		p = path.Join(p, "current/active/files", discordName)
@@ -242,7 +237,6 @@ func FindDiscords() []any {
 
 func PreparePatch(di *DiscordInstall) {}
 
-// FixOwnership fixes file ownership on Linux
 func FixOwnership(p string) error {
 	if os.Geteuid() != 0 {
 		return nil
@@ -262,7 +256,6 @@ func FixOwnership(p string) error {
 		return err
 	}
 	Log.Debug("Lookup successful, Uid", u.Uid, "Gid", u.Gid)
-	// This conversion is safe because of the GOOS guard above
 	uid, _ := strconv.Atoi(u.Uid)
 	gid, _ := strconv.Atoi(u.Gid)
 

@@ -54,15 +54,14 @@ func init() {
 }
 
 type DiscordInstall struct {
-	path          string // the base path
-	branch        string // canary / stable / ...
-	resourcesPath string // app-{VERSION}/resources
+	path          string
+	branch        string
+	resourcesPath string
 	isPatched     bool
 	isFlatpak     bool
 	isOpenAsar    *bool
 }
 
-//region Patch
 
 func patchAppAsar(dir string) (err error) {
 	appAsar := path.Join(dir, "app.asar")
@@ -107,10 +106,6 @@ func (di *DiscordInstall) patch() error {
 	}
 
 	// Never write a loader that points at a missing or corrupt build:
-	// Discord would crash on launch when it tries to require it. The
-	// hashes can match even when the local file is truncated (the build
-	// banner sits at the very start of the bundle), so validate the
-	// file itself and re-download it if it is unusable.
 	if err := validatePandacordAsar(EquicordDirectory); err != nil {
 		Log.Warn("Local Pandacord build is unusable, re-downloading:", err)
 		if err := InstallLatestBuilds(); err != nil {
@@ -164,7 +159,6 @@ func (di *DiscordInstall) patch() error {
 
 		var err error
 		if !isSystemFlatpak && os.Getuid() == 0 {
-			// We are operating on a user flatpak but are root
 			actualUser := os.Getenv("SUDO_USER")
 			Log.Debug("This is a user install but we are root. Using su to run as", actualUser)
 			cmd := exec.Command("su", "-", actualUser, "-c", "sh", "-c", fullCmd)
@@ -186,9 +180,7 @@ func (di *DiscordInstall) patch() error {
 	return nil
 }
 
-//endregion
 
-// region Unpatch
 
 func isEquicordLoaderAppAsar(appAsar string) (bool, error) {
 	stat, err := os.Stat(appAsar)
@@ -301,4 +293,3 @@ func (di *DiscordInstall) unpatch() error {
 	return nil
 }
 
-//endregion

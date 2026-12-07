@@ -122,8 +122,6 @@ func (di *DiscordInstall) UninstallOpenAsar() error {
 	PreparePatch(di)
 
 	dir := di.resourcesPath
-	// .original is our old name
-	// OpenAsar's updater uses .backup, so we now also use that - .original is deprecated
 	for _, file := range []string{path.Join(dir, "app.asar.backup"), path.Join(dir, "app.asar.original")} {
 		if !ExistsFile(file) {
 			continue
