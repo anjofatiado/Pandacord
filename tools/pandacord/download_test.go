@@ -218,15 +218,14 @@ func TestDownloadAssetHTTPError(t *testing.T) {
 }
 
 func TestDownloadAssetTruncated(t *testing.T) {
-	// Servidor fecha o corpo antes do tamanho anunciado no asset: o
-	// download deve falhar em vez de salvar um arquivo truncado.
+
+
 	body := []byte("x")
 	mux := http.NewServeMux()
 	mux.HandleFunc("/PandacordInstaller.exe", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
-		// Envia os headers sem Content-Length para a resposta sair em
-		// chunks: sem isso o servidor guardaria o corpo pequeno e
-		// anunciaria o Content-Length correto.
+
+
 		w.WriteHeader(http.StatusOK)
 		if f, ok := w.(http.Flusher); ok {
 			f.Flush()

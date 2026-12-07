@@ -119,8 +119,8 @@ func TestReleaseHelpers(t *testing.T) {
 }
 
 func TestLatestReleaseSkipsMobileReleases(t *testing.T) {
-	// A release mobile (mobile-vX.Y.Z) é criada depois da release do
-	// desktop e é a "latest" por data; LatestRelease precisa pular ela.
+
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/repos/anjofatiado/Pandacord/releases", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

@@ -121,7 +121,7 @@ func comparePreRelease(a, b string) int {
 	return compareUint(uint64(len(aParts)), uint64(len(bParts)))
 }
 
-// and "2.0.0+build.5" into a SemVer. A leading "v" is optional and
+
 func ParseSemVer(s string) (SemVer, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -201,7 +201,7 @@ func ParseTagVersion(tag string) (SemVer, error) {
 func CurrentSemVer() SemVer {
 	v, err := ParseSemVer(Version)
 	if err != nil {
-		// Version is a compile-time constant; this should never happen.
+
 		return SemVer{}
 	}
 	return v

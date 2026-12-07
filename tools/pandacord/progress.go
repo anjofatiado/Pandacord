@@ -27,7 +27,7 @@ func NewProgressBar(out io.Writer, total int64) *ProgressBar {
 	}
 }
 
-// most every 100ms so fast downloads do not flood the terminal.
+
 func (b *ProgressBar) Write(p []byte) (int, error) {
 	n := len(p)
 	b.Written += int64(n)

@@ -8,8 +8,7 @@ import (
 	"strings"
 )
 
-// The config deliberately never stores credentials: GITHUB_TOKEN stays
-// an environment variable so it never ends up in a plain text file.
+
 type Config struct {
 	Repository string `json:"repository,omitempty"`
 	DownloadDir string `json:"download_dir,omitempty"`

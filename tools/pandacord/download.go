@@ -57,7 +57,7 @@ func ListMatches(rel *Release, query string) []*Asset {
 	return out
 }
 
-// when enabled) succeeds, so a failed download never leaves a partial
+
 func DownloadAsset(ctx context.Context, client *GitHubClient, rel *Release, asset *Asset, outDir string, verify bool, progressOut io.Writer) (string, error) {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return "", fmt.Errorf("criar diretório %s: %w", outDir, err)
@@ -136,7 +136,7 @@ func downloadToFile(ctx context.Context, client *GitHubClient, asset *Asset, pat
 	return nil
 }
 
-// with a warning on stderr.
+
 func verifyDownload(ctx context.Context, client *GitHubClient, rel *Release, asset *Asset, path string) error {
 	sums, err := client.FetchChecksumMap(ctx, rel)
 	if err != nil {

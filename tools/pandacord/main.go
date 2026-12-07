@@ -134,7 +134,7 @@ func repositoryFromEnv() string {
 	return defaultRepository
 }
 
-// when it cannot be read. It is used where a missing config must not
+
 func loadConfigOrEmpty() *Config {
 	cfg, err := LoadConfig()
 	if err != nil {

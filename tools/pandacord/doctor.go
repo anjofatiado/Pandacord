@@ -55,7 +55,7 @@ func (r DoctorReport) CountByStatus(status CheckStatus) int {
 	return n
 }
 
-// network checks use ctx and fail gracefully (as warnings) when the
+
 func RunDoctor(ctx context.Context, client *GitHubClient, repo string) DoctorReport {
 	report := DoctorReport{
 		GeneratedAt: time.Now(),
@@ -126,7 +126,7 @@ func checkDownloadDir() Check {
 	}
 }
 
-// Less than 1 GiB free is a warning; less than 256 MiB is a failure.
+
 func checkDiskSpace(path string) Check {
 	if path == "" {
 		path = "."
@@ -282,7 +282,7 @@ func inspectAsar(install *DiscordInstall) {
 	install.PandacordPatched = bytes.Contains(bytes.ToLower(head[:n]), []byte("pandacord"))
 }
 
-// warning when none was found.
+
 func checkDiscordInstalls(home string) []Check {
 	installs := FindDiscordInstalls(home)
 	if len(installs) == 0 {
