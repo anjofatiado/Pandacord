@@ -53,7 +53,7 @@ jobs:
       - run: pnpm --dir mod testTsc
       - run: pnpm --dir mod buildStandalone
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: mod
           path: |
@@ -97,7 +97,7 @@ jobs:
           HASH="$(git rev-parse --short HEAD)"
           CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -tags 'static gui' -ldflags "-s -w -H=windowsgui -extldflags=-static -X equilotl/buildinfo.InstallerGitHash=$HASH -X equilotl/buildinfo.InstallerTag=$VERSION" -o PandacordInstaller.exe
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags cli -ldflags "-s -w -X equilotl/buildinfo.InstallerGitHash=$HASH -X equilotl/buildinfo.InstallerTag=$VERSION" -o PandacordInstallerCli.exe
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: installers
           path: installer/PandacordInstaller*.exe
@@ -154,7 +154,7 @@ jobs:
           cmp "$fixture/original" "$fixture/discord/resources/app.asar"
           test ! -e "$fixture/discord/resources/_app.asar"
           printf 'PASS Linux CLI: install, loader backup, uninstall e restauração byte a byte.\n'
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: linux-installers
           path: linux-installers/*
