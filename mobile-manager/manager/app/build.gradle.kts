@@ -17,7 +17,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = (project.findProperty("managerVersionCode") as String? ?: "2").toInt()
-        versionName = project.findProperty("managerVersionName") as String? ?: "0.1.0"
+        versionName = project.findProperty("managerVersionName") as String? ?: "0.1.1"
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")

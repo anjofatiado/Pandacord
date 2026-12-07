@@ -10,7 +10,7 @@ import (
 
 // Version is the current Pandacord version. It must match the version used
 // by the project releases (tags are named v<Version>).
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // BuildCommit is filled in at build time with:
 //

@@ -3,7 +3,7 @@ import { defineCorePlugin } from "..";
 export default defineCorePlugin({
     manifest: {
         id: "bunny.enhancements",
-        version: "0.1.0",
+        version: "0.1.1",
         type: "plugin",
         spec: 3,
         main: "",

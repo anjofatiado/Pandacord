@@ -51,7 +51,7 @@ func TestRunVersion(t *testing.T) {
 	if code := run([]string{"version", "--json"}, &out, &errOut); code != exitCodeOK {
 		t.Errorf("run(version --json) = %d, esperado 0", code)
 	}
-	if !strings.Contains(out.String(), `"version": "0.1.0"`) {
+	if !strings.Contains(out.String(), `"version": "0.1.1"`) {
 		t.Errorf("saída JSON deveria conter a versão: %q", out.String())
 	}
 
