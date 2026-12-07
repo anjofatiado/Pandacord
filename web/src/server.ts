@@ -300,6 +300,10 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
 
 // ---------- Arquivos estáticos ----------
 
+// Rotas servidas pelo roteador do cliente (SPA). Caminhos fora desta lista
+// que não correspondem a um arquivo continuam respondendo 404.
+const SPA_ROUTES = new Set(["/", "/downloads", "/plugins", "/sobre"]);
+
 async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Método não permitido", { Allow: "GET, HEAD" });
     let pathname: string;
@@ -309,6 +313,22 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL):
         return send(res, 400, "Requisição inválida");
     }
     if (pathname.includes("\0")) return send(res, 400, "Requisição inválida");
+    // Rotas do site (SPA): servem o index.html para o roteador do cliente.
+    // Qualquer outro caminho sem arquivo continua 404, como antes.
+    if (SPA_ROUTES.has(pathname)) {
+        try {
+            const indexPath = join(STATIC_DIR, "index.html");
+            const info = await stat(indexPath);
+            const body = req.method === "HEAD" ? "" : await readFile(indexPath);
+            return send(res, 200, body, {
+                "Content-Type": MIME[".html"],
+                "Content-Length": String(info.size),
+                "Cache-Control": "no-cache"
+            });
+        } catch {
+            /* sem index.html: cai no fluxo normal de 404 abaixo */
+        }
+    }
     if (pathname.endsWith("/")) pathname += "index.html";
     const file = resolve(STATIC_DIR, "." + sep + normalize(pathname));
     if (file !== STATIC_DIR && !file.startsWith(STATIC_DIR + sep)) return send(res, 403, "Acesso negado");
