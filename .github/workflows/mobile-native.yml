@@ -1,0 +1,51 @@
+name: Publicar PandacordMobile Nativo
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão do Pandacord (sem o 'v', ex.: 0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Instalar dependências e compilar o bundle
+        working-directory: mobile-native
+        run: |
+          set -euo pipefail
+          bun i
+          bun run build
+          test -s dist/pandacord.js
+          ls -la dist/pandacord.js
+
+      - name: Publicar o bundle nas releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for tag in "mobile-v$VERSION" "v$VERSION"; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" mobile-native/dist/pandacord.js --clobber
+            else
+              gh release create "$tag" mobile-native/dist/pandacord.js \
+                --target "$GITHUB_SHA" \
+                --title "PandacordMobile v$VERSION" \
+                --notes "Bundle nativo do Pandacord Mobile (Kettu) v$VERSION. Instale com o KettuManager apontando para a URL deste arquivo (ver mobile-native/README.md)."
+            fi
+          done
