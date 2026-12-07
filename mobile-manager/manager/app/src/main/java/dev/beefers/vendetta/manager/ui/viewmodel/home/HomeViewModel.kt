@@ -62,6 +62,10 @@ class HomeViewModel(
     var discordVersions by mutableStateOf<Map<DiscordVersion.Type, DiscordVersion?>?>(null)
         private set
 
+    /** True when the tracker index could not be loaded and [discordVersions] holds the fallback. */
+    var versionsLoadFailed by mutableStateOf(false)
+        private set
+
     var release by mutableStateOf<Release?>(null)
         private set
 
@@ -76,7 +80,21 @@ class HomeViewModel(
 
     fun getDiscordVersions() {
         screenModelScope.launch {
-            discordVersions = repo.getLatestDiscordVersions().dataOrNull
+            val loaded = repo.getLatestDiscordVersions().dataOrNull
+            if (loaded != null) {
+                discordVersions = loaded
+                versionsLoadFailed = false
+            } else {
+                // Never leave the Install button dead because the tracker
+                // could not be reached: fall back to the newest Discord
+                // version this manager knows how to patch, and let the
+                // home screen warn the user instead of failing silently.
+                discordVersions = DiscordVersion.Type.entries.associateWith { type ->
+                    DiscordVersion.fromVersionCode(type.maxVersionCode.toString())
+                }
+                versionsLoadFailed = true
+                context.showToast(R.string.msg_versions_load_failed, short = false)
+            }
             if (prefs.autoClearCache) autoClearCache()
         }
     }
