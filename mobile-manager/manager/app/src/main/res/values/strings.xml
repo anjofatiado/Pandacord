@@ -6,6 +6,7 @@
 
     <string name="msg_cleared_cache">Cache cleared successfully</string>
     <string name="msg_load_fail">Failed to load commits</string>
+    <string name="msg_versions_load_failed">Could not load the latest Discord version. Installing the newest supported version instead — tap Reload to try again.</string>
     <string name="msg_coming_soon">Coming soon</string>
     <string name="msg_invalid_version">Invalid Discord version</string>
     <string name="msg_seven_left">7 more taps</string>
