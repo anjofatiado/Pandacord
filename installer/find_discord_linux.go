@@ -33,7 +33,10 @@ func init() {
 	}
 	if sudoUser != "" {
 		if sudoUser == "root" {
-			panic("ByaFlux for Linux must not be run as the root user. Please rerun as normal user. Use sudo or doas to run as root.")
+			// A panic here would kill the installer with a stack trace.
+			// Fail cleanly with a message the user can act on instead.
+			Log.Error("ByaFlux for Linux must not be run as the root user. Please rerun as normal user. Use sudo or doas to run as root.")
+			os.Exit(1)
 		}
 
 		Log.Debug("ByaFlux for Linux was run with root privileges, actual user is", sudoUser)
@@ -47,7 +50,8 @@ func init() {
 			_ = os.Setenv("HOME", u.HomeDir)
 		}
 	} else if os.Getuid() == 0 {
-		panic("ByaFlux for Linux was run as root but neither SUDO_USER nor DOAS_USER are set. Please rerun me as a normal user, with sudo/doas, or manually set SUDO_USER to your username")
+		Log.Error("ByaFlux for Linux was run as root but neither SUDO_USER nor DOAS_USER are set. Please rerun me as a normal user, with sudo/doas, or manually set SUDO_USER to your username")
+		os.Exit(1)
 	}
 	Home = os.Getenv("HOME")
 
@@ -248,7 +252,7 @@ func FixOwnership(p string) error {
 
 	sudoUser := os.Getenv("SUDO_USER")
 	if sudoUser == "" {
-		panic("SUDO_USER was empty. This point should never be reached")
+		return errors.New("cannot fix ownership: SUDO_USER is empty (ran as root without sudo/doas?)")
 	}
 
 	Log.Debug("Looking up User", sudoUser)
