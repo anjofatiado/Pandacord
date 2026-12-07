@@ -151,6 +151,8 @@
     <string name="settings_debuggable_description">Enable debuggable flag</string>
     <string name="settings_allow_downgrade">Allow downgrading</string>
     <string name="settings_allow_downgrade_description">Bypass downgrade check by Pandacord Manager, useful if your device already allows downgrading through root</string>
+    <string name="settings_github_token">GitHub token</string>
+    <string name="settings_github_token_description">Optional personal access token (Contents: Read-only) so the Manager can load commits, releases and updates while the repository is private. Leave empty for public repositories.</string>
 
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
@@ -174,3 +176,4 @@
     <string name="default_installer">PackageManager (recommended)</string>
     <string name="shizuku_installer">Shizuku</string>
 </resources>
+

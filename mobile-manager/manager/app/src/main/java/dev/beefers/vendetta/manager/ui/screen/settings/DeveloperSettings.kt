@@ -63,6 +63,10 @@ class DeveloperSettings: Screen {
             mutableStateOf(prefs.moduleLocation.absolutePath)
         }
 
+        var githubToken by remember {
+            mutableStateOf(prefs.githubToken)
+        }
+
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -128,6 +132,16 @@ class DeveloperSettings: Screen {
                     secondaryLabel = stringResource(R.string.settings_allow_downgrade_description),
                     pref = prefs.allowDowngrade,
                     onPrefChange = { prefs.allowDowngrade = it }
+                )
+
+                SettingsTextField(
+                    label = stringResource(R.string.settings_github_token),
+                    supportingText = stringResource(R.string.settings_github_token_description),
+                    pref = githubToken,
+                    onPrefChange = {
+                        githubToken = it
+                        prefs.githubToken = it
+                    }
                 )
             }
         }

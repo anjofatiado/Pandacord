@@ -52,6 +52,12 @@ class PreferenceManager(context: Context) :
 
     var allowDowngrade by booleanPreference("allow_downgrade", false)
 
+    /** Optional GitHub personal access token (Contents: Read-only). When set, the
+     * Manager sends it with GitHub API requests so commits, releases and update
+     * checks work while the repository is private. Empty means no token: the
+     * requests only succeed when the repository is public. */
+    var githubToken by stringPreference("github_token", "")
+
     init {
         // Will be removed next update
         if (appName in setOf("Vendetta", "Bunny", "Revenge", "Pupu", "Kettu")) appName = "Pandacord"

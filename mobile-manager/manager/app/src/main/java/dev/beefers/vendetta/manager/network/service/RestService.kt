@@ -4,6 +4,7 @@ import dev.beefers.vendetta.manager.domain.manager.PreferenceManager
 import dev.beefers.vendetta.manager.network.dto.Commit
 import dev.beefers.vendetta.manager.network.dto.Index
 import dev.beefers.vendetta.manager.network.dto.Release
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.url
 import kotlinx.coroutines.Dispatchers
@@ -17,12 +18,14 @@ class RestService(
     suspend fun getLatestRelease(repo: String) = withContext(Dispatchers.IO) {
         httpService.request<Release> {
             url("https://api.github.com/repos/$repo/releases/latest")
+            githubAuth()
         }
     }
 
     suspend fun listReleases(repo: String) = withContext(Dispatchers.IO) {
         httpService.request<List<Release>> {
             url("https://api.github.com/repos/$repo/releases?per_page=20")
+            githubAuth()
         }
     }
 
@@ -36,7 +39,18 @@ class RestService(
         httpService.request<List<Commit>> {
             url("https://api.github.com/repos/$repo/commits")
             parameter("page", page)
+            githubAuth()
         }
+    }
+
+    /**
+     * Sends the saved GitHub token (if any) with GitHub API requests, so commits,
+     * releases and update checks work while the repository is private. Without a
+     * token the requests are unauthenticated and only succeed for public repos.
+     */
+    private fun io.ktor.client.request.HttpRequestBuilder.githubAuth() {
+        val token = prefs.githubToken.trim()
+        if (token.isNotBlank()) header("Authorization", "Bearer $token")
     }
 
 }

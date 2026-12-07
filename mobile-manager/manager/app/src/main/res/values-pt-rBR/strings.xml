@@ -126,6 +126,8 @@
     <string name="settings_module_location">Localização do módulo</string>
     <string name="settings_module_location_description">Para uso com o desenvolvimento do módulo Xposed. TOME CUIDADO</string>
     <string name="settings_module_location_reset">Redefinir local do módulo</string>
+    <string name="settings_github_token">Token do GitHub</string>
+    <string name="settings_github_token_description">Token de acesso pessoal opcional (Conteúdo: somente leitura) para o Manager carregar commits, releases e atualizações enquanto o repositório for privado. Deixe em branco para repositórios públicos.</string>
     <string name="settings_package_name">Nome do pacote</string>
     <string name="settings_version">Versão do Discord</string>
     <string name="settings_debuggable">Depurável</string>
@@ -148,3 +150,4 @@
     <string name="default_installer">Default (recommended)</string>
     <string name="shizuku_installer">Shizuku</string>
 </resources>
+
