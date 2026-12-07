@@ -130,6 +130,7 @@
           <div class="code__row"><span class="verb">GET</span><code>/api/download/linux-x64</code><em>CLI Linux x86_64</em></div>
           <div class="code__row"><span class="verb">GET</span><code>/api/download/linux-arm64</code><em>CLI Linux ARM64</em></div>
           <div class="code__row"><span class="verb">GET</span><code>/api/download/android</code><em>APK Android</em></div>
+          <div class="code__row"><span class="verb">GET</span><code>/api/download/android-manager</code><em>APK do Pandacord Manager</em></div>
           <div class="code__row"><span class="verb">GET</span><code>/api/stats</code><em>Contagem de downloads</em></div>
         </div>
         <pre class="pre" tabindex="0"><code>curl -L -o PandacordInstallerCli-Linux-x86_64 \
@@ -303,6 +304,95 @@
           <a class="btn btn--ghost" href="https://github.com/anjofatiado/Pandacord/releases/latest" rel="noopener">Última versão</a>
         </div>
         <p class="note">Pandacord não é afiliado, associado nem endossado pelo Discord Inc. Discord é marca de seus respectivos proprietários.</p>
+      </section>
+    </div>
+
+    <div data-page="staff" hidden>
+      <section class="intro container" aria-labelledby="titulo-staff">
+        <p class="eyebrow">Área interna</p>
+        <h1 id="titulo-staff">Painel staff.</h1>
+        <p class="lead">Administração do Pandacord: bans do aplicativo, badges dos usuários e estado da API. Esta página não é divulgada no menu do site — só quem conhece o endereço /staff chega aqui.</p>
+        <p class="note staff__warning" id="staff-auth-warning" hidden><strong>Atenção: o painel está ABERTO.</strong> A variável de ambiente <code>STAFF_TOKEN</code> não está definida no servidor, então qualquer pessoa que abrir esta página pode alterar bans e badges. Defina o <code>STAFF_TOKEN</code> no servidor para exigir o token.</p>
+        <p class="meta" id="staff-auth-state" aria-live="polite">Verificando proteção…</p>
+        <div class="staff__token">
+          <label for="staff-token">Token de staff (STAFF_TOKEN)</label>
+          <input id="staff-token" type="password" autocomplete="off" placeholder="Cole o token aqui, se o servidor exigir">
+          <p class="note">O token fica só na memória desta aba e é enviado no header <code>Authorization: Bearer …</code>. Sem token configurado no servidor, os endpoints funcionam sem ele.</p>
+        </div>
+      </section>
+
+      <section class="section section--tight container" aria-labelledby="h-staff-status">
+        <h2 id="h-staff-status">Status da API e do GitHub</h2>
+        <p class="note" id="staff-diag-error" hidden></p>
+        <dl class="staff__facts">
+          <div><dt>Versão do site</dt><dd id="staff-version">—</dd></div>
+          <div><dt>Repositório</dt><dd id="staff-repo">—</dd></div>
+          <div><dt>Tempo no ar</dt><dd id="staff-uptime">—</dd></div>
+          <div><dt>GitHub</dt><dd id="staff-github">—</dd></div>
+          <div><dt>Plugins próprios</dt><dd id="staff-plugins-count">—</dd></div>
+          <div><dt>Bans</dt><dd id="staff-bans-count">—</dd></div>
+        </dl>
+        <p class="sub" id="staff-release">Consultando a versão atual…</p>
+        <ul id="staff-plugins-list" class="staff__list"><li>Carregando plugins…</li></ul>
+      </section>
+
+      <section class="section container" aria-labelledby="h-staff-bans">
+        <h2 id="h-staff-bans">Banimentos do aplicativo</h2>
+        <p class="sub">Quem está nesta lista perde as badges e os serviços do Pandacord (a API devolve 403). Os dados ficam em <code>web/data/bans.json</code>.</p>
+        <p class="note" id="staff-bans-msg" aria-live="polite"></p>
+        <h3>Usuários banidos</h3>
+        <table class="staff__table">
+          <thead><tr><th>ID</th><th>Motivo</th><th>Data</th><th>Por</th><th></th></tr></thead>
+          <tbody id="staff-bans-users"></tbody>
+        </table>
+        <h3>IPs banidos</h3>
+        <table class="staff__table">
+          <thead><tr><th>IP</th><th>Motivo</th><th>Data</th><th>Por</th><th></th></tr></thead>
+          <tbody id="staff-bans-ips"></tbody>
+        </table>
+        <h3>Adicionar ban</h3>
+        <div class="staff__form">
+          <label>Tipo
+            <select id="ban-type">
+              <option value="user">Usuário (ID do Discord)</option>
+              <option value="ip">IP</option>
+            </select>
+          </label>
+          <label>ID ou IP <input id="ban-id" type="text" autocomplete="off" placeholder="123456789012345678"></label>
+          <label>Motivo <input id="ban-reason" type="text" autocomplete="off" placeholder="spam"></label>
+          <button class="btn btn--solid btn--sm" id="ban-add" type="button">Adicionar ban</button>
+        </div>
+        <p class="note" id="ban-msg" aria-live="polite"></p>
+      </section>
+
+      <section class="section container" aria-labelledby="h-staff-badges">
+        <h2 id="h-staff-badges">Badges dos usuários</h2>
+        <p class="sub">As badges são servidas por <code>GET /api/client/profiles/:id/badges</code> e exibidas no perfil pelo plugin PandaBadges. Não existe um catálogo fixo de badges no Pandacord: cada badge é definida aqui, com id, nome, descrição e ícone. O cliente só exibe ícones <code>data:image/webp;base64,…</code> — use o campo de arquivo para converter uma imagem (PNG/JPG) para WebP, ou cole um data URI WebP.</p>
+        <div class="staff__form">
+          <label>ID do Discord <input id="badge-user-id" type="text" autocomplete="off" placeholder="123456789012345678"></label>
+          <button class="btn btn--solid btn--sm" id="badge-load" type="button">Carregar perfil</button>
+        </div>
+        <p class="note" id="badge-msg" aria-live="polite"></p>
+        <ul id="badge-current" class="staff__list"></ul>
+        <h3>Adicionar badge</h3>
+        <div class="staff__form">
+          <label>ID da badge <input id="badge-id" type="text" autocomplete="off" placeholder="fundador"></label>
+          <label>Nome <input id="badge-name" type="text" autocomplete="off" placeholder="Fundador"></label>
+          <label>Descrição <input id="badge-desc" type="text" autocomplete="off" placeholder="Criou o Pandacord"></label>
+          <label>Ícone (imagem) <input id="badge-icon-file" type="file" accept="image/*"></label>
+          <label>Ícone (data URI WebP) <textarea id="badge-icon-text" rows="3" placeholder="data:image/webp;base64,..."></textarea></label>
+          <img id="badge-icon-preview" class="staff__badge-icon" alt="Pré-visualização do ícone" hidden>
+          <button class="btn btn--solid btn--sm" id="badge-add" type="button">Adicionar à lista</button>
+          <button class="btn btn--solid btn--sm" id="badge-save" type="button">Salvar badges do usuário</button>
+          <button class="btn btn--ghost btn--sm" id="badge-clear" type="button">Remover todas as badges</button>
+        </div>
+        <h3>Usuários com badges</h3>
+        <ul id="staff-profiles-list" class="staff__list"><li>Carregando…</li></ul>
+      </section>
+
+      <section class="section container" aria-labelledby="h-staff-moderacao">
+        <h2 id="h-staff-moderacao">Log de moderação</h2>
+        <p class="sub">O log de moderação do PandaAutoMod <strong>não fica no servidor</strong>: ele fica no computador de quem usa o Discord, no DataStore do cliente. Por isso este painel não mostra um log de moderação — o servidor não tem acesso a ele. O registro de moderação que o servidor conhece é a lista de banimentos do aplicativo, acima: quem é banido pelo PandaAutoMod entra em <code>web/data/bans.json</code>, perde as badges e os serviços, e vê a tela de conta suspensa ao abrir o Discord.</p>
       </section>
     </div>
 
