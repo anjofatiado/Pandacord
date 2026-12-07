@@ -197,17 +197,13 @@ async function loadStats(): Promise<void> {
         if (!response.ok) return;
         const { downloads } = (await response.json()) as { downloads: number };
         $("stat-downloads").textContent = new Intl.NumberFormat("pt-BR").format(downloads);
-    } catch {
-        /* silencioso */
-    }
+    } catch {}
 }
 
 void load();
 void loadStats();
 
-// ─── Painel staff (/staff) ───────────────────────────────────────────────────
-// O token (STAFF_TOKEN) é digitado no campo da página e guardado só na
-// memória desta aba — nunca em localStorage nem no código.
+
 interface StaffBadge {
     id: string;
     name: string;
@@ -505,6 +501,4 @@ function wireStaff(): void {
 
 try {
     wireStaff();
-} catch {
-    /* a seção staff só existe na página completa */
-}
+} catch {}

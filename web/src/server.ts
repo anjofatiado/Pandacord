@@ -12,8 +12,8 @@ const DIST_DIR = join(WEB_ROOT, "dist");
 const PUBLIC_DIR = join(WEB_ROOT, "public");
 const STATIC_DIR = existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
 const DATA_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "stats.json");
-// O mod NUNCA escreve aqui: ele só lê (GET /api/bans) e mantém a própria
-// lista local. IPs nunca são devolvidos pela API (só a contagem).
+
+
 const BANS_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "bans.json");
 const PROFILES_FILE = join(process.env.PANDACORD_DATA_DIR || join(WEB_ROOT, "data"), "profiles.json");
 
@@ -28,7 +28,7 @@ function readPackageVersion(): string {
 export const version = readPackageVersion();
 const startedAt = new Date();
 
-/** Log estruturado (uma linha JSON por evento) no stdout. */
+
 function log(level: "info" | "warn" | "error", msg: string, fields: Record<string, unknown> = {}): void {
     const line = JSON.stringify({ ts: new Date().toISOString(), level, msg, ...fields });
     if (level === "error") console.error(line);
@@ -193,8 +193,8 @@ async function fetchReleasesList(): Promise<ReleaseListItem[]> {
         releasesListCache = { at: now, value };
         return value;
     } catch (error) {
-        // Mesmo fallback de fetchLatestRelease: se o GitHub falhar, serve a
-        // lista em cache por até 24h em vez de devolver 502 de imediato.
+
+
         if (releasesListCache.value && now - releasesListCache.at < config.staleMs) return releasesListCache.value;
         throw error;
     }
@@ -228,9 +228,7 @@ async function fetchOwnPlugins(): Promise<OwnPlugin[]> {
             try {
                 source = await readFile(join(dir, file), "utf8");
                 break;
-            } catch {
-                /* tenta o próximo nome de arquivo */
-            }
+            } catch {}
         }
         if (!source) continue;
         const definition = source.slice(Math.max(0, source.indexOf("definePlugin({")));
@@ -300,13 +298,7 @@ async function saveBans(value: AppBans): Promise<void> {
     bansCache = { at: Date.now(), value };
 }
 
-// ─── Perfis de badges (PandaBadges) ──────────────────────────────────────────
-// As badges são registros arbitrários { id, name, description, icon } servidos
-// por GET /api/client/profiles/:id/badges. Não existe catálogo fixo de badges
-// no Pandacord: a staff define cada badge. O cliente só exibe ícones
-// "data:image/webp;base64,..." (filtro do PandaBadges), por isso o servidor
-// valida o ícone nesse formato — badge com outro formato seria descartada
-// silenciosamente no cliente. Perfis ficam em web/data/profiles.json.
+
 export interface StoredBadge {
     id: string;
     name: string;
@@ -412,8 +404,8 @@ function loadStats(): void {
     try {
         if (existsSync(DATA_FILE)) {
             const parsed = JSON.parse(readFileSync(DATA_FILE, "utf8")) as Partial<Stats>;
-            // Valida o formato: um stats.json corrompido (ex.: downloads como
-            // string) quebrava /api/stats e a contagem de downloads com 500.
+
+
             const downloads: Record<string, number> = {};
             if (parsed.downloads && typeof parsed.downloads === "object") {
                 for (const [k, v] of Object.entries(parsed.downloads)) {
@@ -517,11 +509,7 @@ function validReport(body: Record<string, unknown>): body is { platform: string;
     return PLATFORMS.has(body.platform as string) && typeof body.version === "string" && body.version.length <= 40;
 }
 
-// ─── Autenticação do painel staff ────────────────────────────────────────────
-// Token simples via variável de ambiente STAFF_TOKEN (nunca no código).
-// Se a variável não estiver definida, os endpoints funcionam sem token, mas
-// o painel mostra um aviso visível de que está aberto. Token aceito no
-// header Authorization: Bearer <token> ou X-Staff-Token.
+
 export function staffAuthEnabled(): boolean {
     return Boolean(process.env.STAFF_TOKEN);
 }
@@ -589,7 +577,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         });
     }
 
-    // ─── Painel staff ────────────────────────────────────────────────────────
+
     if (path === "/api/staff/bans" && req.method === "GET") {
         if (!staffAuthorized(req)) return sendJson(res, 401, { error: "Token de staff inválido ou ausente." });
         const bans = loadBans();
@@ -688,7 +676,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
             }
             return sendJson(res, 200, { ok: true });
         }
-        // PUT: substitui a lista de badges do usuário.
+
         let body: Record<string, unknown>;
         try {
             body = await readJson(req, 1024 * 1024);
@@ -769,7 +757,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         }
     }
 
-    // Lista pública de banimentos do aplicativo. Os IPs nunca são expostos
+
     if (path === "/api/bans" && req.method === "GET") {
         const bans = loadBans();
         return sendJson(res, 200, { users: bans.users, ips: bans.ips.length }, { "Cache-Control": "public, max-age=60" });
@@ -851,7 +839,7 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL):
         return send(res, 400, "Requisição inválida");
     }
     if (pathname.includes("\0")) return send(res, 400, "Requisição inválida");
-    // Rotas SPA também valem com barra final (/downloads/ é /downloads).
+
     const spaPath = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
     if (SPA_ROUTES.has(spaPath)) {
         try {
@@ -863,9 +851,7 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL):
                 "Content-Length": String(info.size),
                 "Cache-Control": "no-cache"
             });
-        } catch {
-            /* sem index.html: cai no fluxo normal de 404 abaixo */
-        }
+        } catch {}
     }
     if (pathname.endsWith("/")) pathname += "index.html";
     const file = resolve(STATIC_DIR, "." + sep + normalize(pathname));

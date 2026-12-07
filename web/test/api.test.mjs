@@ -131,8 +131,8 @@ test("POST /api/client/install valida o corpo", async () => {
 });
 
 test("GET perfil de badges devolve o formato esperado pelo cliente", async () => {
-    // Isola o teste: um run anterior pode ter deixado bans.json com este
-    // usuário banido (o teste de bans usa o mesmo ID).
+
+
     const { writeFile, mkdir } = await import("node:fs/promises");
     const { resetBansCache } = await import("../dist-server/server.js");
     const dir = new URL("./tmp-data/", import.meta.url).pathname;
@@ -150,16 +150,15 @@ test("banimentos do aplicativo: GET /api/bans e 403 para banidos", async () => {
     const { resetBansCache } = await import("../dist-server/server.js");
     const dir = new URL("./tmp-data/", import.meta.url).pathname;
     await mkdir(dir, { recursive: true });
-    // Começa com a lista vazia (o arquivo pode existir de um run anterior).
+
     await writeFile(`${dir}bans.json`, JSON.stringify({ users: [], ips: [] }));
     resetBansCache();
-    // Sem bans: lista vazia e serviços liberados.
+
     const empty = await (await fetch(`${base}/api/bans`)).json();
     assert.deepEqual(empty.users, []);
     assert.equal(empty.ips, 0);
 
-    // Com um usuário e um IP banidos: a API lista o usuário (sem expor o IP)
-    // e nega os serviços para os dois.
+
     await writeFile(`${dir}bans.json`, JSON.stringify({
         users: [{ id: "123456789012345678", reason: "spam", date: "2026-12-07", bannedBy: "PandaAutoMod" }],
         ips: [{ ip: "203.0.113.99", reason: "abuso", date: "2026-12-07", bannedBy: "PandaAutoMod" }]
@@ -169,7 +168,7 @@ test("banimentos do aplicativo: GET /api/bans e 403 para banidos", async () => {
     assert.equal(listed.users.length, 1);
     assert.equal(listed.users[0].id, "123456789012345678");
     assert.equal(listed.users[0].reason, "spam");
-    assert.equal(listed.ips, 1); // só a contagem: IPs não são expostos
+    assert.equal(listed.ips, 1);
     assert.doesNotMatch(JSON.stringify(listed), /203\.0\.113\.99/);
 
     const bannedProfile = await fetch(`${base}/api/client/profiles/123456789012345678/badges`);
@@ -183,7 +182,7 @@ test("banimentos do aplicativo: GET /api/bans e 403 para banidos", async () => {
     });
     assert.equal(bannedIp.status, 403);
 
-    // Quem não está banido continua com os serviços normais.
+
     const okProfile = await fetch(`${base}/api/client/profiles/999999999999999999/badges`);
     assert.equal(okProfile.status, 200);
     const okInstall = await fetch(`${base}/api/client/install`, {
@@ -260,7 +259,7 @@ test("staff bans: CRUD sem STAFF_TOKEN (modo aberto)", async () => {
     assert.equal(listed.users[0].reason, "spam");
     assert.equal(listed.ips.length, 1);
     assert.equal(listed.ips[0].ip, "203.0.113.100");
-    // O ban passou a valer de verdade: o usuário perde os serviços.
+
     assert.equal((await fetch(`${base}/api/client/profiles/333333333333333333/badges`)).status, 403);
 
     assert.equal((await fetch(`${base}/api/staff/bans/user/333333333333333333`, { method: "DELETE" })).status, 200);
@@ -269,7 +268,7 @@ test("staff bans: CRUD sem STAFF_TOKEN (modo aberto)", async () => {
     const cleared = await (await fetch(`${base}/api/staff/bans`)).json();
     assert.deepEqual(cleared.users, []);
     assert.deepEqual(cleared.ips, []);
-    // E os serviços voltam.
+
     assert.equal((await fetch(`${base}/api/client/profiles/333333333333333333/badges`)).status, 200);
 });
 
@@ -316,9 +315,9 @@ test("staff badges: salvar e servir badges, com validação", async () => {
     const put = (badges, headers = {}) => fetch(`${base}/api/staff/profiles/${userId}/badges`, {
         method: "PUT", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ badges })
     });
-    // Ícone fora do formato que o cliente aceita é recusado.
+
     assert.equal((await put([{ id: "x", name: "X", description: "x", icon: "https://example.test/x.png" }])).status, 400);
-    // Id duplicado é recusado.
+
     assert.equal((await put([
         { id: "dup", name: "A", description: "a", icon },
         { id: "dup", name: "B", description: "b", icon }
@@ -331,7 +330,7 @@ test("staff badges: salvar e servir badges, com validação", async () => {
     assert.equal(savedData.revision, 1);
     assert.equal(savedData.badges[0].name, "Fundador");
 
-    // O endpoint do cliente passa a servir as badges salvas.
+
     const client = await (await fetch(`${base}/api/client/profiles/${userId}/badges`)).json();
     assert.deepEqual(client, { profileId: userId, badges: [{ id: "fundador", name: "Fundador", description: "Criou o Pandacord", icon }], layout: null, revision: 1 });
 
@@ -340,7 +339,7 @@ test("staff badges: salvar e servir badges, com validação", async () => {
     assert.equal(list.profiles[0].profileId, userId);
     assert.equal(list.profiles[0].badges, 1);
 
-    // Segunda gravação incrementa a revisão.
+
     assert.equal((await put([
         { id: "fundador", name: "Fundador", description: "Criou o Pandacord", icon },
         { id: "staff", name: "Staff", description: "Equipe", icon }
