@@ -318,6 +318,8 @@ export default function PluginSettings() {
         let restartNeeded = false;
 
         for (const plugin of enabledPlugins) {
+            if (Plugins[plugin].required) continue;
+
             const pluginSettings = settings.plugins[plugin];
 
             if (Plugins[plugin].patches?.length) {
