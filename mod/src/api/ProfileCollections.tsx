@@ -50,7 +50,7 @@ function ProfileCollections({ props }: { props: any; }) {
         ));
 }
 
-/** @internal Injected by ProfileCollectionAPI patch (do NOT call directly) */
+
 export function renderProfileCollections(props: any) {
     return <ProfileCollections props={props} />;
 }

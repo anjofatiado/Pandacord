@@ -30,7 +30,7 @@ const injectorPath = require.main!.filename;
 
 const asarPath = join(dirname(injectorPath), "..", "_app.asar");
 
-// the main process and Discord never opens — a silent crash with no
+
 let discordPkg: { main?: string };
 try {
     discordPkg = require(join(asarPath, "package.json"));

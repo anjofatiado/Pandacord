@@ -62,7 +62,7 @@ export class CloudUpload extends EventEmitter {
     uploadedFilename: string;
     waveform: string | undefined;
 
-    // there are many more methods than just these but I didn't find them particularly useful
+
     upload(): Promise<void>;
     cancel(): void;
     delete(): Promise<void>;

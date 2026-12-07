@@ -528,7 +528,7 @@ export function mapMangledCssClasses<S extends string>(mappedModule: object, cla
         const re = makeClassNameRegex(cls);
         mapped[cls] = values.find(v => typeof v === "string" && re.test(v)) as string;
 
-        if (!mapped[cls]) // this should never happen unless this is used manually with invalid input
+        if (!mapped[cls])
             throw new Error(`mapMangledCssClasses: Invalid input. ${cls} not found in module`);
     }
 

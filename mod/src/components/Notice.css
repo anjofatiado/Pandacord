@@ -70,7 +70,7 @@
     margin: auto 0 auto 16px;
 }
 
-/* Info variant */
+
 .vc-notice-info {
     background: var(--background-feedback-mod-info);
     border: 1px solid var(--icon-feedback-info);
@@ -81,7 +81,7 @@
     color: var(--icon-feedback-info);
 }
 
-/* Warning variant */
+
 .vc-notice-warning {
     background: var(--background-feedback-mod-warning);
     border: 1px solid var(--icon-feedback-warning);
@@ -92,7 +92,7 @@
     color: var(--icon-feedback-warning);
 }
 
-/* Danger variant */
+
 .vc-notice-danger {
     background: var(--background-feedback-mod-critical);
     border: 1px solid var(--icon-feedback-critical);
@@ -103,7 +103,7 @@
     color: var(--icon-feedback-critical);
 }
 
-/* Positive variant */
+
 .vc-notice-positive {
     background: var(--background-feedback-mod-positive);
     border: 1px solid var(--icon-feedback-positive);

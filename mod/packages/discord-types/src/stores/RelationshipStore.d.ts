@@ -18,7 +18,7 @@ export class RelationshipStore extends FluxStore {
     getPendingIgnoredCount(): number;
     getRelationshipCount(): number;
 
-    /** @returns Enum value from constants.RelationshipTypes */
+
     getRelationshipType(userId: string): RelationshipType;
     getSince(userId: string): string;
     getSinces(): Record<string, string>;
@@ -28,10 +28,7 @@ export class RelationshipStore extends FluxStore {
     isBlocked(userId: string): boolean;
     isBlockedForMessage(message: Message | MessageJSON): boolean;
 
-    /**
-     * @see {@link isBlocked}
-     * @see {@link isIgnored}
-     */
+
     isBlockedOrIgnored(userId: string): boolean;
     isBlockedOrIgnoredForMessage(message: Message | MessageJSON): boolean;
 

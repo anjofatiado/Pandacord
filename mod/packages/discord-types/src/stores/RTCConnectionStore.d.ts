@@ -20,7 +20,7 @@ export interface LastRTCConnectionState {
     rtcConnectionId: string | null;
     wasEverMultiParticipant: boolean;
     wasEverRtcConnected: boolean;
-    // TODO: type
+
     voiceStateAnalytics: any;
     channelId: string;
 }
@@ -46,7 +46,7 @@ export interface SecureFramesRosterMapEntry {
 }
 
 export class RTCConnectionStore extends FluxStore {
-    // TODO: type
+
     getRTCConnection(): any | null;
     getState(): RTCConnectionState;
     isConnected(): boolean;
@@ -69,7 +69,7 @@ export class RTCConnectionStore extends FluxStore {
     getLastRTCConnectionState(): LastRTCConnectionState | null;
     getPacketStats(): RTCConnectionPacketStats | undefined;
     getVoiceStateStats(): VoiceStateStats | undefined;
-    // TODO: finish typing
+
     getUserVoiceSettingsStats(userId: string): any | undefined;
     getWasEverMultiParticipant(): boolean;
     getWasEverRtcConnected(): boolean;

@@ -74,7 +74,7 @@ export function createProfileBridge(
   function kind(type: any, props: Record<string, any>) {
     if (internal.has(type)) return;
     const known = types.get(type);
-    // Never project roles into an editor/preview. Its pending data is authoritative.
+
     const displayName =
       type?.displayName ??
       type?.type?.displayName ??
@@ -133,7 +133,7 @@ export function createProfileBridge(
         header && !parent?.entryShown ? options.renderAction(ctx) : null,
       ]);
     };
-    // A failed visual projection must not take Discord's entire profile tree down.
+
     class ProjectionBoundary extends React.Component {
       state = { failed: false };
       static getDerivedStateFromError() {

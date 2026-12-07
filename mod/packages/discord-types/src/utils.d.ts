@@ -77,7 +77,7 @@ export interface Alerts {
         onConfirmSecondary?(): void;
         onCloseCallback?(): void;
     }): Promise<boolean>;
-    /** This is a noop, it does nothing. */
+
     close(): void;
 }
 
@@ -241,9 +241,8 @@ export interface IconUtils {
 }
 
 export interface Constants {
-    // hack: static endpoints with no arguments are strings, ones with arguments are functions returning strings
-    // We just type them as both at once, it's up to the caller to use them correctly.
-    // Otherwise callers have to cast the endpoint to the correct type manually or we have to individually type each endpoint
+
+
     Endpoints: Record<string, string & ((...args: string[]) => string)>;
     UserFlags: Record<string, number>;
     FriendsSections: Record<string, string>;
@@ -417,19 +416,11 @@ export interface EmojiUtils {
 }
 
 export interface OpenUserSettingsOptions {
-    /**
-     * a *sub*section of settings to navigate to
-     *
-     * to navigate to a top-level section, use the navigationTarget parameter of {@link SettingsRouter.openUserSettings} instead
-     *
-     * discord has an enum with all the possible values (go dig in the {@link SettingsRouter.openUserSettings} source)
-     */
+
     path?: string;
-    /**
-     * modal stacking behavior, defaults to "replaceAll"
-     */
+
     stackingBehavior?: "replaceAll" | "stack" | "replace";
-    // ... misc analytics options
+
 }
 
 export interface SettingsRouter {
@@ -450,9 +441,7 @@ export interface OpenUserProfileModalOptions {
     hideRestrictedProfile?: boolean;
     sourceAnalyticsLocations?: string[];
     appContext?: unknown;
-    /**
-     * defaults to null
-     */
+
     customStatusPrompt?: unknown;
     onModalOpen?: unknown;
 }

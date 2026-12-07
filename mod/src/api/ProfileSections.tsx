@@ -49,7 +49,7 @@ function ProfileSections({ userId, isSideBar }: { userId: string; isSideBar: boo
         ));
 }
 
-/** @internal Injected by ProfileSectionsAPI patch (do NOT call directly) */
+
 export function renderProfileSections(props: { userId: string; isSideBar: boolean; }) {
     return <ProfileSections {...props} />;
 }

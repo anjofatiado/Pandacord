@@ -32,9 +32,9 @@ export interface ContextMenu {
 
 export class ContextMenuStore extends FluxStore {
     isOpen(): boolean;
-    /** incremented on every open */
+
     get version(): number;
     getContextMenu(): ContextMenu | null;
-    /** returns false if no menu was open */
+
     close(): boolean;
 }

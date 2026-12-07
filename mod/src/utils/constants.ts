@@ -57,7 +57,7 @@ export interface Dev {
     badge?: boolean;
 }
 
-export const Devs = /* #__PURE__*/ Object.freeze({
+export const Devs =  Object.freeze({
     Ven: {
         name: "V",
         id: 343383572805058560n
@@ -1503,8 +1503,8 @@ export const EquicordDevs = Object.freeze({
     }
 } satisfies Record<string, Dev>);
 
-// iife so #__PURE__ works correctly
-export const VencordDevsById = /* #__PURE__*/ (() =>
+
+export const VencordDevsById =  (() =>
     Object.freeze(Object.fromEntries(
         Object.entries(Devs)
             .filter(d => d[1].id !== 0n)
@@ -1512,7 +1512,7 @@ export const VencordDevsById = /* #__PURE__*/ (() =>
     ))
 )() as Record<string, Dev>;
 
-export const EquicordDevsById = /* #__PURE__*/ (() =>
+export const EquicordDevsById =  (() =>
     Object.freeze(Object.fromEntries(
         Object.entries(EquicordDevs)
             .filter(d => d[1].id !== 0n)

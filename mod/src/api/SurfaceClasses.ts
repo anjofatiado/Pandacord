@@ -165,12 +165,12 @@ export function notifySurfaceClassesChanged(surfaceId: SurfaceId) {
     notifyOneSurface(surfaceId);
 }
 
-/** @internal Injected by SurfaceClassesAPI patch (do NOT call directly) */
+
 export function _getSurfaceProps(surfaceId: SurfaceId) {
     return getSurfaceProps(surfaceId);
 }
 
-/** @internal Injected by SurfaceClassesAPI patch (do NOT call directly) */
+
 export function _useSurfaceProps(surfaceId: SurfaceId) {
     const forceUpdate = useForceUpdater();
 
@@ -184,11 +184,7 @@ export function _useSurfaceProps(surfaceId: SurfaceId) {
     return getSurfaceProps(surfaceId);
 }
 
-/**
- * @internal Injected by SurfaceClassesAPI patch (do NOT call directly).
- * Only used for class component surfaces where hooks cannot be injected into render().
- * Function component surfaces use _useSurfaceProps instead.
- */
+
 export function _trackSurfaceInstance(surfaceId: SurfaceId, instance: SurfaceInstance) {
     if (surfaceInstances.get(surfaceId)?.deref() !== instance) {
         surfaceInstances.set(surfaceId, new WeakRef(instance));

@@ -22,7 +22,7 @@
     flex-shrink: 0;
 }
 
-/* Discord variants */
+
 .vc-badge-default {
     background-color: var(--badge-background-brand);
     color: var(--badge-text-brand);
@@ -33,7 +33,7 @@
     color: var(--badge-expressive-text-default);
 }
 
-/* Equicord variants */
+
 .vc-badge-danger {
     background-color: var(--status-danger);
     color: var(--white);

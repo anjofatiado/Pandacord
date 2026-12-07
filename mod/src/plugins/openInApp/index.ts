@@ -31,7 +31,7 @@ interface URLReplacementRule {
     accountViewReplace?: (userId: string) => string;
 }
 
-// Do not forget to add protocols to the ALLOWED_PROTOCOLS constant
+
 const UrlReplacementRules: Record<string, URLReplacementRule> = {
     spotify: {
         match: /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|artist|playlist|user|episode|prerelease)\/(.+)(?:\?.+?)?$/,

@@ -101,7 +101,7 @@ async function googleTranslate(text: string, sourceLang: string, targetLang: str
     const url = "https://translate-pa.googleapis.com/v1/translate?" + new URLSearchParams({
         "params.client": "gtx",
         "dataTypes": "TRANSLATION",
-        "key": "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA", // some google API key
+        "key": "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA",
         "query.sourceLanguage": sourceLang,
         "query.targetLanguage": targetLang,
         "query.text": text,

@@ -191,14 +191,7 @@ if (!IS_REPORTER) {
     });
 }
 
-/**
- * Same as {@link Settings} but unproxied. You should treat this as readonly,
- * as modifying properties on this will not save to disk or call settings
- * listeners.
- * WARNING: default values specified in plugin.settings will not be ensured here. In other words,
- * settings for which you specified a default value may be uninitialised. If you need proper
- * handling for default values, use {@link Settings}
- */
+
 export const PlainSettings = settings;
 export const Settings = SettingsStore.store;
 

@@ -43,10 +43,7 @@ export interface ProfileBadge {
   obtainedAt?: string;
   rarity?: BadgeRarity;
 
-  /**
-   * Allows dynamically returning multiple badges.
-   * Must not call hooks
-   */
+
   getBadges?(userInfo: BadgeUserArgs): ProfileBadge[];
 }
 

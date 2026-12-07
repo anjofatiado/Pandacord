@@ -19,19 +19,7 @@
 import { Style } from "@api/Styles";
 
 declare global {
-    /**
-     * This exists only at build time, so references to it in patches should insert it
-     * via String interpolation OR use different replacement code based on this
-     * but NEVER reference it inside the patched code
-     *
-     * @example
-     * // BAD
-     * replace: "IS_WEB?foo:bar"
-     * // GOOD
-     * replace: IS_WEB ? "foo" : "bar"
-     * // also okay
-     * replace: `${IS_WEB}?foo:bar`
-     */
+
     export var IS_WEB: boolean;
     export var IS_EXTENSION: boolean;
     export var IS_USERSCRIPT: boolean;

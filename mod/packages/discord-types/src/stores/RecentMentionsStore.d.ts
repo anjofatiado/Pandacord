@@ -2,7 +2,7 @@ import { FluxStore, Message } from "..";
 
 export class RecentMentionsStore extends FluxStore {
     get hasLoadedEver(): boolean;
-    /** timestamp in ms, 0 if never loaded */
+
     get lastLoaded(): number;
     getMentions(): Message[] | null;
     getSettingsFilteredMentions(): Message[] | null;
@@ -13,7 +13,7 @@ export class RecentMentionsStore extends FluxStore {
     get everyoneFilter(): boolean;
     get roleFilter(): boolean;
     get mentionsAreStale(): boolean;
-    /** keyed by channel id */
+
     get mentionCountByChannel(): Record<string, number>;
     getMentionCountForChannel(channelId: string): number;
 }

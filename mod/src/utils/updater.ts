@@ -23,7 +23,7 @@ import { relaunch } from "./native";
 import { IpcRes } from "./types";
 import { createUpdateAndRestart } from "./updateAndRestart";
 
-export const UpdateLogger = /* #__PURE__*/ new Logger("Updater", "white");
+export const UpdateLogger =  new Logger("Updater", "white");
 export let isOutdated = false;
 export let isNewer = false;
 export let updateError: any;

@@ -4,11 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// ─── PandaAutoMod: bateria de treino ─────────────────────────────────────────
-// Exemplos reais em PT-BR. Roda com: npx tsx src/pandacordplugins/pandaAutoMod/detector.test.ts
-// (a partir de mod/). Regra de ouro: ZERO falso positivo e ZERO falso
-// negativo aqui. Se um caso ficar cinzento demais, ele sai da bateria e vai
-// para o README como limitação documentada — nunca é forçado.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -32,7 +27,6 @@ function has(content: string, category: string, opts: AnalyzeOptions = OPTS): bo
     return categories(content, opts).includes(category);
 }
 
-// ─── DEVEM ser sinalizadas ───────────────────────────────────────────────────
 
 describe("deve sinalizar", () => {
     it("ofensas diretas", () => {
@@ -105,7 +99,6 @@ describe("deve sinalizar", () => {
     });
 });
 
-// ─── NÃO DEVEM ser sinalizadas (falsos positivos) ────────────────────────────
 
 describe("não deve sinalizar", () => {
     it("palavras normais que contêm trechos parecidos", () => {

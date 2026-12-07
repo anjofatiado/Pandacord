@@ -156,12 +156,12 @@ function ChannelToolbarButtons() {
         ));
 }
 
-/** @internal Injected by HeaderBarAPI patch (do NOT call directly) */
+
 export function _addHeaderBarButtons() {
     return [<HeaderBarButtons key="vc-header-bar-buttons" />];
 }
 
-/** @internal Injected by HeaderBarAPI patch (do NOT call directly) */
+
 export function _addChannelToolbarButtons(toolbar: ReactNode[]) {
     toolbar.push(<ChannelToolbarButtons key="vc-channel-toolbar-buttons" />);
 }

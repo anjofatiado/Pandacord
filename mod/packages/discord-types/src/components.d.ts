@@ -23,9 +23,9 @@ export interface TooltipProps {
     shouldShow?: boolean;
     spacing?: number;
 
-    /** Tooltip.Colors.BLACK */
+
     color?: string;
-    /** TooltipPositions.TOP */
+
     position?: PopoutPosition;
 
     tooltipClassName?: string;
@@ -43,7 +43,7 @@ export type TooltipPositions = Record<"BOTTOM" | "CENTER" | "LEFT" | "RIGHT" | "
 export type Card = ComponentType<PropsWithChildren<HTMLProps<HTMLDivElement> & {
     editable?: boolean;
     outline?: boolean;
-    /** Card.Types.PRIMARY */
+
     type?: string;
 }>> & {
     Types: Record<"BRAND" | "CUSTOM" | "DANGER" | "PRIMARY" | "SUCCESS" | "WARNING", string>;
@@ -116,7 +116,7 @@ export type TextInput = ComponentType<PropsWithChildren<{
     onChange?(value: string, name?: string): void;
     placeholder?: string;
     editable?: boolean;
-    /** defaults to 999. Pass null to disable this default */
+
     maxLength?: number | null;
     error?: string;
 
@@ -127,13 +127,13 @@ export type TextInput = ComponentType<PropsWithChildren<{
 
     focusProps?: any;
 
-    /** TextInput.Sizes.DEFAULT */
+
     size?: string;
 } & Omit<HTMLProps<HTMLInputElement>, "onChange" | "maxLength">>> & {
     Sizes: Record<"DEFAULT" | "MINI", string>;
 };
 
-// FIXME: this is wrong, it's not actually just HTMLTextAreaElement
+
 export type TextArea = ComponentType<Omit<HTMLProps<HTMLTextAreaElement>, "onChange"> & {
     onChange(v: string): void;
     inputRef?: Ref<HTMLTextAreaElement>;
@@ -150,12 +150,9 @@ export interface SelectOption {
 
 export type Select = ComponentType<PropsWithChildren<{
     placeholder?: string;
-    options: ReadonlyArray<SelectOption>; // TODO
+    options: ReadonlyArray<SelectOption>;
 
-    /**
-     * - 0 ~ Filled
-     * - 1 ~ Custom
-     */
+
     look?: 0 | 1;
     className?: string;
     popoutClassName?: string;
@@ -180,7 +177,7 @@ export type Select = ComponentType<PropsWithChildren<{
     onOpen?(): void;
 
     renderOptionLabel?(option: SelectOption): ReactNode;
-    /** discord stupid this gets all options instead of one yeah */
+
     renderOptionValue?(option: SelectOption[]): ReactNode;
 
     "aria-label"?: boolean;
@@ -189,13 +186,10 @@ export type Select = ComponentType<PropsWithChildren<{
 
 export type SearchableSelect = ComponentType<PropsWithChildren<{
     placeholder?: string;
-    options: ReadonlyArray<SelectOption>; // TODO
+    options: ReadonlyArray<SelectOption>;
     value?: any;
 
-    /**
-     * - 0 ~ Filled
-     * - 1 ~ Custom
-     */
+
     look?: 0 | 1;
     className?: string;
     popoutClassName?: string;
@@ -239,7 +233,7 @@ export type Slider = ComponentClass<PropsWithChildren<{
     markers?: number[];
     stickToMarkers?: boolean;
 
-    /** 0 above, 1 below */
+
     markerPosition?: 0 | 1;
     orientation?: "horizontal" | "vertical";
 
@@ -308,13 +302,13 @@ export type Popout = ComponentType<{
     onRequestOpen?(): void;
     onRequestClose?(): void;
 
-    /** "center" and others */
+
     align?: "left" | "right" | "center";
-    /** Popout.Animation */
+
     animation?: PopoutAnimation;
     autoInvert?: boolean;
     nudgeAlignIntoViewport?: boolean;
-    /** "bottom" and others */
+
     position?: PopoutPosition;
     positionKey?: string;
     spacing?: number;
@@ -365,7 +359,7 @@ interface ScrollToOptions {
     callback?: (() => unknown);
 }
 
-/** Full type can be found at {@link https://github.com/fedeericodl/discord-client-types/blob/main/src/discord_common/js/packages/design/components/Scroller/utils/core/getAnimatedScrollHelpers.ts} */
+
 export interface ScrollerBaseRef {
     scrollTo: (props: { to: number; } & ScrollToOptions) => void;
     scrollPageUp: (props?: ScrollToOptions) => void;
@@ -434,7 +428,7 @@ export type ListScrollerThin = ComponentType<ScrollerBaseProps & {
     innerClassName?: string;
     innerRole?: string;
     innerAriaLabel?: string;
-    // Yes, Discord uses this casing
+
     innerAriaMultiselectable?: boolean;
     innerAriaOrientation?: "vertical" | "horizontal";
 }>;

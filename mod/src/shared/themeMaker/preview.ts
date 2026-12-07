@@ -92,9 +92,7 @@ export function copyDiscordFonts(source: Document, target: Document) {
                 );
                 faces.add(css);
             }
-        } catch {
-            /* Cross-origin theme stylesheets are not part of the native font set. */
-        }
+        } catch {}
     };
     for (const sheet of Array.from(source.styleSheets)) collect(sheet);
     const style = target.createElement("style");

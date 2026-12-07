@@ -1,9 +1,9 @@
 import { FluxStore, OnlineStatus } from "..";
 
-/** 0 active now, 1 game, 2 alphabetical */
+
 export type FriendGroupingMode = 0 | 1 | 2;
 
-/** 0 active now, 1 game, 2 letter, 3 online, 4 offline */
+
 export type FriendSectionType = 0 | 1 | 2 | 3 | 4;
 
 export interface FriendRowState {
@@ -29,7 +29,7 @@ export interface FriendVoiceGroupRow {
     key: string;
     channelId: string;
     rows: FriendRow[];
-    /** voice channel members that aren't shown as rows, excluding the current user */
+
     extraMemberCount: number;
 }
 

@@ -31,7 +31,7 @@ export interface Invite {
 
 export class InviteStore extends FluxStore {
     getInvite(code: string): Invite;
-    // TODO: finish typing
+
     getInviteError(code: string): any | undefined;
     getInvites(): Record<string, Invite>;
     getInviteKeyForGuildId(guildId: string): string | undefined;

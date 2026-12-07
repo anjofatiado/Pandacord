@@ -3,8 +3,7 @@
     align-items: center;
 }
 
-/* FIXME: bad name
-_7f7a2c5f23327d73 */
+
 .vc-chatbar-discord-button {
     opacity: 0.7;
     align-items: center;
@@ -21,7 +20,7 @@ _7f7a2c5f23327d73 */
     }
 }
 
-/* _3f4f204c3133fb93 */
+
 .vc-chatbar-button-wrapper {
     align-self: center;
     display: flex;

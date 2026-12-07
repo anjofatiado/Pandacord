@@ -265,7 +265,7 @@ export default definePlugin({
     tags: ["Activity", "Customisation"],
     authors: [Devs.captain, Devs.AutumnVN, Devs.nin0dev, Devs.c0nnorgg],
     dependencies: ["UserSettingsAPI"],
-    // This plugin's patch is not important for functionality, so don't require a restart
+
     requiresRestart: false,
     settings,
 

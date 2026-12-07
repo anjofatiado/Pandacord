@@ -19,9 +19,7 @@
 import { React, TextInput, useState } from "@webpack/common";
 
 interface TextInputProps {
-    /**
-     * WARNING: Changing this between renders will have no effect!
-     */
+
     initialValue: string;
     onChange(newValue: string): void;
     validate(v: string): true | string;

@@ -3,7 +3,7 @@ import { Channel, FluxStore } from "..";
 export interface IncomingCall {
     channel: Channel;
     senderId: string;
-    /** popout position in px */
+
     x: number;
     y: number;
 }

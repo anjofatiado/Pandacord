@@ -1,6 +1,6 @@
 import { FluxStore } from "..";
 
-/** 0 = unset, 1 = off, 2 = on */
+
 export type UseSystemThemeSetting = 0 | 1 | 2;
 export type ListDensity = "auto" | "compact" | "cozy";
 export type HdrDynamicRange = "no-limit" | "standard";
@@ -66,7 +66,7 @@ export class UnsyncedUserSettingsStore extends FluxStore {
     get allowConjureRunInBackground(): boolean;
     get darkSidebar(): boolean;
     get saveCameraUploadsToDevice(): boolean;
-    /** returns fallback unless an old stored value exists */
+
     isVisualRefreshDisabled(fallback: boolean): boolean;
     get listDensity(): ListDensity;
     get hdrDynamicRange(): HdrDynamicRange;

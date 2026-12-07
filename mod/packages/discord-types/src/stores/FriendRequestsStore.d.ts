@@ -2,7 +2,7 @@ import { RelationshipType } from "../../enums";
 import { FluxStore } from "..";
 
 export interface FriendRequest {
-    /** userId, or `${userId}-${applicationId}` for game relationships */
+
     key: string;
     userId: string;
     type: RelationshipType.INCOMING_REQUEST | RelationshipType.OUTGOING_REQUEST;

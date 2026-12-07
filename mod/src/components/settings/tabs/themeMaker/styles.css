@@ -660,12 +660,12 @@
         transition: none !important;
     }
 }
-/* A query container would otherwise become the containing block of the enlarged preview. */
+
 .bf-ctm:has(.bf-ctm-expanded) {
     container-type: normal;
 }
 
-/* Workspace chrome stays neutral while theme changes remain inside the preview. */
+
 .bf-ctm {
     --ctm-orange: #ff7a18;
     --ctm-panel: #232428;

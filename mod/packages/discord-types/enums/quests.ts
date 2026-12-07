@@ -128,7 +128,7 @@ export const enum QuestUserQuestStatus {
     CLAIMED = 4,
 }
 
-/** Task types for quest completion requirements. */
+
 export const enum QuestTaskType {
     STREAM_ON_DESKTOP = "STREAM_ON_DESKTOP",
     PLAY_ON_DESKTOP = "PLAY_ON_DESKTOP",
@@ -142,41 +142,41 @@ export const enum QuestTaskType {
     ACHIEVEMENT_IN_ACTIVITY = "ACHIEVEMENT_IN_ACTIVITY",
 }
 
-/** Operator for combining multiple quest tasks. */
+
 export const enum QuestTaskJoinOperator {
-    /** All tasks must be completed. */
+
     AND = "and",
-    /** Any one task must be completed. */
+
     OR = "or",
 }
 
-/** Error types returned from quest API operations. */
+
 export const enum QuestErrorType {
     GENERIC = "generic",
     RATE_LIMITED = "rate_limited",
 }
 
-/** Platform mode for quest task selection. */
+
 export const enum QuestPlatformMode {
     DESKTOP = "desktop",
     CONSOLE = "console",
-    /** User must select a platform. */
+
     SELECT = "select",
 }
 
-/** Reasons for pausing quest video playback. */
+
 export const enum QuestVideoPauseReason {
     PAUSE_BUTTON = "PAUSE_BUTTON",
     LOST_FOCUS = "LOST_FOCUS",
     MODAL_CLOSED = "MODAL_CLOSED",
 }
 
-/** Placement types for quest home takeover. */
+
 export const enum QuestHomePlacement {
     QUEST_HOME_BANNER = "quest_home_banner",
 }
 
-/** Client platforms for quest targeting. */
+
 export const enum QuestClientPlatform {
     IOS = "ios",
     ANDROID = "android",
@@ -186,13 +186,13 @@ export const enum QuestClientPlatform {
     WEB_TABLET = "web_tablet",
 }
 
-/** Quest sharing policy. */
+
 export const enum QuestSharePolicy {
     SHAREABLE_EVERYWHERE = "shareable_everywhere",
     NOT_SHAREABLE = "not_shareable",
 }
 
-/** Quest bar UI states. */
+
 export const enum QuestBarState {
     COLLAPSED = "collapsed",
     EXPANDED = "expanded",
@@ -201,20 +201,20 @@ export const enum QuestBarState {
     RESET_TO_PREVIOUS = "reset-to-previous",
 }
 
-/** Reasons for quest embed fallback display. */
+
 export const enum QuestEmbedFallbackReason {
     EXCLUDED_QUEST = "excluded_quest",
     UNKNOWN_QUEST = "unknown_quest",
     NOT_SHAREABLE_QUEST = "not_shareable_quest",
 }
 
-/** Console platform selection for quest tasks. */
+
 export const enum QuestConsolePlatformSelection {
     CONSOLE = "CONSOLE",
     DESKTOP = "DESKTOP",
 }
 
-/** Call-to-action types for quest UI interactions. */
+
 export const enum QuestContentCTA {
     LEARN_MORE = "LEARN_MORE",
     SHOW_REWARD = "SHOW_REWARD",
@@ -272,29 +272,29 @@ export const enum QuestContentCTA {
     MOBILE_ORBS_ONBOARDING_DC = "MOBILE_ORBS_ONBOARDING_DC",
 }
 
-/** Sort methods for quest list display. */
+
 export const enum QuestSortMethod {
-    /** Default sorting by relevance. */
+
     SUGGESTED = "suggested",
     MOST_RECENT = "most_recent",
     EXPIRING_SOON = "expiring_soon",
     RECENTLY_ENROLLED = "recently_enrolled",
 }
 
-/** Filter types for quest tasks. */
+
 export const enum QuestTaskFilter {
     VIDEO = "task_video",
     PLAY = "task_play",
 }
 
-/** Filter types for quest rewards. */
+
 export const enum QuestRewardFilter {
     VIRTUAL_CURRENCY = "reward_virtual_currency",
     COLLECTIBLE = "reward_collectible",
     IN_GAME = "reward_in_game",
 }
 
-/** Video playback progress states. */
+
 export const enum QuestVideoProgressState {
     UNKNOWN = "UNKNOWN",
     NOT_STARTED = "NOT_STARTED",
@@ -302,7 +302,7 @@ export const enum QuestVideoProgressState {
     COMPLETED = "COMPLETED",
 }
 
-/** Transcript fetch operation states. */
+
 export const enum QuestTranscriptFetchStatus {
     NONE = "NONE",
     FETCHING = "FETCHING",
@@ -310,30 +310,30 @@ export const enum QuestTranscriptFetchStatus {
     FAILURE = "FAILURE",
 }
 
-/** Result types from quest enrollment attempts. */
+
 export const enum QuestEnrollmentResult {
     SUCCESS = "success",
     CAPTCHA_FAILED = "captcha_failed",
     UNKNOWN_ERROR = "unknown_error",
-    /** Enrollment already in progress. */
+
     PREVIOUS_IN_FLIGHT_REQUEST = "previous_in_flight_request",
 }
 
-/** Reasons why a quest embed was not found. */
+
 export const enum QuestEmbedNotFoundReason {
     NOT_FOUND = "not_found",
     MOBILE_ONLY = "mobile_only",
 }
 
-/** Tab filter types for quest list. */
+
 export const enum QuestFilterTab {
     ALL = "all",
     CLAIMED = "claimed",
-    /** Internal preview tool only. */
+
     PREVIEW_TOOL = "preview_tool",
 }
 
-/** URL parameter types for quest filtering. */
+
 export const enum QuestFilterParamType {
     TAB = "tab",
     QUEST_ID = "quest_id",
@@ -341,7 +341,7 @@ export const enum QuestFilterParamType {
     FILTER = "filter",
 }
 
-/** Location identifiers for quest-related UI and tracking. */
+
 export const enum QuestLocation {
     ACTIVITY_PANEL = "quests_bar_activity_panel",
     QUESTS_MANAGER = "quests_manager",

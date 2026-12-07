@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/**
- * @template T
- * @param {T[]} arr
- * @param {(v: T) => boolean} predicate
- */
+
 function removeFirst(arr, predicate) {
     const idx = arr.findIndex(predicate);
     if (idx !== -1) arr.splice(idx, 1);
@@ -19,12 +15,12 @@ chrome.webRequest.onHeadersReceived.addListener(
         if (!responseHeaders) return;
 
         if (type === "main_frame" && url.includes("discord.com")) {
-            // In main frame requests, the CSP needs to be removed to enable fetching of custom css
-            // as desired by the user
+
+
             removeFirst(responseHeaders, h => h.name.toLowerCase() === "content-security-policy");
         } else if (type === "stylesheet" && url.startsWith("https://raw.githubusercontent.com/")) {
-            // Most users will load css from GitHub, but GitHub doesn't set the correct content type,
-            // so we fix it here
+
+
             removeFirst(responseHeaders, h => h.name.toLowerCase() === "content-type");
             responseHeaders.push({
                 name: "Content-Type",

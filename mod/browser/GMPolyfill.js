@@ -46,7 +46,7 @@ function blobTo(to, blob) {
 
 function GM_fetch(url, opt) {
     return new Promise((resolve, reject) => {
-        // https://www.tampermonkey.net/documentation.php?ext=dhdg#GM_xmlhttpRequest
+
         const options = opt || {};
         options.url = url;
         options.data = options.body;

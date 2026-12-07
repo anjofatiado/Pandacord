@@ -29,7 +29,7 @@ export * from "./types";
 export let BUILT_IN: VencordCommand[];
 export const commands = {} as Record<string, VencordCommand>;
 
-// hack for plugins being evaluated before we can grab these from webpack
+
 const OptPlaceholder = Symbol("OptionalMessageOption") as any as CommandOption;
 const ReqPlaceholder = Symbol("RequiredMessageOption") as any as CommandOption;
 

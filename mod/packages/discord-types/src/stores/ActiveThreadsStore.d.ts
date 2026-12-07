@@ -5,9 +5,9 @@ export interface ActiveThread {
     parentId: string;
 }
 
-/** keyed by thread id */
+
 export type ActiveThreadsForParent = Record<string, ActiveThread>;
-/** keyed by parent channel id */
+
 export type ActiveThreadsForGuild = Record<string, ActiveThreadsForParent>;
 
 export class ActiveThreadsStore extends FluxStore {

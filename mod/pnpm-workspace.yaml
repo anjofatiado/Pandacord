@@ -1,7 +1,6 @@
 packages:
     - packages/*
 
-# Dependency versions shared across all packages
 catalog:
     "@electron/asar": "^4.3.4"
     "@ffmpeg/ffmpeg": "^0.12.15"

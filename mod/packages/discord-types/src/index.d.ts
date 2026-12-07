@@ -1,5 +1,5 @@
 export * from "./common";
-// TODO: Splitting up components into files in the folder would be good
+
 export * as Webpack from "../webpack";
 export * from "./components";
 export * from "./components/Modal";

@@ -12,7 +12,7 @@ export interface GuildFolder {
 }
 
 export interface GuildProto {
-    // TODO: finish typing
+
     channels: Record<string, any>;
     hubProgress: number;
     guildOnboardingProgress: number;
@@ -20,7 +20,7 @@ export interface GuildProto {
     disableRaidAlertPush: boolean;
     disableRaidAlertNag: boolean;
     leaderboardsDisabled: boolean;
-    // TODO: finish typing
+
     guildDismissibleContentStates: Record<string, any>;
 }
 
@@ -42,15 +42,15 @@ export interface GuildsSettings {
 export interface UserContentSettings {
     dismissedContents: string;
     lastReceivedChangelogId: string;
-    // TODO: finish typing
+
     recurringDismissibleContentStates: Record<string, any>;
-    // TODO: type
+
     lastDismissedOutboundPromotionStartDate: any;
     premiumTier0ModalDismissedAt: any;
 }
 
 export interface VoiceAndVideoSettings {
-    // TODO: type
+
     videoBackgroundFilterDesktop: any;
     alwaysPreviewVideo: boolean;
     afkTimeout: number;
@@ -80,7 +80,7 @@ export interface TextAndImagesSettings {
     convertEmoticons: boolean;
     viewNsfwCommands: boolean;
     includeStickersInAutocomplete: boolean;
-    // TODO: type these
+
     explicitContentSettings: any;
     goreContentSettings: any;
     showMentionSuggestions: boolean;
@@ -144,7 +144,7 @@ export interface AppearanceSettings {
     launchPadMode: number;
     uiDensity: UIDensity;
     swipeRightToLeftMode: number;
-    // TODO: type
+
     clientThemeSettings: any;
 }
 
@@ -154,7 +154,7 @@ export interface GuildFoldersSettings {
 }
 
 export interface AudioContextSettings {
-    // TODO: finish these
+
     user: Record<string, any>;
     stream: Record<string, any>;
 }
@@ -164,7 +164,7 @@ export interface ClipsSettings {
 }
 
 export interface InAppFeedbackSettings {
-    // TODO: finish typing
+
     inAppFeedbackStates: Record<string, any>;
 }
 
@@ -177,7 +177,7 @@ export interface UserSettings {
     textAndImages: TextAndImagesSettings;
     notifications: NotificationsSettings;
     privacy: PrivacySettings;
-    // TODO: finish typing
+
     debug: Record<string, any>;
     gameLibrary: GameLibrarySettings;
     status: StatusSettings;
@@ -190,7 +190,7 @@ export interface UserSettings {
 }
 
 export interface FrecencySettings {
-    // TODO: type all of these
+
     versions: any;
     favoriteGifs: any;
     favoriteStickers: any;
@@ -206,7 +206,7 @@ export interface FrecencySettings {
 }
 
 export interface ProtoState {
-    // TODO: type
+
     proto: any;
 }
 
@@ -221,7 +221,7 @@ export class UserSettingsProtoStore extends FluxStore {
     getGuildFolders(): GuildFolder[];
     getGuildRecentsDismissedAt(guildId: string): number;
     getDismissedGuildContent(guildId: string): Record<string, number> | null;
-    // TODO: finish typing
+
     getGuildDismissedContentState(guildId: string): any;
     getGuildsProto(): Record<string, GuildProto>;
     getDefaultGuildThemePreference(): number;

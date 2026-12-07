@@ -16,7 +16,7 @@ export interface PresenceStoreState {
     activities: Record<string, Activity[]>;
     filteredActivities: Record<string, Activity[]>;
     hiddenActivities: Record<string, Activity[]>;
-    // TODO: finish typing
+
     activityMetadata: Record<string, any>;
     clientStatuses: Record<string, ClientStatusMap>;
 }
@@ -24,13 +24,13 @@ export interface PresenceStoreState {
 export class PresenceStore extends FluxStore {
     findActivity(userId: string, predicate: (activity: Activity) => boolean, guildId?: string): Activity | undefined;
     getActivities(userId: string, guildId?: string): Activity[];
-    // TODO: finish typing
+
     getActivityMetadata(userId: string): any;
     getAllApplicationActivities(applicationId: string): UserAndActivity[];
     getApplicationActivity(userId: string, applicationId: string, guildId?: string): Activity | null;
     getClientStatus(userId: string): ClientStatusMap;
     getHiddenActivities(userId: string, guildId?: string | null): Activity[];
-    /** literally just getActivities(...)[0] */
+
     getPrimaryActivity(userId: string, guildId?: string): Activity | null;
     getState(): PresenceStoreState;
     getStatus(userId: string, guildId?: string | null, defaultStatus?: OnlineStatus): OnlineStatus;

@@ -26,15 +26,15 @@ import { fileURLToPath } from "node:url";
 
 const BASE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE_DIR = join(BASE_DIR, "dist", "Installer");
-// This is only the developer injection tool: all patched code comes from dist/desktop.
-// Os instaladores distribuidos usam a release do proprio repositorio (brand.json).
+
+
 const BASE_URL = "https://github.com/anjofatiado/Pandacord/releases/latest/download/";
 
 function getFilename() {
     const files = {
         win32: { x64: "PandacordInstallerCli.exe", arm64: "PandacordInstallerCli-arm64.exe" },
         linux: { x64: "PandacordInstallerCli-Linux-x86_64", arm64: "PandacordInstallerCli-Linux-aarch64" },
-        // TODO: nao ha instalador CLI de macOS publicado nas releases do Pandacord.
+
         darwin: { x64: "PandacordInstallerCli-macOS-x64", arm64: "PandacordInstallerCli-macOS-arm64" }
     };
     const filename = files[process.platform]?.[process.arch];
@@ -99,12 +99,12 @@ try {
         const platform = process.platform === "win32" ? "windows" : process.platform === "linux" ? "linux" : null;
         if (platform) {
             const { version } = JSON.parse(readFileSync(join(BASE_DIR, "package.json"), "utf8"));
-            // A URL da API do Pandacord vem de brand.json (campo apiUrl). Sem ela
-            // configurada, o registro e ignorado em vez de ir para o servidor de outro projeto.
+
+
             let apiUrl = "";
             try {
                 apiUrl = JSON.parse(readFileSync(join(BASE_DIR, "..", "brand.json"), "utf8")).apiUrl || "";
-            } catch { /* brand.json sem apiUrl: sem registro */ }
+            } catch {}
             if (apiUrl) {
                 try {
                     const response = await fetch(`${String(apiUrl).replace(/\/$/, "")}/api/client/install`, {

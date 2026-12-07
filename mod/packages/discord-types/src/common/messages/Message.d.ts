@@ -73,7 +73,7 @@ export interface MessageComponent {
     components?: MessageComponent[];
 }
 
-/* The most basic message structure. Does not necessarily have an ID, e.g. in case of forwarded messages */
+
 export class BasicMessage extends DiscordRecord {
     constructor(message: object);
     type: MessageType;
@@ -91,9 +91,7 @@ export class BasicMessage extends DiscordRecord {
     hasFlag(flag: MessageFlags): boolean;
 }
 
-/*
- * TODO: looks like discord has moved over to Date instead of Moment;
- */
+
 export class Message extends BasicMessage {
     activity: MessageActivity | null;
     activityInstance: { applicationId: string; instanceId: string; } | null;
@@ -109,9 +107,7 @@ export class Message extends BasicMessage {
     } | null;
     changelogId: string | null;
     channel_id: string;
-    /**
-     * NOTE: not fully typed
-     */
+
     codedLinks: {
         code?: string;
         type: CodedLinkType;
@@ -207,21 +203,13 @@ export class Message extends BasicMessage {
     tts: boolean;
     webhookId: string | undefined;
 
-    /**
-     *  Doesn't actually update the original message; it just returns a new message instance with the added reaction.
-     */
+
     addReaction(emoji: ReactionEmoji, fromCurrentUser: boolean): Message;
-    /**
-     * Searches each reaction and if the provided string has an index above -1 it'll return the reaction object.
-     */
+
     getReaction(name: string): MessageReaction;
-    /**
-     * Doesn't actually update the original message; it just returns the message instance without the reaction searched with the provided emoji object.
-     */
+
     removeReactionsForEmoji(emoji: ReactionEmoji): Message;
-    /**
-     * Doesn't actually update the original message; it just returns the message instance without the reaction.
-     */
+
     removeReaction(emoji: ReactionEmoji, fromCurrentUser: boolean): Message;
 
     getChannelId(): string;
@@ -237,11 +225,11 @@ export class Message extends BasicMessage {
     userHasReactedWithEmoji(emoji: ReactionEmoji, burst?: boolean): boolean;
     addReactionBatch(reactions: { emoji: ReactionEmoji; users: string[]; }[], burstReactions: { emoji: ReactionEmoji; users: string[]; }[]): Message;
 
-    /** Vencord added */
+
     deleted?: boolean;
 }
 
-/** A smaller Message object found in FluxDispatcher and elsewhere. */
+
 export interface MessageJSON {
     attachments: MessageAttachment[];
     author: UserJSON;
@@ -310,7 +298,7 @@ export interface MessageReaction {
     me: boolean;
 }
 
-// Object.keys(findByProps("REPLYABLE")).map(JSON.stringify).join("|")
+
 export type MessageTypeSets = Record<
     "UNDELETABLE" | "GUILD_DISCOVERY_STATUS" | "USER_MESSAGE" | "NOTIFIABLE_SYSTEM_MESSAGE" | "REPLYABLE" | "FORWARDABLE" | "REFERENCED_MESSAGE_AVAILABLE" | "AVAILABLE_IN_GUILD_FEED" | "DEADCHAT_PROMPTS" | "NON_COLLAPSIBLE" | "NON_PARSED" | "AUTOMOD_INCIDENT_ACTIONS" | "SELF_MENTIONABLE_SYSTEM" | "SCHEDULABLE",
     Set<MessageType>

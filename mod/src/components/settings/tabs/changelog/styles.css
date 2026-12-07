@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/* Existing changelog styles */
+
 .vc-changelog-entry {
     padding: 0.75em;
     margin-bottom: 0.5em;
@@ -97,7 +97,7 @@
     font-size: 0.875em;
 }
 
-/* New Plugins Section Styles */
+
 .vc-changelog-new-plugins-section {
     margin-bottom: 1.5em;
     padding: 1em;
@@ -189,7 +189,7 @@
     border-left: 4px solid var(--status-warning);
 }
 
-/* Update Logs Styles */
+
 .vc-changelog-history {
     margin-top: 1.5em;
 }
@@ -269,7 +269,7 @@
     border-top: 1px solid var(--background-base-lowest);
     animation: expand-content 0.2s ease-out;
 
-    /* allow content to expand naturally (fixes cramming of elements) */
+
     min-height: auto !important;
     max-height: none !important;
     overflow: visible !important;
@@ -301,13 +301,13 @@
     padding-top: 0;
 }
 
-/* fix plugin entry padding to match commit entries (this took 3 different tries bro) */
+
 .vc-changelog-plugins-list .vc-changelog-entry {
     padding: 0.75em;
     margin-bottom: 0.5em;
 }
 
-/* Visual refresh support */
+
 .visual-refresh .vc-changelog-entry {
     background-color: var(--background-surface-high);
     border: 1px solid var(--border-subtle);
@@ -336,7 +336,7 @@
     margin-bottom: 0;
 }
 
-/* consistent padding for required plugin entries in logs */
+
 .vc-changelog-plugins-list .vc-changelog-entry.required {
     padding-left: calc(0.75em - 4px);
     margin-bottom: 0.5em;
@@ -364,7 +364,7 @@
     background: var(--text-default);
 }
 
-/* Current changes section */
+
 .vc-changelog-current {
     margin-bottom: 1.5em;
 }
@@ -375,7 +375,7 @@
     gap: 0.5em;
 }
 
-/* Scrollbar styling for history list and log content */
+
 .vc-changelog-history-list::-webkit-scrollbar,
 .vc-changelog-log-content::-webkit-scrollbar {
     width: 6px;
@@ -443,7 +443,7 @@
     border-left: 4px solid var(--status-warning);
 }
 
-/* Responsive design */
+
 @media (width <= 768px) {
     .vc-changelog-new-plugins-grid {
         grid-template-columns: 1fr;
@@ -475,7 +475,6 @@
     }
 }
 
-/* Animation for expanding/collapsing logs */
 
 @keyframes expand-content {
     from {
@@ -489,7 +488,7 @@
     }
 }
 
-/* Badge styles for plugin counts */
+
 .vc-changelog-badge {
     display: inline-flex;
     align-items: center;
@@ -510,7 +509,7 @@
     background-color: var(--status-positive);
 }
 
-/* Required plugin styling */
+
 .vc-changelog-dep-text {
     font-size: 0.875em;
     color: var(--text-subtle);
@@ -518,7 +517,7 @@
     font-style: italic;
 }
 
-/* Visual refresh support for required plugins */
+
 .visual-refresh .vc-changelog-new-plugin-tag.required {
     background-color: var(--status-warning);
     border: 1px solid var(--status-warning-background);
@@ -529,14 +528,14 @@
     background-color: var(--card-secondary-bg);
 }
 
-/* Global overrides for changelog in settings modal */
+
 .vc-settings-tab [class*="changelog"] {
     min-height: auto !important;
     max-height: none !important;
     overflow: visible !important;
 }
 
-/* Ensure Forms.FormSection doesn't constrain changelog */
+
 .vc-settings-tab .vc-changelog-history,
 .vc-settings-tab .vc-changelog-history-list,
 .vc-settings-tab .vc-changelog-log-content {
@@ -550,7 +549,7 @@
     background-color: var(--card-secondary-bg);
 }
 
-/* Trash icon styling */
+
 .vc-changelog-delete-button {
     transition:
         opacity 0.2s ease,

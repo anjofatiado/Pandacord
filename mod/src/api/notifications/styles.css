@@ -1,5 +1,5 @@
 .vc-notification-root {
-    /* clear default button styles */
+
     all: unset;
     display: flex;
     flex-direction: column;

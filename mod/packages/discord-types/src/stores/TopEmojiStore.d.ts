@@ -1,7 +1,7 @@
 import { FluxStore } from "..";
 
 export interface TopEmojiState {
-    /** emoji ids sorted by rank */
+
     topEmojisByGuildId: Record<string, string[]>;
 }
 

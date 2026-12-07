@@ -56,7 +56,7 @@ export const ALLOWED_PROTOCOLS = [
     "tg:",
 ];
 
-export const IS_VANILLA = /* @__PURE__ */ process.argv.includes("--vanilla");
+export const IS_VANILLA =  process.argv.includes("--vanilla");
 
 if (IS_DEV) {
     const prodDir = join(DATA_DIR, "..");

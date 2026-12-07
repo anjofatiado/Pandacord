@@ -4,7 +4,7 @@ import { Channel, FluxStore } from "..";
 export interface FavoriteChannel {
     id: string;
     nickname: string | null;
-    /** 0 = unset, 1 = reference to the original channel, 2 = category */
+
     type: 0 | 1 | 2;
     channelType: ChannelType | undefined;
     order: number;
@@ -22,7 +22,7 @@ export class FavoriteStore extends FluxStore {
     getCategoryRecord(channelId: string): Channel | null;
     getNickname(channelId: string | null | undefined): string | undefined;
     getFavoritesCount(): number;
-    /** excludes categories */
+
     getFavoritesCountAgainstLimit(): number;
     hasStoredFavorites(): boolean;
 }

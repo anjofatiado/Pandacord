@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Bateria do bloqueio temporário de streams. Roda com:
-// npx tsx src/pandacordplugins/pandaAutoMod/streamBlock.test.ts (a partir de mod/)
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

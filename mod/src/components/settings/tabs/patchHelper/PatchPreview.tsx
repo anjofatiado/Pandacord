@@ -14,7 +14,7 @@ import { ReplaceFn } from "@utils/types";
 import { Parser, useMemo, useState } from "@webpack/common";
 import type { Change } from "diff";
 
-// Do not include diff in standalone builds (side effects import)
+
 if (!IS_STANDALONE) {
     var differ = require("diff") as typeof import("diff");
 }

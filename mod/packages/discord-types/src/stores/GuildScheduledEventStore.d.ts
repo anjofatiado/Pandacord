@@ -35,7 +35,7 @@ export interface GuildScheduledEvent {
     entity_metadata: GuildScheduledEventEntityMetadata | null;
     sku_ids: string[];
     recurrence_rule: GuildScheduledEventRecurrenceRule | null;
-    // TODO: type
+
     guild_scheduled_event_exceptions: any[];
     auto_start: boolean;
 }
@@ -47,7 +47,7 @@ export interface GuildScheduledEventRsvp {
 }
 
 export interface GuildScheduledEventUsers {
-    // TODO: finish typing
+
     [userId: string]: any;
 }
 

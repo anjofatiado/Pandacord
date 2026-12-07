@@ -20,9 +20,9 @@ export interface GameStoreState {
     detectableGamesEtag: string;
     detectableGames: DetectableGame[];
     blocklistEtag: string;
-    /** lowercased executable names */
+
     blocklistExecutables: string[];
-    /** case-insensitive regex sources */
+
     blocklistPatterns: string[];
 }
 
@@ -37,7 +37,7 @@ export class GameStore extends FluxStore {
     getState(): GameStoreState;
     get games(): DetectableGame[];
     getDetectableGame(applicationId: string): DetectableGame | undefined;
-    /** returns matching application ids */
+
     searchGamesByName(name: string | null | undefined): string[];
     findGame(game: RunningGame, onNameMatch?: (game: DetectableGame) => void): DetectableGame | undefined;
     getOfficialGame(application: Application | null | undefined): DetectableGame | null | undefined;
@@ -48,11 +48,11 @@ export class GameStore extends FluxStore {
     get blocklistEtag(): string;
     get lastFetched(): number | null;
     get hasAttemptedFetch(): boolean;
-    /** ms */
+
     get detectableGamesTtl(): number;
     canFetchDetectableGames(): boolean;
     canFetchExecutableBlocklist(): boolean;
-    /** accepts a file name or the last two path segments */
+
     getGameByExecutable(executable: string | null | undefined): DetectableGame | undefined;
     shouldBlock(game: RunningGame): boolean;
     getBlockReason(game: RunningGame): GameBlockReason | null;

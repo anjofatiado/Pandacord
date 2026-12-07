@@ -4,26 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// ─── PandaAutoMod ────────────────────────────────────────────────────────────
-// Moderação automática do Pandacord, no lado do cliente.
-//
-// O que ele faz: filtra palavras e frases em PT-BR, convites do Discord,
-// links suspeitos, CAPS excessivo, flood e spam — e age conforme as
-// configurações: apagar a mensagem, avisar o usuário, banir do APLICATIVO
-// Pandacord (nunca do servidor do Discord) e bloquear temporariamente o
-// vídeo/transmissão do usuário sinalizado (só para quem roda o mod).
-//
-// O que ele NÃO faz (e nenhum mod de cliente faz):
-// - Banir alguém de um servidor do Discord (isso é coisa de moderador do
-//   servidor, com a permissão dele — o mod não tem esse poder).
-// - Ban por IP no Discord (o IP não é exposto para clientes; o bloqueio por
-//   IP vive no servidor da API do Pandacord).
-// - Desligar a câmera ou a tela de outra pessoa no servidor (só dá para
-//   esconder/mutar localmente, para quem roda o mod).
-// Detalhes no README do plugin.
-//
-// Segurança: tudo aqui é defensivo — qualquer falha (sem permissão, sem
-// rede, API fora do ar) vira log, nunca quebra o cliente.
 
 import { DataStore } from "@api/index";
 import { plugins as PluginsRegistry, stopPlugin } from "@api/PluginManager";
@@ -45,7 +25,6 @@ const WARN_COOLDOWN_MS = 5 * 60 * 1000;
 const SELF_BAN_SWEEP_MS = 60_000;
 const SHARED_BANS_REFRESH_MS = 10 * 60 * 1000;
 
-// ─── Log de moderação (só local) ─────────────────────────────────────────────
 
 export interface ModLogEntry {
     id: string;
@@ -69,7 +48,7 @@ function notifyLogListeners() { logListeners.forEach(fn => fn()); }
 async function persistLog() {
     try {
         await DataStore.set(LOG_KEY, logEntries.slice(0, MAX_LOG_ENTRIES));
-    } catch { /* log em memória continua valendo */ }
+    } catch {}
 }
 
 function addLogEntry(entry: Omit<ModLogEntry, "id" | "at">) {
@@ -83,10 +62,9 @@ async function loadLog() {
     try {
         const saved = (await DataStore.get(LOG_KEY)) as ModLogEntry[] | null | undefined;
         if (Array.isArray(saved)) logEntries.push(...saved.slice(0, MAX_LOG_ENTRIES));
-    } catch { /* começa vazio */ }
+    } catch {}
 }
 
-// ─── Configurações ───────────────────────────────────────────────────────────
 
 export const settings = definePluginSettings({
     observeMode: {
@@ -215,7 +193,6 @@ export const settings = definePluginSettings({
     },
 });
 
-// ─── Painel do log (nas configurações) ───────────────────────────────────────
 
 function ModLogPanel() {
     const [, tick] = React.useState(0);
@@ -254,7 +231,6 @@ function ModLogPanel() {
     );
 }
 
-// ─── Painel de banimentos do aplicativo (nas configurações) ──────────────────
 
 function BansPanel() {
     const [, tick] = React.useState(0);
@@ -315,7 +291,6 @@ function BansPanel() {
     );
 }
 
-// ─── Tela de suspensão (quando QUEM RODA o mod está banido) ──────────────────
 
 function BanModal({ ban, onClose, ...props }: RenderModalProps & { ban: AppBanRecord; }) {
     const date = ban.date ? new Date(ban.date).toLocaleDateString("pt-BR") : null;
@@ -341,17 +316,16 @@ function BanModal({ ban, onClose, ...props }: RenderModalProps & { ban: AppBanRe
 }
 
 function showBanModal(ban: AppBanRecord) {
-    // Mostra no máximo uma vez por banimento nesta sessão: o aviso é para
-    // informar, não para travar o Discord (que continua funcionando sem o mod).
+
+
     const key = `${ban.id}:${ban.date}`;
     if (banModalShownFor === key) return;
     banModalShownFor = key;
     try {
         openModal(props => <BanModal {...props} ban={ban} />);
-    } catch { /* o aviso é secundário: a suspensão continua valendo mesmo sem ele */ }
+    } catch {}
 }
 
-// ─── Estado interno ──────────────────────────────────────────────────────────
 
 const floodTracker = new FloodTracker();
 const streamBlocks = new StreamBlockList();
@@ -394,15 +368,10 @@ function toastSelf(message: string, failure = false) {
     if (!settings.store.notifySelf) return;
     try {
         Toasts.show({ message, type: failure ? Toasts.Type.FAILURE : Toasts.Type.SUCCESS, id: Toasts.genId() });
-    } catch { /* aviso é secundário */ }
+    } catch {}
 }
 
-// ─── Bloqueio temporário de vídeo/transmissão (só local) ─────────────────────
 
-// Os setters (desligar vídeo/mutar) vivem na conexão de voz ativa, não na
-// store — a store só tem os getters (isLocalVideoDisabled / isLocalMute).
-// Sem conexão de voz não há stream para bloquear: o bloqueio fica registrado
-// e vale quando você estiver em call.
 function getVoiceConnection() {
     try {
         const engine = MediaEngineStore.getMediaEngine?.();
@@ -426,8 +395,7 @@ function applyStreamBlock(userId: string, reason: string) {
         const durationMs = Math.max(1, settings.store.streamBlockMinutes) * 60_000;
         streamBlocks.block(userId, reason, durationMs, Date.now(), { videoWasDisabled, audioWasMuted });
 
-        // Esconde o vídeo/câmera e muta o áudio SÓ PARA QUEM RODA O MOD.
-        // Não desliga nada do lado da pessoa — isso nenhum mod consegue.
+
         const conn = getVoiceConnection();
         conn?.setLocalVideoDisabled(userId, true);
         conn?.setLocalMute(userId, true);
@@ -435,7 +403,7 @@ function applyStreamBlock(userId: string, reason: string) {
         const existing = streamTimers.get(userId);
         if (existing) clearTimeout(existing);
         streamTimers.set(userId, setTimeout(() => releaseStreamBlock(userId), durationMs));
-    } catch { /* bloqueio é secundário: o log já registrou a detecção */ }
+    } catch {}
 }
 
 function releaseStreamBlock(userId: string) {
@@ -447,15 +415,14 @@ function releaseStreamBlock(userId: string) {
     }
     if (!entry) return;
     try {
-        // Só restaura o que fomos nós que mudamos — se já estava desligado/
-        // mutado antes, deixa como estava.
+
+
         const conn = getVoiceConnection();
         if (!entry.videoWasDisabled) conn?.setLocalVideoDisabled(userId, false);
         if (!entry.audioWasMuted) conn?.setLocalMute(userId, false);
-    } catch { /* nada a fazer */ }
+    } catch {}
 }
 
-// ─── Ações quando algo é detectado ───────────────────────────────────────────
 
 interface AnyMessage {
     id: string;
@@ -474,7 +441,7 @@ async function handleDetections(message: AnyMessage, detections: Detection[]) {
     const observe = settings.store.observeMode;
 
     if (!observe) {
-        // 1) Apagar a mensagem (só com permissão).
+
         if (settings.store.deleteMessage && canManageMessages(message.channel_id, message.guild_id ?? "")) {
             try {
                 await RestAPI.del(`/channels/${message.channel_id}/messages/${message.id}`);
@@ -484,7 +451,7 @@ async function handleDetections(message: AnyMessage, detections: Detection[]) {
             }
         }
 
-        // 2) Avisar no canal (com cooldown para não virar spam).
+
         if (settings.store.warnUser && canSendMessages(message.channel_id, message.guild_id ?? "")) {
             const last = warnCooldowns.get(message.author.id) ?? 0;
             if (Date.now() - last > WARN_COOLDOWN_MS) {
@@ -495,17 +462,17 @@ async function handleDetections(message: AnyMessage, detections: Detection[]) {
                         body: { content: `⚠️ <@${message.author.id}> sua mensagem foi sinalizada pelo PandaAutoMod (${worst.reason}).` },
                     });
                     actions.push("avisado");
-                } catch { /* aviso é secundário */ }
+                } catch {}
             }
         }
 
-        // 3) Ban do APLICATIVO em infrações graves (severidade 3).
+
         if (settings.store.banApp && worst.severity >= 3 && !isAppBanned(message.author.id)) {
             await addAppBan(message.author.id, worst.reason, "PandaAutoMod");
             actions.push("banido_do_app");
         }
 
-        // 4) Bloqueio temporário de vídeo/transmissão (severidade 2+).
+
         if (settings.store.streamBlockEnabled && worst.severity >= 2) {
             applyStreamBlock(message.author.id, worst.reason);
             actions.push(`video_bloqueado_${settings.store.streamBlockMinutes}min`);
@@ -538,12 +505,12 @@ function onMessageCreate(event: { message?: AnyMessage; }) {
         if (selfBan) return;
         const message = event?.message;
         if (!message?.content || !message.author?.id) return;
-        if (!message.guild_id) return; // só modera servidores, nunca DM
+        if (!message.guild_id) return;
         const me = UserStore.getCurrentUser?.();
-        if (me && message.author.id === me.id) return; // nunca modera a si mesmo
+        if (me && message.author.id === me.id) return;
         if (parseList(settings.store.trustedUserIds).includes(message.author.id)) return;
         if (isAppBanned(message.author.id)) {
-            // Usuário já banido do aplicativo: registra a atividade dele.
+
             addLogEntry({
                 userId: message.author.id,
                 userName: message.author.global_name ?? message.author.username ?? message.author.id,
@@ -571,15 +538,14 @@ function onMessageCreate(event: { message?: AnyMessage; }) {
         if (detections.length === 0) return;
         void handleDetections(message, detections);
     } catch {
-        // Nunca quebra o cliente por causa do automod.
+
     }
 }
 
-// ─── Suspensão de quem roda o mod ────────────────────────────────────────────
 
 function enforceSelfBan(ban: AppBanRecord) {
-    // Para os plugins próprios (menos o próprio automod) e marca como
-    // desligados, para não voltarem sozinhos. Fechar o aviso NÃO libera nada.
+
+
     for (const name of PANDACORD_PLUGIN_NAMES) {
         if (name === "PandaAutoMod") continue;
         try {
@@ -587,7 +553,7 @@ function enforceSelfBan(ban: AppBanRecord) {
             if (plugin?.started) stopPlugin(plugin);
             const entry = (Settings.plugins as Record<string, { enabled?: boolean }>)[name];
             if (entry) entry.enabled = false;
-        } catch { /* segue para o próximo plugin */ }
+        } catch {}
     }
     floodTracker.reset();
     if (!selfBanSweep) {
@@ -598,7 +564,7 @@ function enforceSelfBan(ban: AppBanRecord) {
                 try {
                     const plugin = (PluginsRegistry as Record<string, Plugin | undefined>)[name];
                     if (plugin?.started) stopPlugin(plugin);
-                } catch { /* segue */ }
+                } catch {}
             }
         }, SELF_BAN_SWEEP_MS);
     }
@@ -609,8 +575,8 @@ function clearSelfBanEnforcement() {
         clearInterval(selfBanSweep);
         selfBanSweep = null;
     }
-    // Os plugins NÃO voltam sozinhos: quem foi suspenso religa à mão quando
-    // o banimento acabar. Isso evita que a suspensão "suma" por engano.
+
+
 }
 
 function checkSelfBan(showModal = false) {
@@ -628,7 +594,7 @@ function checkSelfBan(showModal = false) {
         } else if (ban && showModal) {
             showBanModal(ban);
         }
-    } catch { /* sem usuário logado ainda: tenta de novo na conexão */ }
+    } catch {}
 }
 
 function onConnectionOpen() {
@@ -652,8 +618,8 @@ export default definePlugin({
                 void refreshSharedBans(settings.store.apiUrl);
             }, SHARED_BANS_REFRESH_MS);
         }
-        // Se quem roda o mod está suspenso, mostra a tela e bloqueia os
-        // recursos do Pandacord — o Discord continua funcionando sem o mod.
+
+
         checkSelfBan(true);
         FluxDispatcher.subscribe("MESSAGE_CREATE", onMessageCreate);
         FluxDispatcher.subscribe("CONNECTION_OPEN", onConnectionOpen);

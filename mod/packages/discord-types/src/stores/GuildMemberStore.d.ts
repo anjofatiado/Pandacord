@@ -6,7 +6,7 @@ export interface PendingRoleUpdates {
 }
 
 export class GuildMemberStore extends FluxStore {
-    /** @returns Format: [guildId-userId: Timestamp (string)] */
+
     getCommunicationDisabledUserMap(): Record<string, string>;
     getCommunicationDisabledVersion(): number;
 

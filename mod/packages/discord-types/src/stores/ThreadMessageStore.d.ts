@@ -12,6 +12,6 @@ export class ThreadMessageStore extends FluxStore {
     getCount(channelId: string): number | null;
     getMostRecentMessage(channelId: string): Message | null;
     getChannelThreadsVersion(parentChannelId: string): number | undefined;
-    /** keyed by thread id */
+
     getInitialOverlayState(): Record<string, ThreadMessageInfo>;
 }

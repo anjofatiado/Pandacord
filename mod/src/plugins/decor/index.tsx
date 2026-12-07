@@ -91,8 +91,8 @@ export default definePlugin({
             ]
         },
         ...[
-            "#{intl::COLLECTIBLES_NAMEPLATE_PREVIEW_A11Y}", // Nameplate preview
-            "#{intl::COLLECTIBLES_PROFILE_PREVIEW_A11Y}", // Avatar preview
+            "#{intl::COLLECTIBLES_NAMEPLATE_PREVIEW_A11Y}",
+            "#{intl::COLLECTIBLES_PROFILE_PREVIEW_A11Y}",
         ].map(find => ({
             find,
             replacement: {

@@ -108,11 +108,11 @@ export async function loadLazyChunks() {
             return matches.sort((a, b) => a.index! - b.index!);
         }
 
-        // oxlint-disable-next-line no-unused-vars
+
         let foundCssDebuggingLoad = false;
 
         async function searchAndLoadLazyChunks(factoryCode: string) {
-            // Workaround to avoid loading the CSS debugging chunk which turns the app pink
+
 
             const hasCssDebuggingLoad = foundCssDebuggingLoad = false;
 

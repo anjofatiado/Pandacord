@@ -6,7 +6,7 @@ export interface ChannelMemberCount {
 }
 
 export class ChannelMemberCountStore extends FluxStore {
-    /** keyed by channel id */
+
     getState(): Record<string, ChannelMemberCount>;
     getMemberCount(channelId: string): ChannelMemberCount;
     requestCount(guildId: string, channelId: string): void;

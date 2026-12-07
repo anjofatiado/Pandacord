@@ -16,7 +16,7 @@ export type AudioErrorHandler = ((error: Error) => void);
 export const audioProcessorFunctions: Record<string, AudioProcessor> = {};
 
 export enum AudioType {
-    /** An external URL that follows the Content Security Policy. */
+
     URL = "url",
     DATA = "data-uri",
     BLOB = "blob",

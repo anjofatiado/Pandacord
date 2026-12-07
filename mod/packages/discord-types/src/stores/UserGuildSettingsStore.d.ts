@@ -46,7 +46,7 @@ export class UserGuildSettingsStore extends FluxStore {
 
     allowAllMessages(channel: Channel): boolean;
     allowNoMessages(channel: Channel): boolean;
-    // TODO: finish typing
+
     getAllSettings(): { userGuildSettings: Record<string, GuildSettings>; };
     getChannelFlags(channel: Channel): ChannelOverrideFlags;
     getChannelIdFlags(guildId: string, channelId: string): ChannelOverrideFlags;
@@ -64,7 +64,7 @@ export class UserGuildSettingsStore extends FluxStore {
     getNewForumThreadsCreated(channel: Channel): boolean;
     getNotifyHighlights(guildId: string): NotifyHighlights;
     getOptedInChannels(guildId: string): string[];
-    // TODO: finish typing these
+
     getOptedInChannelsWithPendingUpdates(guildId: string): Record<string, any>;
     getPendingChannelUpdates(guildId: string): Record<string, any>;
     getState(): UserGuildSettingsState;

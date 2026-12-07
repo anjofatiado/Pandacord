@@ -232,7 +232,7 @@ export async function saveUpdateSession(
             commits.length > 0 ? commits[0].hash : currentHash;
 
         if (lastRepoCheck === latestRepoHash) {
-            // if the state hasn't changed last check, do NOT make a new log
+
             return;
         }
     }
@@ -255,7 +255,7 @@ export async function saveUpdateSession(
         if (commits.length > 0) {
             toHash = commits[0].hash;
         }
-        // If no commits, fromHash === toHash (up to date)
+
     } else {
         fromHash = lastSeenHash || "unknown";
         toHash = currentHash;

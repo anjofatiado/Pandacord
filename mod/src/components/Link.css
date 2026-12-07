@@ -12,7 +12,7 @@
     opacity: 0.5;
 }
 
-/* Forced colors mode (high contrast accessibility) */
+
 .enable-forced-colors .vc-link,
 .enable-forced-colors .vc-link-underline-on-hover {
     background-color: canvas;

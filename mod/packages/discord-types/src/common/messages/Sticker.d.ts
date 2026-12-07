@@ -11,7 +11,7 @@ interface BaseSticker extends StickerItem {
     available: boolean;
     description: string;
     sort_value?: number;
-    /** a comma separated string */
+
     tags: string;
 }
 

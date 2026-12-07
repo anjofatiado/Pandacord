@@ -77,12 +77,9 @@ export type ReplaceFn = (match: string, ...groups: string[]) => string;
 export interface PatchReplacement {
     match: string | RegExp;
     replace: string | ReplaceFn;
-    /** Do not warn if this replacement did no changes */
+
     noWarn?: boolean;
-    /**
-     * A function which returns whether this patch replacement should be applied.
-     * This is ran before patches are registered, so if this returns false, the patch will never be registered.
-     */
+
     predicate?(): boolean;
     fromBuild?: number;
     toBuild?: number;
@@ -93,13 +90,10 @@ export interface Patch {
     find: string | RegExp;
     replacement: PatchReplacement | PatchReplacement[];
     all?: boolean;
-    /** Do not warn if this patch did no changes */
+
     noWarn?: boolean;
     group?: boolean;
-    /**
-     * A function which returns whether this patch replacement should be applied.
-     * This is ran before patches are registered, so if this returns false, the patch will never be registered.
-     */
+
     predicate?(): boolean;
     fromBuild?: number;
     toBuild?: number;
