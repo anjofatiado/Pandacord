@@ -70,6 +70,15 @@ test("GET perfil de badges devolve o formato esperado pelo cliente", async () =>
     assert.equal((await fetch(`${base}/api/client/profiles/abc/badges`)).status, 404);
 });
 
+test("rotas do site servem a página (SPA)", async () => {
+    for (const path of ["/downloads", "/plugins", "/sobre"]) {
+        const res = await fetch(`${base}${path}`);
+        assert.equal(res.status, 200);
+        assert.match(await res.text(), /Pandacord/);
+    }
+    assert.equal((await fetch(`${base}/rota-que-nao-existe`)).status, 404);
+});
+
 test("arquivos estáticos e proteção contra path traversal", async () => {
     const home = await fetch(`${base}/`);
     assert.equal(home.status, 200);
