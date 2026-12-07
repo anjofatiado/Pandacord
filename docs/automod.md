@@ -129,3 +129,32 @@ Rodar a bateria (a partir de `mod/`):
 ```bash
 npx tsx src/pandacordplugins/pandaAutoMod/detector.test.ts
 ```
+
+## Sempre ativo (não dá para desligar)
+
+O PandaAutoMod é um plugin **obrigatório** do Pandacord: ele é
+declarado com `required: true` no `definePlugin`, que é o mecanismo
+oficial do sistema de plugins do Vencord para plugins obrigatórios.
+Na prática:
+
+- **Vem habilitado por padrão** em instalações novas: o gerenciador
+  de plugins trata `required` como sempre habilitado, então o
+  automod inicia junto com o cliente mesmo sem nenhuma configuração
+  salva.
+- **Não pode ser desligado nas configurações**: na lista de plugins
+  ele aparece numa seção de obrigatórios, com o botão travado. O
+  "desligar tudo" da lista também pula plugins obrigatórios.
+- **Sem chave interna para desligar**: o plugin não tem mais a
+  opção "Ativar o PandaAutoMod" nas próprias configurações — a
+  moderação roda sempre que o plugin está ativo, que é sempre.
+
+O que continua configurável são as **ações** (apagar, avisar, banir
+do aplicativo, bloquear vídeo) e os filtros. O modo "Só observar"
+continua ligado por padrão: com ele ligado, o automod só registra
+no log, sem agir.
+
+Limitação honesta: caminhos de desenvolvedor fora da interface de
+configurações (ex.: o comando de gerenciar plugins da paleta de
+comandos, ou parar o plugin por código) ainda conseguem parar o
+plugin na sessão atual — mas na próxima abertura do cliente ele
+volta sozinho, porque `required` o força como habilitado.
