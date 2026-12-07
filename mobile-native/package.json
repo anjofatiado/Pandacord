@@ -48,7 +48,7 @@
     "moment": "2.31.0",
     "react-devtools": "^7.0.1",
     "react-native": "0.78.0",
-    "react-native-reanimated": "^3.18.0",
+    "react-native-reanimated": "^4.8.1",
     "spitroast": "^1.4.4",
     "type-fest": "^4.41.0"
   },
