@@ -69,8 +69,17 @@ jobs:
           java-version: "17"
           distribution: temurin
 
+      # O runner ja traz um SDK pre-instalado; o setup-android@v3 falha
+      # porque o `sdkmanager --licenses` dele pede confirmacao interativa.
+      # Aceita as licencas com `yes` e instala so o que o projeto precisa.
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -euo pipefail
+          SDK=/usr/local/lib/android/sdk
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "build-tools;33.0.0"
 
       - name: Restaurar keystore
         run: |
