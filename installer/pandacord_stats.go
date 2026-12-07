@@ -10,7 +10,7 @@ import (
 )
 
 // Best effort after patching succeeds. Network failure must not fail installation.
-func reportPandaCordInstall() {
+func reportPandacordInstall() {
 	if PandacordStatsURL == "" {
 		return
 	}
