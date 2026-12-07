@@ -110,6 +110,9 @@ func (w *CondWidget) Build() {
 
 func getChosenInstall() *DiscordInstall {
 	if radioIdx != customChoiceIdx {
+		if radioIdx < 0 || radioIdx >= len(discords) {
+			return nil
+		}
 		return discords[radioIdx].(*DiscordInstall)
 	}
 
@@ -493,7 +496,7 @@ func renderInstaller() g.Widget {
 	w := float32(wi) - 96
 
 	var currentDiscord *DiscordInstall
-	if radioIdx != customChoiceIdx {
+	if radioIdx != customChoiceIdx && radioIdx >= 0 && radioIdx < len(discords) {
 		currentDiscord = discords[radioIdx].(*DiscordInstall)
 	}
 	var isOpenAsar = currentDiscord != nil && currentDiscord.IsOpenAsar()
@@ -755,4 +758,3 @@ func loop() {
 
 	g.PopStyle()
 }
-
