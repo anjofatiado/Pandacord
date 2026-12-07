@@ -22,7 +22,7 @@
     "@swc/helpers": "^0.5.17",
     "@types/node": "^20.19.9",
     "@types/yargs-parser": "^21.0.3",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^7.18.0",
     "@typescript-eslint/typescript-estree": "^7.18.0",
     "chalk": "^5.4.1",
