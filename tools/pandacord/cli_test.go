@@ -55,7 +55,20 @@ func downloadFixtureServer(t *testing.T, assetBody []byte) *httptest.Server {
 	})
 	mux.HandleFunc("/repos/anjofatiado/Pandacord/releases", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `[{"tag_name": "v0.1.0", "name": "Pandacord v0.1.0", "published_at": "2026-12-06T23:00:00Z", "html_url": "https://github.com/anjofatiado/Pandacord/releases/tag/v0.1.0", "assets": []}]`)
+		fmt.Fprintf(w, `[{
+  "tag_name": "v0.1.0",
+  "name": "Pandacord v0.1.0",
+  "body": "Primeira release.",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-06T23:00:00Z",
+  "html_url": "https://github.com/anjofatiado/Pandacord/releases/tag/v0.1.0",
+  "assets": [
+    {"name": "PandacordInstaller.exe", "size": %d, "browser_download_url": "http://%s/PandacordInstaller.exe", "url": "http://%s/api/assets/1"},
+    {"name": "PandacordInstallerCli-Linux-x86_64", "size": %d, "browser_download_url": "http://%s/PandacordInstallerCli-Linux-x86_64", "url": "http://%s/api/assets/3"},
+    {"name": "SHA256SUMS.txt", "size": 100, "browser_download_url": "http://%s/SHA256SUMS.txt", "url": "http://%s/api/assets/2"}
+  ]
+}]`, len(assetBody), r.Host, r.Host, len(assetBody), r.Host, r.Host, r.Host, r.Host)
 	})
 	mux.HandleFunc("/PandacordInstaller.exe", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
@@ -216,7 +229,7 @@ func TestRunDoctorJSONIntegration(t *testing.T) {
 	if code := run([]string{"doctor", "--json"}, &out, &errOut); code != exitCodeOK {
 		t.Fatalf("run(doctor --json) = %d, stderr: %s", code, errOut.String())
 	}
-	if !strings.Contains(out.String(), `"tool_version": "0.1.0"`) {
+	if !strings.Contains(out.String(), fmt.Sprintf(`"tool_version": %q`, Version)) {
 		t.Errorf("saída JSON deveria conter a versão da ferramenta: %q", out.String())
 	}
 	if !strings.Contains(out.String(), "Sistema operacional") {
