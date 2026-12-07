@@ -1,0 +1,114 @@
+name: Publicar PandacordMobile
+
+# Build do APK Android do Pandacord e publicacao na release mobile-v<versao>.
+# O APK e assinado com o keystore guardado nos secrets do repositorio
+# (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) — o mesmo
+# keystore deve ser usado em todas as releases mobile, senao o Android
+# nao aceita atualizar o app instalado.
+#
+# O app baixa o bundle web (browser.js/browser.css) da release principal
+# v<versao> em tempo de execucao, entao este workflow tambem publica esses
+# dois arquivos na release principal. Rode-o DEPOIS que a release v<versao>
+# existir.
+#
+# Disparo manual (Actions > Publicar PandacordMobile > Run workflow) ou por
+# tag mobile-v*.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versao (ex.: 0.1.0)"
+        required: true
+        default: "0.1.0"
+  push:
+    tags:
+      - "mobile-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolver versao da tag
+        run: |
+          set -euo pipefail
+          if [[ "$VERSION" == mobile-v* ]]; then
+            echo "VERSION=${VERSION#mobile-v}" >> "$GITHUB_ENV"
+          fi
+          echo "Versao mobile: $VERSION"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: mod/pnpm-lock.yaml
+
+      - name: Build do bundle web (browser.js/browser.css)
+        run: |
+          set -euo pipefail
+          pnpm --dir mod install --frozen-lockfile
+          pnpm --dir mod buildWeb --skip-extension
+          ls -la mod/dist/browser/browser.js mod/dist/browser/browser.css
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Restaurar keystore
+        run: |
+          set -euo pipefail
+          base64 -d <<< "$KEYSTORE_BASE64" > "$HOME/keystore.jks"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+
+      - name: Build do APK
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew app:assembleRelease \
+            -Pandroid.injected.signing.store.file="$HOME/keystore.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ls -la app/build/outputs/apk/release/app-release.apk
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Publicar releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp mobile/app/build/outputs/apk/release/app-release.apk "PandacordMobile-$VERSION.apk"
+
+          if gh release view "mobile-v$VERSION" > /dev/null 2>&1; then
+            gh release upload "mobile-v$VERSION" "PandacordMobile-$VERSION.apk" --clobber
+          else
+            gh release create "mobile-v$VERSION" "PandacordMobile-$VERSION.apk" \
+              --title "PandacordMobile v$VERSION" \
+              --notes "App Android experimental do Pandacord (WebView que abre o discord.com/app e injeta o bundle web do Pandacord). Requer internet ao abrir: o app baixa o browser.js da release v$VERSION deste repositorio."
+          fi
+
+          # O app busca o bundle na release principal; publica os dois arquivos la.
+          gh release upload "v$VERSION" mod/dist/browser/browser.js mod/dist/browser/browser.css --clobber
