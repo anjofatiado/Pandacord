@@ -89,12 +89,6 @@ async function loadLog() {
 // ─── Configurações ───────────────────────────────────────────────────────────
 
 export const settings = definePluginSettings({
-    enabled: {
-        type: OptionType.BOOLEAN,
-        name: "Ativar o PandaAutoMod",
-        description: "Liga ou desliga toda a moderação automática.",
-        default: true,
-    },
     observeMode: {
         type: OptionType.BOOLEAN,
         name: "Só observar (modo de teste)",
@@ -541,7 +535,7 @@ async function handleDetections(message: AnyMessage, detections: Detection[]) {
 
 function onMessageCreate(event: { message?: AnyMessage; }) {
     try {
-        if (!settings.store.enabled || selfBan) return;
+        if (selfBan) return;
         const message = event?.message;
         if (!message?.content || !message.author?.id) return;
         if (!message.guild_id) return; // só modera servidores, nunca DM
@@ -644,8 +638,9 @@ function onConnectionOpen() {
 
 export default definePlugin({
     name: "PandaAutoMod",
-    description: "Moderação automática do Pandacord: filtra palavrões, ofensas e ódio em PT-BR, convites, links suspeitos, CAPS, flood e spam — com ações configuráveis, ban do aplicativo e bloqueio temporário de vídeo. Começa em modo 'só observar'.",
+    description: "Moderação automática do Pandacord: filtra palavrões, ofensas e ódio em PT-BR, convites, links suspeitos, CAPS, flood e spam — com ações configuráveis, ban do aplicativo e bloqueio temporário de vídeo. Sempre ativo: não pode ser desligado. Começa em modo 'só observar'.",
     authors: [{ name: "Haru", id: 1227436212982251533n }],
+    required: true,
     settings,
 
     async start() {
