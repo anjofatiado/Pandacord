@@ -52,9 +52,6 @@ function Icon({ height = 24, width = 24, className, children, viewBox, ...svgPro
     );
 }
 
-/**
- * Discord's link icon, as seen in the Message context menu "Copy Message Link" option
- */
 export function LinkIcon({ height = 24, width = 24, className }: IconProps) {
     return (
         <Icon
@@ -71,9 +68,6 @@ export function LinkIcon({ height = 24, width = 24, className }: IconProps) {
     );
 }
 
-/**
- * Discord's copy icon, as seen in the user panel popout on the right of the username and in large code blocks
- */
 export function CopyIcon(props: IconProps) {
     return (
         <Icon
@@ -90,9 +84,6 @@ export function CopyIcon(props: IconProps) {
     );
 }
 
-/**
- * Discord's ID icon, as seen in Developer Mode "Copy ID" context menu items
- */
 export function CopyIdIcon(props: IconProps) {
     return (
         <Icon
@@ -114,9 +105,6 @@ export function CopyIdIcon(props: IconProps) {
     );
 }
 
-/**
- * Discord's open external icon, as seen in the user profile connections
- */
 export function OpenExternalIcon(props: IconProps) {
     return (
         <Icon
@@ -194,9 +182,6 @@ export function OwnerCrownIcon(props: IconProps) {
     );
 }
 
-/**
- * Discord's screenshare icon, as seen in the connection panel
- */
 export function ScreenshareIcon(props: IconProps) {
     return (
         <Icon
@@ -300,9 +285,6 @@ export function DeleteIcon(props: IconProps) {
     );
 }
 
-/**
- * A plugin icon, created by CorellanStoma. https://github.com/CreArts-Community/Settings-Icons
- */
 export function PluginIcon(props: IconProps) {
     return (
         <Icon
@@ -557,9 +539,6 @@ export function WebsiteIcon(props: IconProps) {
     );
 }
 
-/**
- * A question mark inside a square, used as a placeholder icon when no other icon is available
- */
 export function PlaceholderIcon(props: IconProps) {
     return (
         <Icon

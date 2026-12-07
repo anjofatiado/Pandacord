@@ -14,52 +14,33 @@ import { isPluginEnabled } from "./PluginManager";
 export const enum BadgePosition {
   START,
   END,
-  /** Before every other custom badge group; native badges follow in the profile renderer. */
   FIRST,
 }
 
 export enum BadgeRarity {
-  COMMON = 1, // label hidden
+  COMMON = 1,
   RARE = 2,
   EPIC = 3,
   MYTHIC = 5,
 }
 
 export interface ProfileBadge {
-  /**
-   * Badge id, unused by vencord, required by discord
-   */
   id: string;
-  /** The tooltip to show on hover. Required for image badges */
   description?: string;
-  /** Custom component for the badge (tooltip not included) */
   component?: ComponentType<ProfileBadge & BadgeUserArgs>;
-  /** The custom image to use */
   iconSrc?: string;
   link?: string;
-  /** Action to perform when you click the badge */
   onClick?(event: React.MouseEvent, props: ProfileBadge & BadgeUserArgs): void;
-  /** Action to perform when you right click the badge */
   onContextMenu?(event: React.MouseEvent, props: ProfileBadge & BadgeUserArgs): void;
-  /** Should the user display this badge? */
   shouldShow?(userInfo: BadgeUserArgs): boolean;
-  /** Optional props (e.g. style) for the badge, ignored for component badges */
   props?: HTMLProps<HTMLImageElement>;
-  /** Position within the profile badge row. FIRST also precedes donor and global groups. */
   position?: BadgePosition;
-  /** The badge name to display, Discord uses this. Required for component badges */
   key?: string;
-  /** Badge title in the directory modal */
   name?: string;
-  /** Text in the directory modal's description card */
   detail?: string;
-  /** Text next to "unlocked" in the directory modal header */
   infoLabel?: string;
-  /** Higher resolution image for the directory modal */
   largeIconSrc?: string;
-  /** ISO date shown as "Unlocked <date>" */
   obtainedAt?: string;
-  /** Rarity label in the directory modal */
   rarity?: BadgeRarity;
 
   /**
@@ -138,30 +119,18 @@ export function applyProfileBadgeTransforms(args: BadgeUserArgs, badges: Profile
   return badges;
 }
 
-/**
- * Register a new badge with the Badges API
- * @param badge The badge to register
- */
 export function addProfileBadge(badge: ProfileBadge) {
   badge.component &&= ErrorBoundary.wrap(badge.component, { noop: true });
   Badges.add(badge);
   notifyBadgeUpdates();
 }
 
-/**
- * Unregister a badge from the Badges API
- * @param badge The badge to remove
- */
 export function removeProfileBadge(badge: ProfileBadge) {
   const removed = Badges.delete(badge);
   if (removed) notifyBadgeUpdates();
   return removed;
 }
 
-/**
- * Inject badges into the profile badges array.
- * You probably don't need to use this.
- */
 export function _getBadges(args: BadgeUserArgs) {
   const badges = [] as ProfileBadge[];
   const firstBadges = [] as ProfileBadge[];
@@ -193,7 +162,6 @@ export function _getBadges(args: BadgeUserArgs) {
     ? globalBadges.getGlobalBadges(args.userId)
     : false;
 
-  // do globalbadges first so it shows before the contrib badges but after donor badges
   if (GlobalBadges) {
     badges.unshift(
       ...GlobalBadges.map(badge => ({

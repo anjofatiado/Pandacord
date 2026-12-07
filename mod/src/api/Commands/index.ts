@@ -33,17 +33,7 @@ export const commands = {} as Record<string, VencordCommand>;
 const OptPlaceholder = Symbol("OptionalMessageOption") as any as CommandOption;
 const ReqPlaceholder = Symbol("RequiredMessageOption") as any as CommandOption;
 
-/**
- * Optional message option named "message" you can use in commands.
- * Used in "tableflip" or "shrug"
- * @see {@link RequiredMessageOption}
- */
 export let OptionalMessageOption: CommandOption = OptPlaceholder;
-/**
- * Required message option named "message" you can use in commands.
- * Used in "me"
- * @see {@link OptionalMessageOption}
- */
 export let RequiredMessageOption: CommandOption = ReqPlaceholder;
 
 let idCounter = 99;
@@ -65,7 +55,6 @@ export const _handleCommand = function (cmd: VencordCommand, args: CommandArgume
         return cmd.execute(args, ctx);
 
     const handleError = (err: any) => {
-        // TODO: cancel send if cmd.inputType === BUILT_IN_TEXT
         const msg = `An Error occurred while executing command "${cmd.name}"`;
         const reason = err instanceof Error ? err.stack || err.message : String(err);
 
@@ -86,15 +75,10 @@ export const _handleCommand = function (cmd: VencordCommand, args: CommandArgume
     }
 } as never;
 
-/**
- * Prepare a Command Option for Discord by filling missing fields
- * @param opt
- */
 export function prepareOption<O extends CommandOption | VencordCommand>(opt: O): O {
     opt.displayName ||= opt.name;
     opt.displayDescription ||= opt.description;
     opt.options?.forEach((opt, i, opts) => {
-        // See comment above Placeholders
         if (opt === OptPlaceholder) opts[i] = OptionalMessageOption;
         else if (opt === ReqPlaceholder) opts[i] = RequiredMessageOption;
         opt.choices?.forEach(x => x.displayName ||= x.name);
@@ -107,7 +91,6 @@ export function prepareOption<O extends CommandOption | VencordCommand>(opt: O):
 const isSubCommandParent = (cmd: VencordCommand) => cmd.options?.[0]?.type === ApplicationCommandOptionType.SUB_COMMAND;
 const getSubCommandName = (cmd: VencordCommand, option: CommandOption) => `${cmd.name} ${option.name}`;
 
-// Yes, Discord registers individual commands for each subcommand
 function registerSubCommands(cmd: VencordCommand, plugin: string) {
     cmd.options?.forEach(o => {
         if (o.type !== ApplicationCommandOptionType.SUB_COMMAND)
@@ -157,7 +140,7 @@ export function registerCommand<C extends VencordCommand>(command: C, plugin: st
     command.untranslatedName ??= command.name;
     command.untranslatedDescription ??= command.description;
     command.id ??= `-${idCounter++}`;
-    command.applicationId ??= "-1"; // BUILT_IN;
+    command.applicationId ??= "-1";
     command.type ??= ApplicationCommandType.CHAT_INPUT;
     command.inputType ??= ApplicationCommandInputType.BUILT_IN_TEXT;
     command.plugin ||= plugin;

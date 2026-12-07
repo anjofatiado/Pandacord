@@ -26,17 +26,14 @@ export async function getAuthorization() {
 
     const origin = getCloudUrlOrigin();
 
-    // we need to migrate from the old format here
     if (secrets[origin]) {
         await DataStore.update<Record<string, string>>("Vencord_cloudSecret", secrets => {
             secrets ??= {};
-            // use the current user ID
             secrets[`${origin}:${getUserId()}`] = secrets[origin];
             delete secrets[origin];
             return secrets;
         });
 
-        // since this doesn't update the original object, we'll early return the existing authorization
         return secrets[origin];
     }
 

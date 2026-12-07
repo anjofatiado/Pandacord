@@ -4,10 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/**
- * fallback for `hostUpdateHook.ts`. scans for a newer squirrel sibling
- * `app-VERSION` directory on quit and re-applies the patch there.
- */
 
 import { app } from "electron";
 import EventEmitter from "events";
@@ -37,7 +33,5 @@ if (process.platform === "win32" || process.platform === "linux") {
         },
     });
 
-    // Try to patch latest on before-quit
-    // Discord's Win32 updater will call app.quit() on restart and open new version on will-quit
     app.on("before-quit", patchLatest);
 }

@@ -41,7 +41,6 @@ export function FullPatchInput({ setFind, setParsedFind, setMatch, setReplacemen
             if (replacement instanceof Array) {
                 if (replacement.length === 0) throw new Error("Invalid replacement");
 
-                // Only test the first replacement
                 replacement = replacement[0];
             }
 

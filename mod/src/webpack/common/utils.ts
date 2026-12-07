@@ -24,8 +24,6 @@ import type * as TSPattern from "ts-pattern";
 export let FluxDispatcher: t.FluxDispatcher;
 waitFor(["dispatch", "subscribe"], m => {
     FluxDispatcher = m;
-    // Importing this directly causes all webpack commons to be imported, which can easily cause circular dependencies.
-    // For this reason, use a non import access here.
     Vencord.Api.PluginManager.subscribeAllPluginsFluxEvents(m);
 
     const cb = () => {
@@ -48,7 +46,6 @@ export const RestAPI: t.RestAPI = findLazy(m => typeof m === "object" && m.del &
 export const moment: typeof import("moment") = findByPropsLazy("parseTwoDigitYear");
 
 export const useDrag = findByCodeLazy("useDrag::spec.begin was deprecated");
-// you cant make a better finder i love that they remove display names sm
 export const useDrop = findByCodeLazy(".disconnectDropTarget()", ".dropTargetOptions=");
 
 export const { match, P }: { match: typeof TSPattern["match"], P: typeof TSPattern["P"]; } = mapMangledModuleLazy("@ts-pattern/matcher", {

@@ -22,9 +22,6 @@ import { JSX } from "react";
 
 export interface MessageDecorationProps {
     author: {
-        /**
-         * Will be username if the user has no nickname
-         */
         nick: string;
         iconRoleId: string;
         guildMemberAvatar: string;
@@ -34,13 +31,7 @@ export interface MessageDecorationProps {
     channel: Channel;
     compact: boolean;
     decorations: {
-        /**
-         * Element for the [BOT] tag if there is one
-         */
         0: JSX.Element | null;
-        /**
-         * Other decorations (including ones added with this api)
-         */
         1: JSX.Element[];
     };
     message: Message;

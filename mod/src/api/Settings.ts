@@ -30,12 +30,9 @@ export type ThemeActivationMode = "always" | "light" | "dark";
 
 export interface SettingsPluginUiElement {
     enabled: boolean;
-    // TODO
-    /** not implemented for now */
     order?: number;
 }
 export type SettingsPluginUiElements = {
-    /** id will be whatever id the element was registered with. Usually, but not always, the plugin name */
     [id: string]: SettingsPluginUiElement;
 };
 
@@ -108,7 +105,7 @@ const DefaultSettings: Settings = {
     autoUpdateNotification: true,
     useQuickCss: true,
     themeLinks: [],
-    eagerPatches: false, // Eagerly patching no longer works due to module factories with the same id being able to have different sources now.
+    eagerPatches: false,
     enabledThemes: [],
     enabledThemeLinks: [],
     enableOnlineThemes: true,
@@ -159,15 +156,13 @@ export const SettingsStore = new SettingsStoreClass(settings, {
         path
     }) {
         const v = target[key];
-        if (!plugins) return v; // plugins not initialised yet. this means this path was reached by being called on the top level
+        if (!plugins) return v;
 
         if (path === "plugins" && key in plugins)
             return target[key] = {
                 enabled: IS_REPORTER || plugins[key].required || false
             };
 
-        // Since the property is not set, check if this is a plugin's setting and if so, try to resolve
-        // the default value.
         if (path.startsWith("plugins.")) {
             const plugin = path.slice("plugins.".length);
             if (plugin in plugins) {
@@ -175,7 +170,6 @@ export const SettingsStore = new SettingsStoreClass(settings, {
                 if (!setting) return v;
 
                 if ("default" in setting)
-                    // normal setting with a default value
                     return (target[key] = setting.default);
 
                 if (setting.type === OptionType.SELECT) {
@@ -206,21 +200,8 @@ if (!IS_REPORTER) {
  * handling for default values, use {@link Settings}
  */
 export const PlainSettings = settings;
-/**
- * A smart settings object. Altering props automagically saves
- * the updated settings to disk.
- * This recursively proxies objects. If you need the object non proxied, use {@link PlainSettings}
- */
 export const Settings = SettingsStore.store;
 
-/**
- * Settings hook for React components. Returns a smart settings
- * object that automagically triggers a rerender if any properties
- * are altered
- * @param paths An optional list of paths to whitelist for rerenders
- * @returns Settings
- */
-// TODO: Representing paths as essentially "string[].join('.')" wont allow dots in paths, change to "paths?: string[][]" later
 export function useSettings(paths?: UseSettings<Settings>[]) {
     const [, forceUpdate] = useReducer(() => ({}), {});
 

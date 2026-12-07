@@ -22,31 +22,18 @@ import { ChannelStore, GuildMemberStore, IconUtils } from "@webpack/common";
 
 import { EQUICORD_HELPERS, EquicordDevsById, GUILD_ID, KNOWN_ISSUES_CHANNEL_ID, KNOWN_ISSUES_CHANNEL_IDS, SUPPORT_CHANNEL_ID, SUPPORT_CHANNEL_IDS, VencordDevsById } from "./constants";
 
-/**
- * Calls .join(" ") on the arguments
- * classes("one", "two") => "one two"
- */
 export function classes(...classes: Array<string | null | undefined | false>) {
     return classes.filter(Boolean).join(" ");
 }
 
-/**
- * Returns a promise that resolves after the specified amount of time
- */
 export function sleep(ms: number): Promise<void> {
     return new Promise(r => setTimeout(r, ms));
 }
 
-/**
- * Check if obj is a true object: of type "object" and not null or array
- */
 export function isObject(obj: unknown): obj is object {
     return typeof obj === "object" && obj !== null && !Array.isArray(obj);
 }
 
-/**
- * Check if an object is empty or in other words has no own properties
- */
 export function isObjectEmpty(obj: object) {
     for (const k in obj)
         if (Object.hasOwn(obj, k)) return false;
@@ -54,10 +41,6 @@ export function isObjectEmpty(obj: object) {
     return true;
 }
 
-/**
- * Returns null if value is not a URL, otherwise return URL object.
- * Avoids having to wrap url checks in a try/catch
- */
 export function parseUrl(urlString: string): URL | null {
     try {
         return new URL(urlString);
@@ -66,9 +49,6 @@ export function parseUrl(urlString: string): URL | null {
     }
 }
 
-/**
- * Checks whether an element is on screen
- */
 export const checkIntersecting = (el: Element) => {
     const elementBox = el.getBoundingClientRect();
     const documentHeight = Math.max(document.documentElement.clientHeight, window.innerHeight);
@@ -155,7 +135,6 @@ export function getUserAvatarUrl(user: User, guildId?: string, canAnimate?: bool
     return IconUtils.getUserAvatarURL(user, canAnimate, size) ?? IconUtils.getDefaultAvatarURL(user.id, user?.discriminator);
 }
 
-// this is all the way down here because i dont feel like dealing with conflicts
 export const pluralize = pluralise;
 
 export { loadLazyChunks };

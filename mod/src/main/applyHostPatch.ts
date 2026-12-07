@@ -13,21 +13,9 @@ const VERSION_PREFIX = "app-";
 const makeStubIndex = (patcherPath: string) =>
     `require(${JSON.stringify(patcherPath)});`;
 
-/** `_app.asar` next to `app.asar` marks any patched install. */
 export const isAlreadyPatched = (resources: string) =>
     existsSync(join(resources, "_app.asar"));
 
-/**
- * apply the folder-shim patch to a discord `resources/` directory.
- *
- * renames vanilla `app.asar` to `_app.asar`, creates an `app/` folder
- * whose `index.js` requires the given patcher script. electron prefers
- * the folder over the asar of the same name and loads it first.
- *
- * idempotent. returns `false` if the directory is already patched or
- * has no vanilla `app.asar`. throws on partial failure after rolling
- * back any disk changes already made.
- */
 export const patchResourcesDir = (resources: string, patcherJsPath: string): boolean => {
     const app = join(resources, "app.asar");
     const _app = join(resources, "_app.asar");
@@ -83,12 +71,6 @@ const isNewer = ($new: string, old: string): boolean => {
     return false;
 };
 
-/**
- * find the newest sibling `app-VERSION` directory's `resources/` path.
- *
- * squirrel-only layout. returns `null` on non-win32 platforms, or when
- * the running process is already in the newest sibling.
- */
 export const findStaleSibling = (currentExeDir: string): string | null => {
     if (process.platform !== "win32") return null;
 

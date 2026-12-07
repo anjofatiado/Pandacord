@@ -36,10 +36,7 @@ async function runReporter() {
         function startLoadingChunks() {
             Webpack.factoryListeners.delete(startLoadingChunks);
 
-            // Factory listeners are first called as soon as WebpackRequire is initialized, while the Webpack runtime is still being set up.
-            // Things like wreq.u, wreq.e and wreq.f are only defined later in the same task, so wait for it to finish
             setTimeout(() => {
-                // Stylesheets are not needed for testing, so skip loading them for every chunk
                 Webpack.wreq.f.css = () => { };
 
                 loadLazyChunks().then(loadLazyChunksDoneResolve);
@@ -49,7 +46,6 @@ async function runReporter() {
         Webpack.factoryListeners.add(startLoadingChunks);
         await loadLazyChunksDone;
 
-        // Manually require all modules to make sure all lazily required modules are patched
         for (const moduleId of Object.keys(Webpack.wreq.m)) {
             try {
                 Webpack.wreq(moduleId);
@@ -71,12 +67,6 @@ async function runReporter() {
             }
         }
 
-        // Slow patches reporting is disabled for now since it is too noisy
-        // for (const [plugin, moduleId, match, totalTime] of patchTimings) {
-        //     if (totalTime > 10) {
-        //         new Logger("WebpackPatcher").warn(`Patch by ${plugin} took ${Math.round(totalTime * 100) / 100}ms (Module id is ${String(moduleId)}): ${match}`);
-        //     }
-        // }
 
         for (const [searchType, args, stack] of Webpack.lazyWebpackSearchHistory) {
             let method = searchType;
@@ -138,7 +128,6 @@ async function runReporter() {
             }
         }
 
-        // if we are running the reporter with companion integration, send the list to vscode as soon as we can
         if (IS_COMPANION_TEST)
             initWs();
         ReporterLogger.log("Finished test");
@@ -147,8 +136,5 @@ async function runReporter() {
     }
 }
 
-// Imported in webpack for reporterData, wrap to avoid running reporter
-// Run after the Equicord object has been created.
-// We need to add extra properties to it, and it is only created after all of Equicord code has ran
 if (IS_REPORTER)
     setTimeout(runReporter, 0);

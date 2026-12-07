@@ -19,9 +19,6 @@ export type ExpandableSectionProps = PropsWithChildren<{
     initialExpanded?: boolean;
 }>;
 
-/**
- * A card component that can expand and collapse to show/hide content. The header (props.children) is always visible, and the content (props.renderContent) is only visible when expanded.
- */
 export function ExpandableSection({ children, renderContent: Content, className, initialExpanded = false }: ExpandableSectionProps) {
     const [expanded, setExpanded] = useState(initialExpanded);
 

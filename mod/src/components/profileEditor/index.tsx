@@ -48,7 +48,6 @@ export const ProfileEditorTools = ErrorBoundary.wrap(
     kind: "profiles" | "video";
     disabled?: boolean;
   }) {
-    // The store can be absent while Discord lazily initializes the profile editor.
     const stores = UserProfileSettingsStore ? [UserProfileSettingsStore] : [];
     const guild = useStateFromStores(stores, () => UserProfileSettingsStore?.selectedGuildId);
     if (guild) return null;
@@ -100,7 +99,6 @@ export function profileEditorPatches() {
   ];
 }
 
-/** Core feature: independent from the plugin registry and its persisted enabled flags. */
 export function renderProfileTools(disabled = false) {
   return <><ProfileEditorTools key="byaflux-profile-presets" kind="profiles" disabled={disabled}/><ProfileEditorTools key="byaflux-video-gif" kind="video" disabled={disabled}/></>;
 }

@@ -25,16 +25,11 @@ import { ComponentType } from "react";
 import { ErrorCard } from "./ErrorCard";
 
 interface Props<T = any> {
-    /** Render nothing if an error occurs */
     noop?: boolean;
-    /** Fallback component to render if an error occurs */
     fallback?: React.ComponentType<React.PropsWithChildren<{ error: any; message: string; stack: string; wrappedProps: T; }>>;
-    /** called when an error occurs. The props property is only available if using .wrap */
     onError?(data: { error: Error, errorInfo: React.ErrorInfo, props: T; }): void;
-    /** Custom error message */
     message?: string;
 
-    /** The props passed to the wrapped component. Only used by wrap */
     wrappedProps?: T;
 }
 
@@ -44,11 +39,7 @@ const logger = new Logger("React ErrorBoundary", color);
 
 const NO_ERROR = {};
 
-// We might want to import this in a place where React isn't ready yet.
-// Thus, wrap in a LazyComponent
 const ErrorBoundary = LazyComponent(() => {
-    // This component is used in a lot of files which end up importing other Webpack commons and causing circular imports.
-    // For this reason, use a non import access here.
     return class ErrorBoundary extends Vencord.Webpack.Common.React.PureComponent<React.PropsWithChildren<Props>> {
         state = {
             error: NO_ERROR as any,

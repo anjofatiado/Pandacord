@@ -32,7 +32,6 @@ export function renderIcon(input: IconProject, inputPhase = 0, prefix = "iconmak
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256" role="img" aria-label="Ícone do ByaFlux"><defs><linearGradient id="${prefix}-gradient" x2="1" y2="1"><stop stop-color="${c.backgroundColor}"/><stop offset="1" stop-color="${c.backgroundColor2}"/></linearGradient><clipPath id="${prefix}-clip">${clip}</clipPath><clipPath id="${prefix}-eyes">${shapes.cuts[c.eyes]}</clipPath></defs><g clip-path="url(#${prefix}-clip)">${background}${!front ? fx : ""}<g data-im-motion="true" opacity="${rounded(frame.opacity)}" transform="${svgTransform(frame, 256, 256)}"><g transform="translate(128 128) rotate(${c.rotation}) scale(${c.scale / 100}) translate(-128 -128)">${avatar}</g></g>${front ? fx : ""}</g></svg>`;
 }
 
-/** Update only transforms; keep the catalog geometry mounted during live playback. */
 export function applyIconPhase(root: Element, project: IconProject, phase: number): void {
     const current = project.mode === "animated" ? ((phase % 1) + 1) % 1 : 0;
     const body = root.querySelector("[data-im-motion]");

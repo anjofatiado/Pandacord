@@ -8,7 +8,6 @@ import "./updateBanner.css";
 
 let disposeCurrent: (() => void) | undefined;
 
-/** A top notice that does not depend on Discord's private NoticeStore queue. */
 export function showUpdateBanner(onUpdate: () => Promise<void>, doc: Document = document) {
     disposeCurrent?.();
     const win = doc.defaultView;
@@ -70,7 +69,6 @@ export function showUpdateBanner(onUpdate: () => Promise<void>, doc: Document = 
         if (mode === "grid" && area) {
             bar.style.gridArea = area;
             bar.style.removeProperty("top");
-            // Stack above another native notice instead of covering it.
             const height = bar.getBoundingClientRect().height || 32;
             for (const child of host.children) {
                 if (child === bar || !(child instanceof view.HTMLElement)) continue;

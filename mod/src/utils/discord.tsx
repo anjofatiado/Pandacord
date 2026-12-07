@@ -27,20 +27,10 @@ import { Logger } from "./Logger";
 
 const IntlManagerLogger = new Logger("IntlManager");
 
-/**
- * Get an internationalized message from a non hashed key
- * @param key The plain message key
- * @param values The values to interpolate, if it's a rich message
- */
 export function getIntlMessage(key: string, values?: Record<PropertyKey, any>): any {
     return getIntlMessageFromHash(runtimeHashMessageKey(key), values, key);
 }
 
-/**
- * Get an internationalized message from a hashed key
- * @param hashedKey The hashed message key
- * @param values The values to interpolate, if it's a rich message
- */
 export function getIntlMessageFromHash(hashedKey: string, values?: Record<PropertyKey, any>, originalKey?: string): any {
     try {
         return values == null ? i18n.intl.string(i18n.t[hashedKey]) : i18n.intl.format(i18n.t[hashedKey], values);
@@ -50,11 +40,6 @@ export function getIntlMessageFromHash(hashedKey: string, values?: Record<Proper
     }
 }
 
-/**
- * Open the invite modal
- * @param code The invite code
- * @returns Whether the invite was accepted
- */
 export async function openInviteModal(code: string) {
     const { invite } = await InviteActions.resolveInvite(code, "Desktop Modal");
     if (!invite) throw new Error("Invalid invite: " + code);
@@ -159,9 +144,6 @@ export function sendMessage(
     return MessageActions.sendMessage(channelId, messageData, waitForChannelReady, options);
 }
 
-/**
- * You must specify either height or width in the item
- */
 export function openImageModal(item: Except<MediaModalItem, "type">, mediaModalProps?: Omit<MediaModalProps, "items">) {
     return openMediaModal({
         items: [{
@@ -197,9 +179,6 @@ interface FetchUserProfileOptions {
     with_mutual_friends_count?: boolean;
 }
 
-/**
- * Fetch a user's profile
- */
 export async function fetchUserProfile(id: string, options?: FetchUserProfileOptions, cache = true) {
     const cached = UserProfileStore.getUserProfile(id);
     if (cached && cache) return cached;
@@ -224,14 +203,10 @@ export async function fetchUserProfile(id: string, options?: FetchUserProfileOpt
     return UserProfileStore.getUserProfile(id);
 }
 
-/**
- * Get the unique username for a user. Returns user.username for pomelo people, user.tag otherwise
- */
 export function getUniqueUsername(user: User) {
     return user.discriminator === "0" ? user.username : user.tag;
 }
 
-// Discord has a similar function in their code
 export function getGuildAcronym(guild: Guild | BasicGuild | GuildProfile): string {
     return guild.name
         .replaceAll("'s ", " ")

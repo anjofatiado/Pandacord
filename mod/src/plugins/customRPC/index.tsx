@@ -294,7 +294,6 @@ export default definePlugin({
         stopTimestampLoop();
     },
 
-    // Discord hides buttons on your own Rich Presence for some reason. This patch disables that behaviour
     patches: [
         {
             find: ".USER_PROFILE_ACTIVITY_BUTTONS),",

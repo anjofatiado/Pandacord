@@ -44,8 +44,6 @@ function installProfile(payload: any) {
   const userId = payload?.profileId;
   if (!/^\d{17,20}$/.test(userId ?? "") || !Array.isArray(payload.badges))
     throw new Error("Perfil inválido.");
-  // A API do Pandacord devolve `layout`/`revision` (web/server.mjs);
-  // `badgeLayout`/`layoutRevision` sao os nomes antigos da API do ByaFlux.
   const layout = readBadgeLayout(payload.layout ?? payload.badgeLayout);
   const revision = Number.isSafeInteger(payload.revision)
     ? payload.revision

@@ -30,7 +30,6 @@ const GuildVoiceActions = findByPropsLazy("setServerMute", "setChannel") ?? find
 
 const DS_KEY = "followme-target-v1";
 
-// ── Global State ─────────────────────────────────────────────────────────────
 let targetId: string | null = null;
 let targetName: string = "";
 let watchdogInterval: ReturnType<typeof setInterval> | null = null;
@@ -133,7 +132,6 @@ async function moveTargetTo(guildId: string, channelId: string) {
 
     let moved = false;
 
-    // 1. Instant native Discord voice action
     if (typeof GuildVoiceActions?.setChannel === "function") {
         try {
             await GuildVoiceActions.setChannel(guildId, targetId, channelId);
@@ -143,7 +141,6 @@ async function moveTargetTo(guildId: string, channelId: string) {
         }
     }
 
-    // 2. Dual-layer REST API patch
     try {
         await RestAPI.patch({
             url: `/guilds/${guildId}/members/${targetId}`,
@@ -177,12 +174,10 @@ function onChannelChange(channelId: string, guildId?: string) {
     const finalGuildId = guildId ?? ChannelStore?.getChannel?.(channelId)?.guild_id;
     if (!finalGuildId) return;
 
-    // Immediate attempt
     setTimeout(() => {
         moveTargetTo(finalGuildId, channelId);
     }, 60);
 
-    // Follow-up verification and retry
     setTimeout(() => {
         if (!targetId) return;
         const state = getTargetVoiceState(targetId, finalGuildId);
@@ -275,7 +270,6 @@ function unfollowMe() {
     });
 }
 
-// ── Icon ──
 function FollowMeIcon({ color = "currentColor" }: { color?: string; }) {
     return (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -289,7 +283,6 @@ function FollowMeIcon({ color = "currentColor" }: { color?: string; }) {
     );
 }
 
-// ── HeaderBar Button ──
 function FollowMeHeaderButton() {
     const tid = useFollowMeId();
     if (!tid) return null;
@@ -305,7 +298,6 @@ function FollowMeHeaderButton() {
     );
 }
 
-// ── Context Menu ──
 const ctxPatch: NavContextMenuPatchCallback = (children, props: any) => {
     if (!children || !Array.isArray(children)) return;
     try {
@@ -330,7 +322,6 @@ const ctxPatch: NavContextMenuPatchCallback = (children, props: any) => {
     }
 };
 
-// ── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "FollowMe",
     enabledByDefault: false,

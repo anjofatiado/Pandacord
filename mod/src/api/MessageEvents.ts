@@ -39,7 +39,6 @@ export interface MessageContentOptions {
     uploads?: CloudUpload[];
     alsoForwardToChannelId?: string;
 
-    // If you end up using these, update their type
     scheduledTimestamp?: unknown;
     mediaMention?: unknown;
 }
@@ -99,16 +98,10 @@ export async function _handlePreEdit(channelId: string, messageId: string, messa
     return false;
 }
 
-/**
- * Note: This event fires off before a message is sent, allowing you to edit the message.
- */
 export function addMessagePreSendListener(listener: MessageSendListener) {
     sendListeners.add(listener);
     return listener;
 }
-/**
- * Note: This event fires off before a message's edit is applied, allowing you to further edit the message.
- */
 export function addMessagePreEditListener(listener: MessageEditListener) {
     editListeners.add(listener);
     return listener;
@@ -120,13 +113,11 @@ export function removeMessagePreEditListener(listener: MessageEditListener) {
     return editListeners.delete(listener);
 }
 
-// Message clicks
 export type MessageClickListener = (message: Message, channel: Channel, event: MouseEvent) => void;
 
 const listeners = new Set<MessageClickListener>();
 
 export function _handleClick(message: Message, channel: Channel, event: MouseEvent) {
-    // message object may be outdated, so (try to) fetch latest one
     message = MessageStore.getMessage(channel.id, message.id) ?? message;
     for (const listener of listeners) {
         try {

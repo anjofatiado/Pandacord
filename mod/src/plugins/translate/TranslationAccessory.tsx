@@ -52,7 +52,6 @@ export function TranslationAccessory({ message }: { message: Message; }) {
     const [translation, setTranslation] = useState<TranslationValue>();
 
     useEffect(() => {
-        // Ignore MessageLinkEmbeds messages
         if ((message as any).vencordEmbeddedBy) return;
 
         const setter: TranslationSetter = {

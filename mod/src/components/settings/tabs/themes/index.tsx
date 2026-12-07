@@ -244,7 +244,6 @@ function ThemesTab() {
         refreshOnlineThemes();
     }
 
-    // This condition is compile time so conditional hook is okay
     if (IS_WEB) useDropFile(refreshLocalThemes);
 
     async function refreshOnlineThemes() {

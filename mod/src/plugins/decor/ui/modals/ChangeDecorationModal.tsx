@@ -91,7 +91,6 @@ function SectionHeader({ section }: SectionHeaderProps) {
 }
 
 function ChangeDecorationModal(props: RenderModalProps) {
-    // undefined = not trying, null = none, Decoration = selected
     const [tryingDecoration, setTryingDecoration] = useState<Decoration | null | undefined>(undefined);
     const isTryingDecoration = typeof tryingDecoration !== "undefined";
 

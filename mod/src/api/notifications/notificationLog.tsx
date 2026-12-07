@@ -54,7 +54,6 @@ export async function persistNotification(notification: NotificationData) {
     await DataStore.update(KEY, (old: PersistentNotificationData[] | undefined) => {
         const log = old ?? [];
 
-        // Omit stuff we don't need
         const {
             onClick, onClose, richBody, permanent, noPersist, dismissOnClick,
             ...pureNotification

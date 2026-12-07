@@ -70,7 +70,6 @@ export default definePlugin({
             find: "\"data-selenium-video-tile\":",
             replacement: [
                 {
-                    // FIXME: Stable compat: (?: \i)?
                     match: /(?<=function(?: \i)?\((\i)\)\{)(?=let.{20,40},style:)/,
                     replace: "Object.assign($1.style=$1.style||{},$self.getVoiceBackgroundStyles($1));"
                 }
@@ -123,7 +122,6 @@ export default definePlugin({
     getImageUrl(userId: string): string | null {
         if (!this.userHasBackground(userId)) return null;
 
-        // We can assert that data exists because userHasBackground returned true
         const { endpoint, bucket, prefix, users: { [userId]: etag } } = this.data!;
         return `${endpoint}/${bucket}/${prefix}${userId}?${etag}`;
     },

@@ -120,7 +120,6 @@ export default definePlugin({
             ]
         },
 
-        // User Profile Modal & User Profile Modal v2
         ...[".__invalid_connectedAccountOpenIconContainer", ".BLUESKY||"].map(find => ({
             find,
             replacement: {
@@ -155,7 +154,6 @@ export default definePlugin({
             }
         }
 
-        // in case short url didn't end up being something we can handle
         if (event?.defaultPrevented) {
             window.open(url, "_blank");
             return true;

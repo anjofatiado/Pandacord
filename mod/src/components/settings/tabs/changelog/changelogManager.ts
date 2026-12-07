@@ -226,7 +226,6 @@ export async function saveUpdateSession(
     const lastSeenHash = await getLastSeenHash();
     const currentHash = gitHash;
 
-    // For repository fetches, check if we already have this exact state logged (to prevent duplicate logs)
     if (forceLog) {
         const lastRepoCheck = await getLastRepositoryCheckHash();
         const latestRepoHash =
@@ -238,7 +237,6 @@ export async function saveUpdateSession(
         }
     }
 
-    // Don't save if no changes, unless explicitly forcing the log (for example repository fetch)
     if (
         !forceLog &&
         commits.length === 0 &&
@@ -249,21 +247,16 @@ export async function saveUpdateSession(
         return;
     }
 
-    // Determine session type and hash logic
     const sessionType = forceLog ? "repository_fetch" : "update";
     let fromHash = currentHash;
     let toHash = currentHash;
 
     if (forceLog) {
-        // This is a repository fetch - show current vs repository state
         if (commits.length > 0) {
-            // Repository has newer commits
-            toHash = commits[0].hash; // Latest repository hash
+            toHash = commits[0].hash;
         }
         // If no commits, fromHash === toHash (up to date)
     } else {
-        // This is an actual update session
-        // Is there a better way to do this?
         fromHash = lastSeenHash || "unknown";
         toHash = currentHash;
     }
@@ -283,10 +276,8 @@ export async function saveUpdateSession(
         type: sessionType,
     };
 
-    // Add to beginning of history (most recent first)
     history.unshift(session);
 
-    // Keep only last 50 sessions to prevent storage bloat
     if (history.length > 50) {
         history.splice(50);
     }
@@ -296,7 +287,6 @@ export async function saveUpdateSession(
     if (!forceLog) {
         await setLastSeenHash(currentHash);
     } else {
-        // for fetches, check the latest repo hash to make sure its not the same
         const latestRepoHash =
             commits.length > 0 ? commits[0].hash : currentHash;
         await setLastRepositoryCheckHash(latestRepoHash);
@@ -435,8 +425,6 @@ export async function getNewPlugins(): Promise<string[]> {
 }
 
 export async function getUpdatedPlugins(): Promise<string[]> {
-    // This is a placeholder - in a real implementation, you'd track plugin version changes
-    // For now, we'll return empty array since plugin version tracking would need to be implemented
     return [];
 }
 
@@ -453,7 +441,6 @@ export async function clearIndividualLog(logId: string): Promise<void> {
 }
 
 export async function initializeChangelog(): Promise<void> {
-    // Initialize with current state if first time
     const lastSeenHash = await getLastSeenHash();
     if (!lastSeenHash) {
         await setLastSeenHash(gitHash);

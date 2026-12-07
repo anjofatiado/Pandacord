@@ -9,16 +9,6 @@ import { useForceUpdater } from "@utils/react";
 import { useEffect } from "@webpack/common";
 import type { CSSProperties, FocusEventHandler, MouseEventHandler, RefCallback } from "react";
 
-/**
- * Adds plugin-owned semantic data attributes and a limited set of props to
- * stable Discord-owned layout surfaces, so plugins can style/track layout
- * state without patching compiled Discord JSX directly.
- *
- * This is not a generic prop bus and not for plugin-local components. It
- * intentionally does not expose className: injected props land before or
- * after Discord's own props depending on the surface, so class merging
- * cannot be guaranteed. Use data attributes as CSS hooks instead.
- */
 
 export type SurfaceId =
     | "base"
@@ -116,8 +106,6 @@ function mergeSurfaceProvidedProps(target: SurfaceProvidedProps, source: Surface
         target.style = { ...target.style, ...source.style };
     }
 
-    // Copy only string data-* attributes so providers cannot smuggle in
-    // arbitrary props (className in particular is deliberately unsupported).
     for (const [key, value] of Object.entries(source)) {
         if (key.startsWith("data-") && typeof value === "string") {
             target[key as `data-${string}`] = value;
@@ -174,7 +162,6 @@ export function addSurfacePropsProvider(surfaceId: SurfaceId, provider: SurfaceP
     };
 }
 
-/** Re-renders a surface after the state backing one of its providers changed. */
 export function notifySurfaceClassesChanged(surfaceId: SurfaceId) {
     notifyOneSurface(surfaceId);
 }

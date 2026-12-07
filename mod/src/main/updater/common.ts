@@ -29,7 +29,6 @@ export function serializeErrors(func: (...args: any[]) => any) {
             return {
                 ok: false,
                 error: e instanceof Error ? {
-                    // prototypes get lost, so turn error into plain object
                     ...e,
                     message: e.message,
                     name: e.name,

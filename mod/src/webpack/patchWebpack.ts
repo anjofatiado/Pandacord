@@ -41,7 +41,6 @@ export function getFactoryPatchedBy(moduleId: PropertyKey, webpackRequire = wreq
 
 const logger = new Logger("WebpackPatcher", "#8caaee");
 
-/** Whether we tried to fallback to the WebpackRequire of the factory, or disabled patches */
 let wreqFallbackApplied = false;
 
 const define: typeof Reflect.defineProperty = (target, p, attributes) => {
@@ -56,28 +55,16 @@ const define: typeof Reflect.defineProperty = (target, p, attributes) => {
     });
 };
 
-// wreq.m is the Webpack object containing module factories. It is pre-populated with factories, and is also populated via webpackGlobal.push
-// We use this setter to intercept when wreq.m is defined and setup our setters which decide whether we should patch these module factories
-// and the Webpack instance where they are being defined.
 
-// Factories can be patched in two ways. Eagerly or lazily.
-// If we are patching eagerly, pre-populated factories are patched immediately and new factories are patched when set.
-// Else, we only patch them when called.
 
-// Factories are always wrapped in a proxy, which allows us to intercept the call to them, patch if they werent eagerly patched,
-// and call them with our wrapper which notifies our listeners.
 
-// wreq.m is also wrapped in a proxy to intercept when new factories are set, patch them eargely, if enabled, and wrap them in the factory proxy.
 
-// If this is the main Webpack, we also set up the internal references to WebpackRequire.
 define(Function.prototype, "m", {
     enumerable: false,
 
     set(this: AnyWebpackRequire, originalModules: AnyWebpackRequire["m"]) {
         define(this, "m", { value: originalModules });
 
-        // Ensure this is likely one of Discord main Webpack instances.
-        // We may catch Discord bundled libs, React Devtools or other extensions Webpack instances here.
         const { stack } = new Error();
         if (!stack?.includes("http") || stack.match(/at \d+? \(/) || !String(this).includes("exports:{}")) {
             return;
@@ -85,16 +72,10 @@ define(Function.prototype, "m", {
 
         const fileName = stack.match(/\/assets\/(.+?\.js)/)?.[1];
 
-        // Currently, sentry and libdiscore Webpack instances are not meant to be patched.
-        // As an extra measure, take advatange of the fact their files include the names and return early if it's one of them.
-        // Later down we also include other measures to avoid patching them.
         if (["sentry", "libdiscore", "fast-connect"].some(name => fileName?.toLowerCase()?.includes(name))) {
             return;
         }
 
-        // Define a setter for the bundlePath property of WebpackRequire. Only Webpack instances which include chunk loading functionality,
-        // like the main Discord Webpack, have this property.
-        // So if the setter is called with the Discord bundlePath, this means we should patch this instance and initialize the internal references to WebpackRequire.
         define(this, "p", {
             enumerable: false,
 
@@ -102,9 +83,6 @@ define(Function.prototype, "m", {
                 define(this, "p", { value: bundlePath });
                 clearTimeout(bundlePathTimeout);
 
-                // libdiscore init Webpack instance always returns a constant string for the js filename of a chunk.
-                // In that case, avoid patching this instance,
-                // as it runs before the main Webpack instance and will make the WebpackRequire fallback not work properly, or init an wrongful main WebpackRequire.
                 if (bundlePath !== "/assets/" || /(?:=>|{return)"[^"]+?"[^=]/.exec(String(this.u))) {
                     return;
                 }
@@ -118,14 +96,7 @@ define(Function.prototype, "m", {
             }
         });
 
-        // In the past, the sentry Webpack instance which we also wanted to patch used to rely on chunks being loaded before initing sentry.
-        // This Webpack instance did not include actual chunk loading, and only awaited for them to be loaded, which means it did not include the bundlePath property.
-        // To keep backwards compability, if this is ever the case again, and keep patching this type of instance, we explicity patch instances which include wreq.O and not wreq.p.
-        // Since we cannot check what is the bundlePath of the instance to filter for the Discord bundlePath, we only patch it if wreq.p is not included,
-        // which means the instance relies on another instance which does chunk loading, and that makes it very likely to only target Discord Webpack instances like the old sentry.
 
-        // Instead of patching when wreq.O is defined, wait for when wreq.O.j is defined, since that will be one of the last things to happen,
-        // which can assure wreq.p could have already been defined before.
         define(this, "O", {
             enumerable: false,
 
@@ -148,19 +119,13 @@ define(Function.prototype, "m", {
             }
         });
 
-        // If neither of these properties setters were triggered, delete them as they are not needed anymore.
         const bundlePathTimeout = setTimeout(() => Reflect.deleteProperty(this, "p"), 0);
         const onChunksLoadedTimeout = setTimeout(() => Reflect.deleteProperty(this, "O"), 0);
 
-        /**
-         * Patch the current Webpack instance assigned to `this` context.
-         * This should only be called if this instance was later found to be one we need to patch.
-         */
         const patchThisInstance = () => {
             logger.info("Found Webpack module factories" + interpolateIfDefined` in ${fileName}`);
             allWebpackInstances.add(this);
 
-            // Proxy (and maybe patch) pre-populated factories
             for (const moduleId in originalModules) {
                 proxyFactoryAndUpdateExisting(originalModules, moduleId, originalModules[moduleId], originalModules, true);
             }
@@ -171,15 +136,9 @@ define(Function.prototype, "m", {
             });
 
             const proxiedModuleFactories = new Proxy(originalModules, moduleFactoriesHandler);
-            /*
-            If Webpack ever decides to set module factories using the variable of the modules object directly, instead of wreq.m, switch the proxy to the prototype
-            Reflect.setPrototypeOf(originalModules, new Proxy(originalModules, moduleFactoriesHandler));
-            */
 
             define(this, "m", { value: proxiedModuleFactories });
 
-            // Overwrite Webpack's defineExports function to define the export descriptors configurable.
-            // This is needed so we can later blacklist specific exports from Webpack search by making them non-enumerable
             this.d = function (exports, getters, values) {
                 const defineProps = (definitions: Record<PropertyKey, any> | undefined, kind: "get" | "value") => {
                     for (const key in definitions) {
@@ -200,22 +159,7 @@ define(Function.prototype, "m", {
     }
 });
 
-// The proxy for patching eagerly and/or wrapping factories in their proxy.
 const moduleFactoriesHandler: ProxyHandler<AnyWebpackRequire["m"]> = {
-    /*
-    If Webpack ever decides to set module factories using the variable of the modules object directly instead of wreq.m, we need to switch the proxy to the prototype
-    and that requires defining additional traps for keeping the object working
-
-    // Proxies on the prototype don't intercept "get" when the property is in the object itself. But in case it isn't we need to return undefined,
-    // to avoid Reflect.get having no effect and causing a stack overflow
-    get(target, p, receiver) {
-        return undefined;
-    },
-    // Same thing as get
-    has(target, p) {
-        return false;
-    },
-    */
 
     get(target, p, receiver) {
         if (p === SYM_ORIGINAL_MODULE_FACTORIES) {
@@ -228,19 +172,14 @@ const moduleFactoriesHandler: ProxyHandler<AnyWebpackRequire["m"]> = {
     set: proxyFactoryAndUpdateExisting
 };
 
-// The proxy for patching lazily and/or running factories with our wrapper.
 const moduleFactoryHandler: ProxyHandler<MaybePatchedModuleFactory> = {
     apply(target, thisArg: unknown, argArray: Parameters<AnyModuleFactory>) {
-        // SAFETY: Factories have `name` as their key in the module factories object, and that is always their module id.
         const moduleId: string = target.name;
 
-        // If SYM_ORIGINAL_FACTORY exists in the proxy target, it means the proxy target is already a patched factory.
-        // In that case, just run it.
         if (target[SYM_ORIGINAL_FACTORY] != null) {
             return runFactoryWithWrap(target as PatchedModuleFactory, moduleId, thisArg, argArray);
         }
 
-        // Patch the proxy target, which is the original factory.
         const patchedFactory = patchFactory(moduleId, target);
         return runFactoryWithWrap(patchedFactory, moduleId, thisArg, argArray);
     },
@@ -250,10 +189,8 @@ const moduleFactoryHandler: ProxyHandler<MaybePatchedModuleFactory> = {
             return true;
         }
 
-        // If the proxy target is a patched factory, SYM_ORIGINAL_FACTORY will have the original factory. Otherwise the target itself will be it.
         const originalFactory: AnyModuleFactory = target[SYM_ORIGINAL_FACTORY] ?? target;
 
-        // Redirect getting these properties from the original factory, including making `toString` return the original factory `toString`
         if (p === "toString" || p === SYM_PATCHED_SOURCE || p === SYM_PATCHED_BY) {
             const v = Reflect.get(originalFactory, p, originalFactory);
             return p === "toString" ? v.bind(originalFactory) : v;
@@ -274,17 +211,6 @@ function proxyFactoryAndUpdateExisting(moduleFactories: AnyWebpackRequire["m"], 
     return Reflect.set(moduleFactories, moduleId, proxiedFactory, receiver);
 }
 
-/**
- * Update a duplicated factory that exists in any of the Webpack instances we track with a new original and proxied factory.
- *
- * @param moduleFactories The module factories where this new original factory is being set
- * @param moduleId The id of the module
- * @param newFactory The new original factory
- * @param newProxiedFactory The new original and proxied factory
- * @param receiver The receiver of the factory
- * @param ignoreExistingInTarget Whether to ignore checking if the factory already exists in the moduleFactories where it is being set
- * @returns Whether the original factory was updated, or false if it doesn't exist in any of the tracked Webpack instances
- */
 function updateExistingFactory(moduleFactories: AnyWebpackRequire["m"], moduleId: PropertyKey, newFactory: AnyModuleFactory, newProxiedFactory: AnyModuleFactory, ignoreExistingInTarget: boolean) {
     let existingFactory: AnyModuleFactory | undefined;
     for (const wreq of allWebpackInstances) {
@@ -295,17 +221,15 @@ function updateExistingFactory(moduleFactories: AnyWebpackRequire["m"], moduleId
         }
 
         if (Object.hasOwn(wreq.m, moduleId)) {
-            existingFactory = wreq.m[moduleId]; // Must use wreq.m here instead of instanceModuleFactories to use our proxy in case the module factories are already proxied.
+            existingFactory = wreq.m[moduleId];
             break;
         }
     }
 
     if (existingFactory != null) {
-        // SYM_ORIGINAL_FACTORY means the factory has already been patched. In this case, only update existingFactory original factory to the new one.
         if (existingFactory[SYM_ORIGINAL_FACTORY] != null) {
             existingFactory[SYM_ORIGINAL_FACTORY] = newFactory;
 
-            // Persist patched source and patched by in the new original factory
             if (IS_DEV) {
                 newFactory[SYM_PATCHED_SOURCE] = existingFactory[SYM_PATCHED_SOURCE];
                 newFactory[SYM_PATCHED_BY] = existingFactory[SYM_PATCHED_BY];
@@ -320,24 +244,12 @@ function updateExistingFactory(moduleFactories: AnyWebpackRequire["m"], moduleId
     return false;
 }
 
-/**
- * Define a module factory in all the Webpack instances we track.
- *
- * @param moduleId The id of the module
- * @param factory The factory
- */
 function defineInWebpackInstances(moduleId: PropertyKey, factory: AnyModuleFactory) {
     for (const wreq of allWebpackInstances) {
         define(wreq.m, moduleId, { value: factory });
     }
 }
 
-/**
- * Notify all factory listeners.
- *
- * @param moduleId The id of the module
- * @param factory The original factory to notify for
- */
 function notifyFactoryListeners(moduleId: PropertyKey, factory: AnyModuleFactory) {
     for (const factoryListener of factoryListeners) {
         try {
@@ -348,14 +260,6 @@ function notifyFactoryListeners(moduleId: PropertyKey, factory: AnyModuleFactory
     }
 }
 
-/**
- * Run a (possibly) patched module factory with a wrapper which notifies our listeners.
- *
- * @param patchedFactory The (possibly) patched module factory
- * @param moduleId The id of the module being executed
- * @param thisArg The `value` of the call to the factory
- * @param argArray The arguments of the call to the factory
- */
 function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: PropertyKey, thisArg: unknown, argArray: Parameters<MaybePatchedModuleFactory>) {
     const originalFactory = patchedFactory[SYM_ORIGINAL_FACTORY];
 
@@ -366,14 +270,12 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
 
     let [module, exports, require] = argArray;
 
-    // Restore the original factory in all the module factories objects, discarding our proxy and allowing it to be garbage collected
     defineInWebpackInstances(moduleId, originalFactory);
 
     if (wreq == null) {
         if (!wreqFallbackApplied) {
             wreqFallbackApplied = true;
 
-            // Make sure the require argument is actually the WebpackRequire function
             if (typeof require === "function" && require.m != null && require.c != null) {
                 const { stack } = new Error();
                 const webpackInstanceFileName = stack?.match(/\/assets\/(.+?\.js)/)?.[1];
@@ -384,7 +286,6 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
                     ")"
                 );
 
-                // Could technically be wrong, but it's better than nothing
                 _initWebpack(require as WebpackRequire);
             } else if (IS_DEV) {
                 logger.error("WebpackRequire was not initialized, running modules without patches instead.");
@@ -399,7 +300,6 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
     try {
         factoryReturn = patchedFactory.apply(thisArg, argArray);
     } catch (err) {
-        // Just re-throw Discord errors
         if (patchedFactory === originalFactory) {
             throw err;
         }
@@ -450,7 +350,6 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
 
         for (const exportKey in exports) {
             try {
-                // Some exports might have not been initialized yet due to circular imports, so try catch it.
                 try {
                     var exportValue = exports[exportKey];
                 } catch {
@@ -476,18 +375,10 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
     return factoryReturn;
 }
 
-/**
- * Patches a module factory.
- *
- * @param moduleId The id of the module
- * @param originalFactory The original module factory
- * @returns The patched module factory
- */
 function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory): PatchedModuleFactory {
     const originalFactoryCode = String(originalFactory);
     const isArrowFunction = originalFactoryCode.startsWith("(");
 
-    // 0, prefix to turn it into an expression: 0,function(){} would be invalid syntax without the 0,
     let patchedCode = "0," + (!isArrowFunction ? "function" : "") + originalFactoryCode.slice(originalFactoryCode.indexOf("("));
     let patchedSource = patchedCode;
     let patchedFactory = originalFactory;
@@ -516,7 +407,6 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory):
             continue;
         }
 
-        // Save the result from the previous patch so we can restore it in case a patch group fails.
         const previousPatchedCode = patchedCode;
         const previousPatchedSource = patchedSource;
         const previousPatchedFactory = patchedFactory;
@@ -532,7 +422,6 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory):
             return patchedCode.replace(match, replace);
         });
 
-        // We change all patch.replacement to array in PluginManager
         for (const replacement of patch.replacement as PatchReplacement[]) {
             if (
                 shouldCheckBuildNumber &&
@@ -600,7 +489,6 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory):
                 patchedSource = newPatchedSource;
                 patchedFactory = newPatchedFactory;
             } catch (err) {
-                // FIXME: Maybe fix this properly
                 const shouldSuppressError = patch.plugin === "ContextMenuAPI" && err instanceof SyntaxError && err.message.includes("arguments");
                 if (!shouldSuppressError) {
                     logger.error(`Patch by ${patch.plugin} errored (Module id is ${String(moduleId)}): ${replacement.match}\n`, err);
@@ -662,16 +550,13 @@ function diffErroredPatch(code: string, lastCode: string, match: RegExpMatchArra
     const matchIndex = match?.index ?? 0;
     const matchLength = match?.[0]?.length ?? 0;
 
-    // Use 200 surrounding characters of context
     const start = Math.max(0, matchIndex - 200);
     const end = Math.min(lastCode.length, matchIndex + matchLength + 200);
-    // (changeSize may be negative)
     const endPatched = end + changeSize;
 
     const context = lastCode.slice(start, end);
     const patchedContext = code.slice(start, endPatched);
 
-    // Inline require to avoid including it in !IS_DEV builds
     const diff = (require("diff") as typeof import("diff")).diffWordsWithSpace(context, patchedContext);
     let fmt = "%c %s ";
     const elements: string[] = [];

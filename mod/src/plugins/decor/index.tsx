@@ -32,7 +32,6 @@ export default definePlugin({
     authors: [Devs.FieryFlames],
     isModified: true,
     patches: [
-        // Patch MediaResolver to return correct URL for Decor avatar decorations
         {
             find: "getAvatarDecorationURL:",
             replacement: {
@@ -40,7 +39,6 @@ export default definePlugin({
                 replace: "const vcDecorDecoration=$self.getDecorAvatarDecorationURL($1);if(vcDecorDecoration)return vcDecorDecoration;"
             }
         },
-        // Patch profile customization settings to include Decor section
         {
             find: "PROFILE_SIDEBAR_ITEM_WYSIWYG,",
             replacement: {
@@ -48,7 +46,6 @@ export default definePlugin({
                 replace: "$self.DecorSection(),"
             }
         },
-        // Decoration modal module
         {
             find: "80,onlyAnimateOnHoverOrFocus:!",
             replacement: [
@@ -60,7 +57,6 @@ export default definePlugin({
                     match: /(?<=(?:(\i)=)?)(?:\i=>|function (\i)\(\i\)){let{user:\i,avatarDecoration/,
                     replace: (m, arrowFunctionName, functionName) => `$self.DecorationGridDecoration=${arrowFunctionName ?? functionName}${arrowFunctionName ? "" : ";"}${m}`,
                 },
-                // Remove NEW label from decor avatar decorations
                 {
                     match: /(?<=\i\.PURCHASE)(?=,)(?<=avatarDecoration:(\i).+?)/,
                     replace: "||$1.skuId===$self.SKU_ID"
@@ -71,28 +67,23 @@ export default definePlugin({
             find: "isAvatarDecorationAnimating:",
             group: true,
             replacement: [
-                // Add Decor avatar decoration hook to avatar decoration hook
                 {
                     match: /(?<=\.avatarDecoration,guildId:\i\}\)\),)(?<=user:(\i).+?)/,
                     replace: "vcDecorAvatarDecoration=$self.useUserDecorAvatarDecoration($1),"
                 },
-                // Use added hook
                 {
                     match: /(?<={avatarDecoration:).{1,20}?(?=,)(?<=avatarDecorationOverride:(\i).+?)/,
                     replace: "$1??vcDecorAvatarDecoration??($&)"
                 },
-                // Make memo depend on added hook
                 {
                     match: /(?<=size:\i}\),\[)/,
                     replace: "vcDecorAvatarDecoration,"
                 }
             ]
         },
-        // Current user area, at bottom of channels/dm list
         {
             find: "#{intl::USER_PROFILE_ACCOUNT_POPOUT_BUTTON_A11Y_LABEL}",
             replacement: [
-                // Use Decor avatar decoration hook
                 {
                     match: /(?<=\i\)\({avatarDecoration:)\i(?=,)(?<=currentUser:(\i).+?)/,
                     replace: "$self.useUserDecorAvatarDecoration($1)??$&"
@@ -109,7 +100,6 @@ export default definePlugin({
                 replace: "$self.useUserDecorAvatarDecoration($2)??$1"
             }
         })),
-        // Patch avatar decoration preview to display Decor avatar decorations as if they are purchased
         {
             find: "#{intl::PREMIUM_UPSELL_PROFILE_AVATAR_DECO_INLINE_UPSELL_DESCRIPTION}",
             replacement: [
@@ -119,7 +109,6 @@ export default definePlugin({
                 }
             ]
         },
-        // 2026-03-wysiwyg-user-profile-editing
         {
             find: "UserProfileModalV2EditingPanel",
             replacement: [
@@ -178,10 +167,8 @@ export default definePlugin({
     },
 
     getDecorAvatarDecorationURL({ avatarDecoration, canAnimate }: { avatarDecoration: AvatarDecoration | null; canAnimate?: boolean; }) {
-        // Only Decor avatar decorations have this SKU ID
         if (avatarDecoration?.skuId === SKU_ID) {
             const parts = avatarDecoration.asset.split("_");
-            // Remove a_ prefix if it's animated and animation is disabled
             if (avatarDecoration.asset.startsWith("a_") && !canAnimate) parts.shift();
             return `${CDN_URL}/${parts.join("_")}.png`;
         } else if (avatarDecoration?.skuId === RAW_SKU_ID) {

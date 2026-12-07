@@ -196,7 +196,6 @@ export function renderEffect(name: string, phase: number, color: string): string
     return `<g data-im-effect-group="true" color="${color}" fill="${color}" opacity="${rounded((graphic.opacity ?? 1) * frame.opacity)}" transform="${svgTransform(frame, 256, 256)}">${layers}</g>`;
 }
 
-/** The live preview and SVG export sample the same timelines. */
 export function applyEffectPhase(root: Element, name: string, phase: number): void {
     const graphic = catalog.effects[name],
         group = root.querySelector("[data-im-effect-group]");

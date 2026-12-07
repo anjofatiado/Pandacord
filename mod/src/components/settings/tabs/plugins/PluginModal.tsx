@@ -62,7 +62,6 @@ export function makeDummyUser(user: { username: string; id?: string; avatar?: st
         username: user.username,
         id: user.id ?? generateId(),
         avatar: user.avatar,
-        /** To stop discord making unwanted requests... */
         bot: true,
     });
 
@@ -88,7 +87,6 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     const pluginSettings = useSettings([`plugins.${plugin.name}.*`]).plugins[plugin.name];
     const hasSettings = hasAnyVisibleSettings(plugin);
 
-    // avoid layout shift by showing dummy users while loading users
     const fallbackAuthors = useMemo(() => [makeDummyUser({ username: "Loading...", id: "-1465912127305809920" })], []);
     const [authors, setAuthors] = useState<Partial<User>[]>([]);
 

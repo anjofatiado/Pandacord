@@ -45,7 +45,6 @@ async function toggle(isEnabled: boolean) {
             style = createAndAppendStyle("vencord-custom-css", userStyleRootNode);
             VencordNative.quickCss.addChangeListener(css => {
                 style.textContent = css;
-                // At the time of writing this, changing textContent resets the disabled state
                 style.disabled = !Settings.useQuickCss;
                 updatePopoutWindows();
             });
@@ -55,7 +54,6 @@ async function toggle(isEnabled: boolean) {
         style.disabled = !isEnabled;
 }
 
-// for cleanup
 let previousThemeBlobObjectURLs = [] as string[];
 
 async function initThemes() {
@@ -65,8 +63,6 @@ async function initThemes() {
 
     const { ThemeStore } = require("@webpack/common/stores") as typeof import("@webpack/common/stores");
 
-    // "darker" and "midnight" both count as dark
-    // This function is first called on DOMContentLoaded, so ThemeStore may not have been loaded yet
     const activeTheme = ThemeStore == null
         ? undefined
         : ThemeStore.theme === "light" ? "light" : "dark";

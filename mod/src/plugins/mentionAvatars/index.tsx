@@ -53,7 +53,6 @@ export default definePlugin({
     authors: [Devs.Ven, Devs.SerStars],
     patches: [
         {
-            // HEY THOR UPDATE SHOW ME YOUR NAME IF THIS SHIT CHANGES TY :)
             find: ".USER_MENTION)",
             replacement: {
                 match: /children:`@\$\{(\i\?\?\i)\}`(?<=\.useName\((\i)\).+?)/,
@@ -68,7 +67,6 @@ export default definePlugin({
             }
         },
         {
-            // show avatar in the chat input box
             find: '"text":"locked"',
             replacement: {
                 match: /(?<=null==\i\?`<@\$\{(\i)\}>`:)`@\$\{(\i)\}`/,
@@ -119,7 +117,6 @@ export default definePlugin({
     },
 
     renderRoleIcon: ErrorBoundary.wrap(({ roleId, guildId }: { roleId: string, guildId: string; }) => {
-        // Discord uses Role Mentions for uncached users because .... idk
         if (!roleId) return null;
 
         const role = GuildRoleStore.getRole(guildId, roleId);

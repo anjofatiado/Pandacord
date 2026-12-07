@@ -29,7 +29,6 @@ export interface SwitchProps {
     onChange: (checked: boolean) => void;
     disabled?: boolean;
     id?: string;
-    // checkmark/x icon in thumb
     hasIcon?: boolean;
     innerRef?: Ref<HTMLInputElement>;
     "aria-describedby"?: string;
@@ -39,11 +38,6 @@ export interface SwitchProps {
 export function Switch({ checked, onChange, disabled, id, hasIcon = false, innerRef, ...ariaProps }: SwitchProps) {
     const [focusVisible, setFocusVisible] = useState(false);
 
-    // Due to how we wrap the invisible input, there is no good way to do this with css.
-    // We need it on the parent, not the input itself. For this, you can use either:
-    // - :focus-within ~ this shows also when clicking, not just on keyboard focus => SUCKS
-    // - :has(:focus-visible) ~ works but :has performs terribly inside Discord
-    // - JS event handlers ~ what we are using now
     const handleFocusChange = (event: FocusEvent<HTMLInputElement>) => {
         const target = event.currentTarget;
         setFocusVisible(target.matches(":focus-visible"));

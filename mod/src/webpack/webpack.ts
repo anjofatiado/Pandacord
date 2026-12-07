@@ -30,10 +30,6 @@ import type { AnyModuleFactory, AnyWebpackRequire } from "./types";
 const logger = new Logger("Webpack");
 
 export let _resolveReady: () => void;
-/**
- * Fired once a gateway connection to Discord has been established.
- * This indicates that the core webpack modules have been initialised
- */
 export const onceReady = new Promise<void>(r => _resolveReady = r);
 
 export let wreq: WebpackRequire;
@@ -91,8 +87,8 @@ export const filters = {
             while (inner != null) {
                 if (byCodeFilter(inner)) return true;
                 else if (!inner.$$typeof) return false;
-                else if (inner.type) inner = inner.type; // memos
-                else if (inner.render) inner = inner.render; // forwardRefs
+                else if (inner.type) inner = inner.type;
+                else if (inner.render) inner = inner.render;
                 else return false;
             }
 
@@ -110,7 +106,6 @@ export const filters = {
         return (m: any) => {
             if (typeof m !== "object") return false;
 
-            // Some exports might have not been initialized yet due to circular imports, so try catch it.
             try {
                 var values = Object.values(m);
             } catch {
@@ -141,7 +136,6 @@ export function _initWebpack(webpackRequire: WebpackRequire) {
     });
 }
 
-// Credits to Zerebos for implementing this in BD, thus giving the idea for us to implement it too
 const TypedArray = Object.getPrototypeOf(Int8Array);
 
 const PROXY_CHECK = "is this a proxy that returns values for any key?";
@@ -150,11 +144,7 @@ function shouldIgnoreValue(value: any) {
     if (value === window) return true;
     if (value === document || value === document.documentElement) return true;
     if (value[Symbol.toStringTag] === "DOMTokenList" || value[Symbol.toStringTag] === "IntlMessagesProxy") return true;
-    // Discord might export a Proxy that returns non-null values for any property key which would pass all findByProps filters.
-    // One example of this is their i18n Proxy. However, that is already covered by the IntlMessagesProxy check above.
-    // As a fallback if they ever change the name or add a new Proxy, use a unique string to detect such proxies and ignore them
     if (value[PROXY_CHECK] !== void 0) {
-        // their i18n Proxy "caches" by setting each accessed property to the return, so try to delete
         Reflect.deleteProperty(value, PROXY_CHECK);
         return true;
     }
@@ -194,7 +184,6 @@ export function _blacklistBadModules(requireCache: NonNullable<AnyWebpackRequire
     let hasOnlyBadProperties = true;
     for (const exportKey in exports) {
         try {
-            // Some exports might have not been initialized yet due to circular imports, so try catch it.
             try {
                 var exportValue = exports[exportKey];
             } catch {
@@ -220,9 +209,8 @@ export function _blacklistBadModules(requireCache: NonNullable<AnyWebpackRequire
 
 let devToolsOpen = false;
 if (IS_DEV && IS_DISCORD_DESKTOP) {
-    // At this point in time, DiscordNative has not been exposed yet, so setImmediate is needed
     setTimeout(() => {
-        DiscordNative/* just to make sure */?.window.setDevtoolsCallbacks(() => devToolsOpen = true, () => devToolsOpen = false);
+        DiscordNative ?.window.setDevtoolsCallbacks(() => devToolsOpen = true, () => devToolsOpen = false);
     }, 0);
 }
 
@@ -230,14 +218,10 @@ export function handleModuleNotFound(method: string, ...filter: unknown[]) {
     const err = new Error(`webpack.${method} found no module`);
     logger.error(err, "Filter:", filter);
 
-    // Strict behaviour in DevBuilds to fail early and make sure the issue is found
     if (IS_DEV && !devToolsOpen)
         throw err;
 }
 
-/**
- * Find the first module that matches the filter
- */
 export const find = traceFunction("find", function find(filter: FilterFn, { isIndirect = false, isWaitFor = false, topLevelOnly = false }: { isIndirect?: boolean; isWaitFor?: boolean; topLevelOnly?: boolean; } = {}) {
     if (IS_ANTI_CRASH_TEST) return null;
 
@@ -255,7 +239,6 @@ export const find = traceFunction("find", function find(filter: FilterFn, { isIn
         if (typeof mod.exports !== "object" || topLevelOnly) continue;
 
         for (const nestedMod in mod.exports) {
-            // Some exports might have not been initialized yet due to circular imports, so try catch it.
             try {
                 var nested = mod.exports[nestedMod];
             } catch {
@@ -291,7 +274,6 @@ export function findAll(filter: FilterFn, { topLevelOnly = false }: { topLevelOn
             continue;
 
         for (const nestedMod in mod.exports) {
-            // Some exports might have not been initialized yet due to circular imports, so try catch it.
             try {
                 var nested = mod.exports[nestedMod];
             } catch {
@@ -305,12 +287,6 @@ export function findAll(filter: FilterFn, { topLevelOnly = false }: { topLevelOn
     return ret;
 }
 
-/**
- * Same as {@link find} but in bulk
- * @param filterFns Array of filters. Please note that this array will be modified in place, so if you still
- *                need it afterwards, pass a copy.
- * @returns Array of results in the same order as the passed filters
- */
 export const findBulk = traceFunction("findBulk", function findBulk(...filterFns: FilterFn[]) {
     if (IS_ANTI_CRASH_TEST) return [];
 
@@ -341,7 +317,6 @@ export const findBulk = traceFunction("findBulk", function findBulk(...filterFns
 
         for (let j = 0; j < length; j++) {
             const filter = filters[j];
-            // Already done
             if (filter === undefined) continue;
 
             if (filter(mod.exports)) {
@@ -355,7 +330,6 @@ export const findBulk = traceFunction("findBulk", function findBulk(...filterFns
                 continue;
 
             for (const nestedMod in mod.exports) {
-                // Some exports might have not been initialized yet due to circular imports, so try catch it.
                 try {
                     var nested = mod.exports[nestedMod];
                 } catch {
@@ -376,7 +350,6 @@ export const findBulk = traceFunction("findBulk", function findBulk(...filterFns
         const err = new Error(`Got ${length} filters, but only found ${found} modules!`);
         if (IS_DEV) {
             if (!devToolsOpen)
-                // Strict behaviour in DevBuilds to fail early and make sure the issue is found
                 throw err;
         } else {
             logger.warn(err);
@@ -386,10 +359,6 @@ export const findBulk = traceFunction("findBulk", function findBulk(...filterFns
     return results;
 });
 
-/**
- * Find the id of the first module factory that includes all the given code
- * @returns string or null
- */
 export const findModuleId = traceFunction("findModuleId", function findModuleId(...code: CodeFilter) {
     code = code.map(canonicalizeMatch);
 
@@ -400,7 +369,6 @@ export const findModuleId = traceFunction("findModuleId", function findModuleId(
     const err = new Error("Didn't find module with code(s):\n" + code.join("\n"));
     if (IS_DEV) {
         if (!devToolsOpen)
-            // Strict behaviour in DevBuilds to fail early and make sure the issue is found
             throw err;
     } else {
         logger.warn(err);
@@ -409,10 +377,6 @@ export const findModuleId = traceFunction("findModuleId", function findModuleId(
     return null;
 });
 
-/**
- * Find the first module factory that includes all the given code
- * @returns The module factory or null
- */
 export function findModuleFactory(...code: CodeFilter) {
     const id = findModuleId(...code);
     if (!id) return null;
@@ -420,54 +384,27 @@ export function findModuleFactory(...code: CodeFilter) {
     return wreq.m[id];
 }
 
-// FIXME: give this a better name
 export type TypeWebpackSearchHistory = "find" | "findByProps" | "findByCode" | "findCssClasses" | "findStore" | "findComponent" | "findComponentByCode" | "findExportedComponent" | "waitFor" | "waitForComponent" | "waitForStore" | "proxyLazyWebpack" | "LazyComponentWebpack" | "extractAndLoadChunks" | "mapMangledModule";
 export const lazyWebpackSearchHistory = [] as Array<[TypeWebpackSearchHistory, any[], string | undefined]>;
 
-/**
- * This is just a wrapper around {@link proxyLazy} to make our reporter test for your webpack finds.
- *
- * Wraps the result of {@link makeLazy} in a Proxy you can consume as if it wasn't lazy.
- * On first property access, the lazy is evaluated
- * @param factory lazy factory
- * @param attempts how many times to try to evaluate the lazy before giving up
- * @returns Proxy
- *
- * Note that the example below exists already as an api, see {@link findByPropsLazy}
- * @example const mod = proxyLazy(() => findByProps("blah")); console.log(mod.blah);
- */
 export function proxyLazyWebpack<T = any>(factory: () => T, attempts?: number) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["proxyLazyWebpack", [factory], new Error().stack]);
 
     return proxyLazy<T>(factory, attempts);
 }
 
-/**
- * This is just a wrapper around {@link LazyComponent} to make our reporter test for your webpack finds.
- *
- * A lazy component. The factory method is called on first render.
- * @param factory Function returning a Component
- * @param attempts How many times to try to get the component before giving up
- * @returns Result of factory function
- */
 export function LazyComponentWebpack<T extends object = any>(factory: () => any, attempts?: number) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["LazyComponentWebpack", [factory], new Error().stack]);
 
     return LazyComponent<T>(factory, attempts);
 }
 
-/**
- * Find the first module that matches the filter, lazily
- */
 export function findLazy(filter: FilterFn, warning: boolean = true) {
     if (IS_REPORTER && warning) lazyWebpackSearchHistory.push(["find", [filter], new Error().stack]);
 
     return proxyLazy(() => find(filter));
 }
 
-/**
- * Find the first module that has the specified properties
- */
 export function findByProps(...props: PropsFilter) {
     const res = find(filters.byProps(...props), { isIndirect: true });
     if (!res)
@@ -475,18 +412,12 @@ export function findByProps(...props: PropsFilter) {
     return res;
 }
 
-/**
- * Find the first module that has the specified properties, lazily
- */
 export function findByPropsLazy(...props: PropsFilter) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findByProps", props, new Error().stack]);
 
     return proxyLazy(() => findByProps(...props));
 }
 
-/**
- * Find the first function that includes all the given code
- */
 export function findByCode(...code: CodeFilter) {
     const res = find(filters.byCode(...code), { isIndirect: true });
     if (!res)
@@ -494,9 +425,6 @@ export function findByCode(...code: CodeFilter) {
     return res;
 }
 
-/**
- * Find the first function that includes all the given code, lazily
- */
 export function findByCodeLazy(...code: CodeFilter) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findByCode", code, new Error().stack]);
 
@@ -527,9 +455,6 @@ function populateFluxStoreMap() {
     } catch { }
 }
 
-/**
- * Find a store by its displayName
- */
 export function findStore(name: StoreNameFilter) {
     if (!fluxStores.has(name)) {
         populateFluxStoreMap();
@@ -549,18 +474,12 @@ export function findStore(name: StoreNameFilter) {
     return null;
 }
 
-/**
- * Find a store by its displayName, lazily
- */
 export function findStoreLazy(name: StoreNameFilter) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findStore", [name], new Error().stack]);
 
     return proxyLazy(() => findStore(name));
 }
 
-/**
- * Finds the component which includes all the given code. Checks for plain components, memos and forwardRefs
- */
 export function findComponentByCode(...code: CodeFilter) {
     const res = find(filters.componentByCode(...code), { isIndirect: true });
     if (!res)
@@ -568,9 +487,6 @@ export function findComponentByCode(...code: CodeFilter) {
     return res;
 }
 
-/**
- * Finds the first component that matches the filter, lazily.
- */
 export function findComponentLazy<T extends object = any>(filter: FilterFn) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findComponent", [filter], new Error().stack]);
 
@@ -582,9 +498,6 @@ export function findComponentLazy<T extends object = any>(filter: FilterFn) {
     });
 }
 
-/**
- * Finds the first component that includes all the given code, lazily
- */
 export function findComponentByCodeLazy<T extends object = any>(...code: CodeFilter) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findComponentByCode", code, new Error().stack]);
 
@@ -596,9 +509,6 @@ export function findComponentByCodeLazy<T extends object = any>(...code: CodeFil
     });
 }
 
-/**
- * Finds the first component that is exported by the first prop name, lazily
- */
 export function findExportedComponentLazy<T extends object = any>(...props: PropsFilter) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["findExportedComponent", props, new Error().stack]);
 
@@ -656,26 +566,9 @@ function getAllPropertyNames(object: Record<PropertyKey, any>, includeNonEnumera
     return names;
 }
 
-/**
- * Finds a mangled module by the provided code "code" (must be unique and can be anywhere in the module)
- * then maps it into an easily usable module via the specified mappers.
- *
- * @param code The code to look for
- * @param mappers Mappers to create the non mangled exports
- * @param includeBlacklistedExports Whether to include blacklisted exports in the search.
- *                                  These exports are dangerous. Accessing properties on them may throw errors
- *                                  or always return values (so a byProps filter will always return true)
- * @returns Unmangled exports as specified in mappers
- *
- * @example mapMangledModule("headerIdIsManaged:", {
- *             openModal: filters.byCode("headerIdIsManaged:"),
- *             closeModal: filters.byCode("key==")
- *          })
- */
 export const mapMangledModule = traceFunction("mapMangledModule", function mapMangledModule<S extends string>(code: string | RegExp | CodeFilter, mappers: Record<S, FilterFn>, includeBlacklistedExports = false): Record<S, any> {
     const exports = {} as Record<S, any>;
 
-    // whitelist Modal API to be able to test modals
     if (IS_ANTI_CRASH_TEST && code !== ':"thin")' && code !== ".modalKey?") return exports;
 
     const id = findModuleId(...Array.isArray(code) ? code : [code]);
@@ -688,7 +581,6 @@ export const mapMangledModule = traceFunction("mapMangledModule", function mapMa
     for (const key of keys) {
         const member = mod[key];
         for (const newName in mappers) {
-            // if the current mapper matches this module
             if (mappers[newName](member)) {
                 exports[newName] = member;
                 continue outer;
@@ -698,10 +590,6 @@ export const mapMangledModule = traceFunction("mapMangledModule", function mapMa
     return exports;
 });
 
-/**
- * lazy mapMangledModule
-  * @see {@link mapMangledModule}
- */
 export function mapMangledModuleLazy<S extends string>(code: string | RegExp | CodeFilter, mappers: Record<S, FilterFn>, includeBlacklistedExports = false): Record<S, any> {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["mapMangledModule", [code, mappers, includeBlacklistedExports], new Error().stack]);
 
@@ -715,12 +603,6 @@ export function parseChunkIds(rawChunkIds: string): Array<string | number> {
     return Array.from(rawChunkIds.matchAll(ChunkIdsRegex), m => m[1] ?? Number(m[2]));
 }
 
-/**
- * Extract and load chunks using their entry point
- * @param code An array of all the code the module factory containing the lazy chunk loading must include
- * @param matcher A RegExp that returns the chunk ids array as the first capture group and the entry point id as the second. Defaults to a matcher that captures the first lazy chunk loading found in the module factory
- * @returns A promise that resolves with a boolean whether the chunks were loaded
- */
 export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultExtractAndLoadChunksRegex) {
     if (IS_ANTI_CRASH_TEST) return false;
 
@@ -729,7 +611,6 @@ export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultEx
         const err = new Error("extractAndLoadChunks: Couldn't find module factory");
         logger.warn(err, "Code:", code, "Matcher:", matcher);
 
-        // Strict behaviour in DevBuilds to fail early and make sure the issue is found
         if (IS_DEV && !devToolsOpen)
             throw err;
 
@@ -741,7 +622,6 @@ export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultEx
         const err = new Error("extractAndLoadChunks: Couldn't find chunk loading in module factory code");
         logger.warn(err, "Code:", code, "Matcher:", matcher);
 
-        // Strict behaviour in DevBuilds to fail early and make sure the issue is found
         if (IS_DEV && !devToolsOpen)
             throw err;
 
@@ -754,7 +634,6 @@ export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultEx
         const err = new Error("extractAndLoadChunks: Matcher didn't return a capturing group with the chunk ids array or the entry point id");
         logger.warn(err, "Code:", code, "Matcher:", matcher);
 
-        // Strict behaviour in DevBuilds to fail early and make sure the issue is found
         if (IS_DEV && !devToolsOpen)
             throw err;
 
@@ -774,7 +653,6 @@ export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultEx
         const err = new Error("extractAndLoadChunks: Entry point is not loaded in the module factories, perhaps one of the chunks failed to load");
         logger.warn(err, "Code:", code, "Matcher:", matcher);
 
-        // Strict behaviour in DevBuilds to fail early and make sure the issue is found
         if (IS_DEV && !devToolsOpen)
             throw err;
 
@@ -785,26 +663,13 @@ export async function extractAndLoadChunks(code: CodeFilter, matcher = DefaultEx
     return true;
 }
 
-/**
- * This is just a wrapper around {@link extractAndLoadChunks} to make our reporter test for your webpack finds.
- *
- * Extract and load chunks using their entry point
- * @param code An array of all the code the module factory containing the lazy chunk loading must include
- * @param matcher A RegExp that returns the chunk ids array as the first capture group and the entry point id as the second. Defaults to a matcher that captures the first lazy chunk loading found in the module factory
- * @returns A function that returns a promise that resolves with a boolean whether the chunks were loaded, on first call
- */
 export function extractAndLoadChunksLazy(code: CodeFilter, matcher = DefaultExtractAndLoadChunksRegex) {
     if (IS_REPORTER) lazyWebpackSearchHistory.push(["extractAndLoadChunks", [code, matcher], new Error().stack]);
 
     return makeLazy(() => extractAndLoadChunks(code, matcher));
 }
 
-/**
- * Wait for a module that matches the provided filter to be registered,
- * then call the callback with the module as the first argument
- */
 export function waitFor(filter: string | PropsFilter | FilterFn, callback: CallbackFn, { isIndirect = false }: { isIndirect?: boolean; } = {}) {
-    // if react find fails then we are fully cooked
     if (IS_ANTI_CRASH_TEST && filter !== "useState") return;
 
     if (IS_REPORTER && !isIndirect) lazyWebpackSearchHistory.push(["waitFor", Array.isArray(filter) ? filter : [filter], new Error().stack]);
@@ -824,12 +689,6 @@ export function waitFor(filter: string | PropsFilter | FilterFn, callback: Callb
     waitForSubscriptions.set(filter, callback);
 }
 
-/**
- * Search modules by keyword. This searches the factory methods,
- * meaning you can search all sorts of things, displayName, methodName, strings somewhere in the code, etc
- * @param code One or more strings or regexes
- * @returns Mapping of found modules
- */
 export function search(...code: CodeFilter) {
     code = code.map(canonicalizeMatch);
 
@@ -846,14 +705,6 @@ export function search(...code: CodeFilter) {
     return results;
 }
 
-/**
- * Extract a specific module by id into its own Source File. This has no effect on
- * the code, it is only useful to be able to look at a specific module without having
- * to view a massive file. extract then returns the extracted module so you can jump to it.
- * As mentioned above, note that this extracted module is not actually used,
- * so putting breakpoints or similar will have no effect.
- * @param moduleId The id of the module to extract
- */
 export function extract(moduleId: PropertyKey) {
     const originalFactory = wreq.m[moduleId];
     if (!originalFactory) return null;

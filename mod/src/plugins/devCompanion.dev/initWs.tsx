@@ -40,7 +40,6 @@ export function initWs(isManual = false) {
 
         logger.info("Connected to WebSocket");
 
-        // send module cache to vscode
         replyData({
             type: "moduleList",
             data: {
@@ -110,9 +109,6 @@ export function initWs(isManual = false) {
             logger.error("Invalid JSON:", err, "\n" + e.data);
             return;
         }
-        /**
-         * @param error the error to reply with. if there is no error, the reply is a sucess
-         */
         function replyError(error: string) {
             const toSend = { nonce: d.nonce, ok: false, error } as Record<string, unknown>;
             logger.debug("Replying with:", toSend);
@@ -291,7 +287,6 @@ export function initWs(isManual = false) {
                                 const uniqueModuleIds = new Set(moduleIds).size;
                                 if (uniqueModuleIds === 0) throw "No results";
                                 if (uniqueModuleIds > 1) throw "Found more than one result! Make this filter more specific";
-                                // best name ever
                                 const [foundId] = moduleIds;
                                 replyData({
                                     type: "extract",
@@ -326,7 +321,6 @@ export function initWs(isManual = false) {
                 else
                     candidates = search(...mkRegexFind(m.find));
 
-                // const candidates = search(find);
                 const keys = Object.keys(candidates);
                 if (keys.length !== 1)
                     return reply("Expected exactly one 'find' matches, found " + keys.length);
@@ -336,7 +330,7 @@ export function initWs(isManual = false) {
 
                 if (src.startsWith("function(")) {
                     src = "0," + src;
-                } else if (src.charCodeAt(0) >= 49 /* 1*/ && src.charCodeAt(0) <= 57 /* 9*/) {
+                } else if (src.charCodeAt(0) >= 49 && src.charCodeAt(0) <= 57 ) {
                     src = "0,function" + src.substring(src.indexOf("("));
                 }
 
@@ -411,7 +405,6 @@ export function initWs(isManual = false) {
             }
             case "allModules": {
                 const { promise, resolve, reject } = Promise.withResolvers<void>();
-                // wrap in try/catch to prevent crashing if notice api is not loaded
                 try {
                     let closed = false;
                     const close = () => {

@@ -21,29 +21,11 @@ export interface ProfileSectionData {
 const profileSections = new Map<string, ProfileSectionData>();
 const profileSectionListeners = new Set<() => void>();
 
-/**
- * Adds a section to the user profile panel near the 'Member Since' area.
- *
- * @param id       - Unique identifier for the section (e.g., "my-plugin-profile-section")
- * @param render   - Function that returns the section JSX.
- *                   Receives `{ userId, isSideBar }` so you can style accordingly.
- * @param priority - Higher values appear first. Default: 0
- *
- * @example
- * addProfileSection("my-section", ({ userId, isSideBar }) => (
- *     <div>Custom content for {userId}</div>
- * ));
- */
 export function addProfileSection(id: string, render: ProfileSectionFactory, priority = 0) {
     profileSections.set(id, { render, priority });
     profileSectionListeners.forEach(listener => listener());
 }
 
-/**
- * Removes a section from the user profile panel.
- *
- * @param id - The identifier used when adding the section
- */
 export function removeProfileSection(id: string) {
     profileSections.delete(id);
     profileSectionListeners.forEach(listener => listener());

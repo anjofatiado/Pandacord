@@ -15,7 +15,6 @@ const cl = classNameFactory("vc-card-");
 export interface CardProps extends ComponentPropsWithRef<"div"> {
     variant?: "primary" | "warning" | "danger" | "success" | "brand";
     outline?: boolean;
-    /** Add a default padding of 1em to the card. This is implied if no className prop is passed */
     defaultPadding?: boolean;
 }
 

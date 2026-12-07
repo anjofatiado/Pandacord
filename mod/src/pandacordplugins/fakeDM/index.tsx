@@ -11,7 +11,6 @@ import definePlugin from "@utils/types";
 import { findStoreLazy } from "@webpack";
 import { FluxDispatcher, React, ReactDOM,SelectedChannelStore, UserStore } from "@webpack/common";
 
-// ─── Unique IDs ─────────────────────────────────────────────────────────────
 let _idCounter = 0;
 function uniqueSnowflake(date: Date): string {
     const offset = _idCounter++ % 4096;
@@ -19,14 +18,12 @@ function uniqueSnowflake(date: Date): string {
     return ((BigInt(ms) << 22n) | BigInt(offset)).toString();
 }
 
-// ─── Random seconds helper ───────────────────────────────────────────────────
 // Adds 1-59 random seconds so timestamps never land exactly on :00
 function randomSeconds(date: Date): Date {
     const sec = 1 + Math.floor(Math.random() * 59);
     return new Date(date.getTime() + sec * 1000);
 }
 
-// ─── Persistence ─────────────────────────────────────────────────────────────
 const STORAGE_KEY = "nightcord_fakedm_fakes";
 
 interface PersistedMessage {
@@ -68,7 +65,6 @@ function removePersisted(channelId: string, ids: Set<string>) {
     savePersisted(fakes);
 }
 
-// ─── Fake message ID storage ───────────────────────────────────────────────
 const fakeIds = new Map<string, Set<string>>();
 
 function registerFake(channelId: string, id: string) {
@@ -89,7 +85,6 @@ function clearFakes(channelId: string): number {
     return n;
 }
 
-// ─── Avatar URL ───────────────────────────────────────────────────────────────
 function avatarUrl(user: any): string {
     if (!user) return "";
     if (user.avatar) return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=32`;
@@ -99,10 +94,8 @@ function avatarUrl(user: any): string {
     return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
 }
 
-// ─── Channel helpers ─────────────────────────────────────────────────────────
 const ChannelStore = findStoreLazy("ChannelStore");
 
-/** Returns the current channel if it's a DM (type 1) or group DM (type 3), else null */
 function getCurrentDMChannel(): any | null {
     try {
         const chId = SelectedChannelStore.getChannelId();
@@ -113,7 +106,6 @@ function getCurrentDMChannel(): any | null {
     } catch { return null; }
 }
 
-/** For a 1:1 DM (type 1), returns the other user. For groups, returns null (use getChannelMembers). */
 function getOtherUser(): any | null {
     try {
         const ch = getCurrentDMChannel();
@@ -124,7 +116,6 @@ function getOtherUser(): any | null {
     } catch { return null; }
 }
 
-/** Returns all members of a DM or group DM channel (including self). */
 function getChannelMembers(): any[] {
     try {
         const ch = getCurrentDMChannel();
@@ -142,7 +133,6 @@ function getChannelMembers(): any[] {
     } catch { return []; }
 }
 
-// ─── Build author object ──────────────────────────────────────────────────────
 function buildAuthor(user: any) {
     return {
         id: user.id,
@@ -161,7 +151,6 @@ function buildAuthor(user: any) {
     };
 }
 
-// ─── Message injection ────────────────────────────────────────────────────────
 function inject(channelId: string, author: any, content: string, date: Date, persistedId?: string) {
     const actualDate = persistedId ? date : randomSeconds(date);
     const id = persistedId ?? uniqueSnowflake(actualDate);
@@ -188,7 +177,6 @@ function inject(channelId: string, author: any, content: string, date: Date, per
     });
     registerFake(channelId, id);
 
-    // Persist only new injections (not restores)
     if (!persistedId) {
         const fakes = loadPersisted();
         fakes.push({
@@ -203,7 +191,6 @@ function inject(channelId: string, author: any, content: string, date: Date, per
     }
 }
 
-// ─── Call injection ───────────────────────────────────────────────────────────
 function injectCall(
     channelId: string,
     caller: any,
@@ -237,7 +224,7 @@ function injectCall(
             pinned: false,
             timestamp: actualDate.toISOString(),
             tts: false,
-            type: 3, // CALL
+            type: 3,
             call: {
                 participants,
                 ended_timestamp: endedDate.toISOString(),
@@ -266,7 +253,6 @@ function injectCall(
     }
 }
 
-// ─── Restore persisted fakes on startup ──────────────────────────────────────
 let _restoreHandler: (() => void) | null = null;
 
 function scheduleRestore() {
@@ -302,13 +288,11 @@ function doRestore() {
     }
 }
 
-// ─── Date helpers ─────────────────────────────────────────────────────────────
 function toLocal(d: Date): string {
     const p = (n: number) => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-// ─── Avatar component ─────────────────────────────────────────────────────────
 function UserAvatar({ user }: { user: any; }) {
     const [err, setErr] = React.useState(false);
     if (!user) return null;
@@ -317,7 +301,6 @@ function UserAvatar({ user }: { user: any; }) {
     return <img src={url} className="fdm-sender-avatar" alt="" onError={() => setErr(true)} />;
 }
 
-// ─── Member selector (group DM) ───────────────────────────────────────────────
 function MemberSelect({ members, value, onChange, label }: { members: any[]; value: string; onChange(id: string): void; label?: string; }) {
     return (
         <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 12px" }}>
@@ -340,26 +323,21 @@ function MemberSelect({ members, value, onChange, label }: { members: any[]; val
     );
 }
 
-// ─── FakeDM Panel ───────────────────────────────────────────────────────────
 function FakeDMPanel({ onClose, btnRect }: { onClose(): void; btnRect: DOMRect; }) {
     const me = UserStore.getCurrentUser();
     const ch = getCurrentDMChannel();
     const channelId = SelectedChannelStore.getChannelId();
     const isGroup = ch?.type === 3;
-    const other = getOtherUser(); // only set for 1:1 DMs
-    const members = getChannelMembers(); // set for both 1:1 and group DMs
-    const isInDMOrGroup = !!ch; // true for type 1 AND type 3
+    const other = getOtherUser();
+    const members = getChannelMembers();
+    const isInDMOrGroup = !!ch;
 
-    // Mode: "message" | "call"
     const [mode, setMode] = React.useState<"message" | "call">("message");
 
-    // Message mode state — for groups we use a member ID string; for 1:1 we keep "me"/"other"
     const [senderId, setSenderId] = React.useState<string>(() => me?.id ?? "");
 
-    // Call mode state
     const [callerId, setCallerId] = React.useState<string>(() => me?.id ?? "");
     const [callReceiverId, setCallReceiverId] = React.useState<string>(() => {
-        // Default "other" for calls = first non-me member
         return members.find(m => m.id !== me?.id)?.id ?? me?.id ?? "";
     });
     const [callMissed, setCallMissed] = React.useState(false);
@@ -371,7 +349,6 @@ function FakeDMPanel({ onClose, btnRect }: { onClose(): void; btnRect: DOMRect; 
     const textareaRef = React.useRef<HTMLTextAreaElement>(null);
     const panelRef = React.useRef<HTMLDivElement>(null);
 
-    // ── Position ──────────────────────────────────────────────────────────────
     const [pos, setPos] = React.useState<React.CSSProperties>({ opacity: 0, position: "fixed", zIndex: 1000000, width: "430px" });
 
     React.useLayoutEffect(() => {
@@ -421,7 +398,6 @@ function FakeDMPanel({ onClose, btnRect }: { onClose(): void; btnRect: DOMRect; 
         setDateStr(toLocal(new Date(date.getTime() + 60_000)));
     }
 
-    // For 1:1 DMs keep the simple two-button sender row; for groups use a select
     const meName = (me as any)?.globalName || me?.username || "Me";
     const otherName = other?.globalName || other?.username || "Other";
 
@@ -546,7 +522,6 @@ function FakeDMPanel({ onClose, btnRect }: { onClose(): void; btnRect: DOMRect; 
     );
 }
 
-// ─── Icon ─────────────────────────────────────────────────────────────────────
 function FakeDMIcon({ height = 20, width = 20, className }: any) {
     return (
         <svg className={className} aria-hidden="true" role="img" xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none" viewBox="0 0 24 24">
@@ -556,12 +531,10 @@ function FakeDMIcon({ height = 20, width = 20, className }: any) {
     );
 }
 
-// ─── Chat Bar Button ──────────────────────────────────────────────────────────
 const FakeDMButton: ChatBarButtonFactory = (props: any) => {
     const { isMainChat } = props;
     const [btnRect, setBtnRect] = React.useState<DOMRect | null>(null);
 
-    // Show in main chat AND in group DMs (type 3)
     const ch = getCurrentDMChannel();
     if (!isMainChat && !ch) return null;
 
@@ -585,7 +558,6 @@ const FakeDMButton: ChatBarButtonFactory = (props: any) => {
     );
 };
 
-// ─── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "FakeDM",
     enabledByDefault: true,

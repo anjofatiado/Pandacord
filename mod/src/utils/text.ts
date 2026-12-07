@@ -18,9 +18,7 @@
 
 import { isTruthy } from "./guards";
 
-// Utils for readable text transformations eg: `toTitle(fromKebab())`
 
-// Case style to words
 export const wordsFromCamel = (text: string) =>
     text.split(/(?=[A-Z][a-z])|(?<=[a-z])(?=[A-Z])/).map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase());
 export const wordsFromSnake = (text: string) => text.toLowerCase().split("_");
@@ -28,7 +26,6 @@ export const wordsFromKebab = (text: string) => text.toLowerCase().split("-");
 export const wordsFromPascal = (text: string) => text.split(/(?=[A-Z])/).map(w => w.toLowerCase());
 export const wordsFromTitle = (text: string) => text.toLowerCase().split(" ");
 
-// Words to case style
 export const wordsToCamel = (words: string[]) =>
     words.map((w, i) => (i ? w[0].toUpperCase() + w.slice(1) : w)).join("");
 export const wordsToSnake = (words: string[]) => words.join("_").toUpperCase();
@@ -47,12 +44,6 @@ function getUnitStr(unit: Units, isOne: boolean, short: boolean) {
     return unit[0];
 }
 
-/**
- * Forms time into a human readable string link "1 day, 2 hours, 3 minutes and 4 seconds"
- * @param time The time on the specified unit
- * @param unit The unit the time is on
- * @param short Whether to use short units like "d" instead of "days"
- */
 export function formatDurationVerbose(time: number, unit: Units, short: boolean = false) {
     const { moment } = require("@webpack/common") as typeof import("@webpack/common");
     const dur = moment.duration(time, unit);
@@ -122,24 +113,11 @@ export function formatDuration(ms: number, human = false) {
     return prefix + duration;
 }
 
-/**
- * The `formatDurationMs` function formats a duration in milliseconds into a human-readable string,
- * with the option to include units such as days, hours, minutes, and seconds.
- * @param {number} ms - The `ms` parameter represents the duration in milliseconds that you want to
- * format.
- * @param {boolean} [human=false] - The `human` parameter is a boolean flag that determines whether the
- * duration should be formatted in a human-readable format or not. If `human` is set to `true`, the
- * duration will be formatted as "Xd Xh Xm Xs". If `human` is set to `false` (the default), the
- * duration will be formatted as "XX:XX:XX:XX".
- * @returns The function `formatDurationMs` returns a formatted string representing the duration in
- * milliseconds.
- */
 export function formatDurationMs(ms: number, human: boolean = false, seconds: boolean = true) {
     const format = (n: number) => human ? n : n.toString().padStart(2, "0");
     const unit = (s: string) => human ? s : "";
     const delim = human ? " " : ":";
 
-    // thx copilot
     const d = Math.floor(ms / 86400000);
     const h = Math.floor((ms % 86400000) / 3600000);
     const m = Math.floor(((ms % 86400000) % 3600000) / 60000);
@@ -155,16 +133,7 @@ export function formatDurationMs(ms: number, human: boolean = false, seconds: bo
     return res;
 }
 
-/**
- * Join an array of strings in a human readable way (1, 2 and 3)
- * @param elements Elements
- */
 export function humanFriendlyJoin(elements: string[]): string;
-/**
- * Join an array of strings in a human readable way (1, 2 and 3)
- * @param elements Elements
- * @param mapper Function that converts elements to a string
- */
 export function humanFriendlyJoin<T>(elements: T[], mapper: (e: T) => string): string;
 export function humanFriendlyJoin(elements: any[], mapper: (e: any) => string = s => s): string {
     const { length } = elements;
@@ -186,9 +155,6 @@ export function humanFriendlyJoin(elements: any[], mapper: (e: any) => string = 
     return s;
 }
 
-/**
- * Wrap the text in ``` with an optional language
- */
 export function makeCodeblock(text: string, language?: string) {
     const chars = "```";
     return `${chars}${language || ""}\n${text.replaceAll("```", "\\`\\`\\`")}\n${chars}`;

@@ -10,7 +10,6 @@ import { filters, findByCodeLazy, mapMangledModuleLazy } from "@webpack";
 export const Modal: t.Modal = findByCodeLazy("leadingLayout:", "actions:", ".message");
 export const ConfirmModal: t.ConfirmModal = findByCodeLazy("actionBarInput:", '"critical"', '"secondary');
 
-// Modal key: "Media Viewer Modal"
 export const openMediaModal: (props: t.MediaModalProps) => void = findByCodeLazy("hasMediaOptions", "shouldHideMediaOptions");
 
 const ModalAPI: t.ModalAPI = mapMangledModuleLazy(".modalKey?", {

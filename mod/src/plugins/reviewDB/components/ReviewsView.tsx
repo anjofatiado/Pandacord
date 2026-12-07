@@ -169,7 +169,6 @@ export function ReviewsInputComponent(
 
                                 const slateEditor = editorRef.current.ref.current.getSlateEditor();
 
-                                // clear editor
                                 Transforms.delete(slateEditor, {
                                     at: {
                                         anchor: Editor.start(slateEditor, []),
@@ -178,7 +177,6 @@ export function ReviewsInputComponent(
                                 });
                             }
 
-                            // even tho we need to return this, it doesnt do anything
                             return {
                                 shouldClear: false,
                                 shouldRefocus: true,

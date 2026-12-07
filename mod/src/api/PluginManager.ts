@@ -50,7 +50,6 @@ const logger = new Logger("PluginManager", "#a6d189");
 
 export const PMLogger = logger;
 
-/** Whether we have subscribed to flux events of all the enabled plugins when FluxDispatcher was ready */
 let enabledPluginsSubscribedFlux = false;
 const subscribedFluxEventsPlugins = new Set<string>();
 
@@ -88,7 +87,6 @@ export function hasAnyVisibleSettings({ settings }: Plugin) {
 }
 
 export function addPatch(newPatch: Omit<Patch, "plugin">, pluginName: string, pluginPath = `Vencord.Plugins.plugins[${JSON.stringify(pluginName)}]`) {
-    // TODO: this causes crashes
     if (pluginName === "Vesktop" && newPatch.find === ".STREAMING_AUTO_STREAMER_MODE,") return;
     if (pluginName === "Equibop" && newPatch.find === ".STREAMING_AUTO_STREAMER_MODE,") return;
 
@@ -154,7 +152,6 @@ export function startDependenciesRecursive(p: Plugin) {
             const dep = Plugins[d];
             startDependenciesRecursive(dep);
 
-            // If the plugin has patches, don't start the plugin, just enable it.
             settings[d].enabled = true;
             dep.isDependency = true;
 
@@ -220,7 +217,6 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
         name, commands, contextMenus, managedStyle, userProfileBadges,
         onBeforeMessageEdit, onBeforeMessageSend, onMessageClick,
         chatBarButton, renderMemberListDecorator, renderMessageAccessory, renderMessageDecoration, messagePopoverButton,
-        // Custom
         renderNicknameIcon, headerBarButton, audioProcessor, userAreaButton, renderProfileCollection, chatBarButtonWrapper,
         renderProfileSection
     } = p;
@@ -278,7 +274,6 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
     if (renderMessageAccessory) addMessageAccessory(name, renderMessageAccessory);
     if (messagePopoverButton) addMessagePopoverButton(name, messagePopoverButton.render, messagePopoverButton.icon);
 
-    // Custom
     if (renderNicknameIcon) addNicknameIcon(name, renderNicknameIcon);
     if (headerBarButton) {
         if (headerBarButton.location === "channeltoolbar") {
@@ -301,7 +296,6 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
         name, commands, contextMenus, managedStyle, userProfileBadges,
         onBeforeMessageEdit, onBeforeMessageSend, onMessageClick,
         chatBarButton, renderMemberListDecorator, renderMessageAccessory, renderMessageDecoration, messagePopoverButton,
-        // Custom
         renderNicknameIcon, headerBarButton, audioProcessor, userAreaButton, renderProfileCollection, chatBarButtonWrapper,
         renderProfileSection
     } = p;
@@ -357,7 +351,6 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
     if (renderMessageAccessory) removeMessageAccessory(name);
     if (messagePopoverButton) removeMessagePopoverButton(name);
 
-    // Custom
     if (renderNicknameIcon) removeNicknameIcon(name);
     if (headerBarButton) {
         if (headerBarButton.location === "channeltoolbar") {
@@ -382,17 +375,11 @@ export const initPluginManager = onlyOnce(function init() {
     const pluginKeysToBind: Array<keyof PluginDef & `${"on" | "render"}${string}`> = [
         "onBeforeMessageEdit", "onBeforeMessageSend", "onMessageClick",
         "renderMemberListDecorator", "renderMessageAccessory", "renderMessageDecoration",
-        // Custom
         "renderNicknameIcon"
     ];
 
-    // Native profile presets use the existing internal settings API.
     const neededApiPlugins = new Set<string>(["UserSettingsAPI"]);
 
-    // First round-trip to mark and force enable dependencies
-    //
-    // FIXME: might need to revisit this if there's ever nested (dependencies of dependencies) dependencies since this only
-    // goes for the top level and their children, but for now this works okay with the current API plugins
     for (const p of pluginsValues) if (isPluginEnabled(p.name)) {
         p.dependencies?.forEach(d => {
             const dep = Plugins[d];
@@ -421,7 +408,6 @@ export const initPluginManager = onlyOnce(function init() {
         if (p.messagePopoverButton) neededApiPlugins.add("MessagePopoverAPI");
         if (p.userProfileBadge) neededApiPlugins.add("BadgeAPI");
 
-        // Custom
         if (p.renderNicknameIcon) neededApiPlugins.add("NicknameIconsAPI");
         if (p.headerBarButton) neededApiPlugins.add("HeaderBarAPI");
         if (p.audioProcessor) neededApiPlugins.add("AudioPlayerAPI");

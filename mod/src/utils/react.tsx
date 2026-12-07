@@ -25,19 +25,11 @@ export * from "./lazyReact";
 
 export const NoopComponent = () => null;
 
-/**
- * Check if a React node is a primitive (string, number, bigint, boolean, undefined)
- */
 export function isPrimitiveReactNode(node: ReactNode): boolean {
     const t = typeof node;
     return t === "string" || t === "number" || t === "bigint" || t === "boolean" || t === "undefined";
 }
 
-/**
- * Check if an element is on screen
- * @param intersectOnly If `true`, will only update the state when the element comes into view
- * @returns [refCallback, isIntersecting]
- */
 export const useIntersection = (intersectOnly = false): [
     refCallback: React.RefCallback<Element>,
     isIntersecting: boolean,
@@ -81,12 +73,6 @@ interface AwaiterOpts<T> {
     onError?(e: any): void;
     onSuccess?(value: T): void;
 }
-/**
- * Await a promise
- * @param factory Factory
- * @param fallbackValue The fallback value that will be used until the promise resolved
- * @returns [value, error, isPending]
- */
 export function useAwaiter<T>(factory: () => Promise<T>): AwaiterRes<T | null>;
 export function useAwaiter<T>(factory: () => Promise<T>, providedOpts: AwaiterOpts<T>): AwaiterRes<T>;
 export function useAwaiter<T>(factory: () => Promise<T>, providedOpts?: AwaiterOpts<T | null>): AwaiterRes<T | null> {
@@ -123,9 +109,6 @@ export function useAwaiter<T>(factory: () => Promise<T>, providedOpts?: AwaiterO
     return [state.value, state.error, state.pending];
 }
 
-/**
- * Returns a function that can be used to force rerender react components
- */
 export function useForceUpdater(): ActionDispatch<[]>;
 export function useForceUpdater(withDep: true): [any, ActionDispatch<[]>];
 export function useForceUpdater(withDep?: true) {
@@ -140,8 +123,6 @@ interface TimerOpts {
 
 export function useTimer({ interval = 1000, deps = [] }: TimerOpts) {
     const [time, setTime] = useState(0);
-    // use performance.now() over date.now() as the former is monotonic and not
-    // affetted by changes in the system clock (eg: timezone)
     const start = useMemo(() => Math.round(performance.now()), deps);
 
     useEffect(() => {

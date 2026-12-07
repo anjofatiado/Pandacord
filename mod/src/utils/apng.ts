@@ -8,23 +8,12 @@
  * @license MIT
  */
 
-// https://wiki.mozilla.org/APNG_Specification#.60fcTL.60:_The_Frame_Control_Chunk
 export const enum ApngDisposeOp {
-    /**
-     * no disposal is done on this frame before rendering the next; the contents of the output buffer are left as is.
-     */
     NONE,
-    /**
-     * the frame's region of the output buffer is to be cleared to fully transparent black before rendering the next frame.
-     */
     BACKGROUND,
-    /**
-     * the frame's region of the output buffer is to be reverted to the previous contents before rendering the next frame.
-     */
     PREVIOUS
 }
 
-// TODO: Might need to somehow implement this
 export const enum ApngBlendOp {
     SOURCE,
     OVER
@@ -50,7 +39,6 @@ class Animation {
     frames: Frame[] = [];
 }
 
-// Typescript has become more strict, requiring you to explicitly specify the ArrayBuffer generic
 type U8Arr = Uint8Array<ArrayBuffer>;
 
 const table = new Uint32Array(256);
@@ -84,7 +72,6 @@ export function parseAPNG(buffer: ArrayBuffer): Promise<Animation> {
             }
         }
 
-        // fast animation test
         let isAnimated = false;
         parseChunks(bytes, function (type) {
             if (type == "acTL") {
@@ -125,7 +112,6 @@ export function parseAPNG(buffer: ArrayBuffer): Promise<Animation> {
                     let delayD = readWord(bytes, off + 8 + 22);
                     if (delayD == 0) delayD = 100;
                     frame.delay = 1000 * delayN / delayD;
-                    // see http://mxr.mozilla.org/mozilla/source/gfx/src/shared/gfxImageFrame.cpp#343
                     if (frame.delay <= 10) frame.delay = 100;
                     anim.playTime += frame.delay;
                     frame.disposeOp = readByte(bytes, off + 8 + 24);
@@ -153,7 +139,6 @@ export function parseAPNG(buffer: ArrayBuffer): Promise<Animation> {
             return;
         }
 
-        // creating images
         let createdImages = 0;
         const preBlob = new Blob(preDataParts);
         const postBlob = new Blob(postDataParts);
@@ -173,11 +158,6 @@ export function parseAPNG(buffer: ArrayBuffer): Promise<Animation> {
             const url = URL.createObjectURL(new Blob(bb, { "type": "image/png" }));
             delete frame.dataParts;
 
-            /**
-             * Using "createElement" instead of "new Image" because of bug in Chrome 27
-             * https://code.google.com/p/chromium/issues/detail?id=238071
-             * http://stackoverflow.com/questions/16377375/using-canvas-drawimage-in-chrome-extension-content-script/16378270
-             */
             const img = frame.img = new Image();
             img.onload = function () {
                 URL.revokeObjectURL(img.src);
@@ -209,7 +189,6 @@ function parseChunks(bytes: U8Arr, callback: (type: string, bytes: U8Arr, off: n
 
 function readDWord(bytes: U8Arr, off: number): number {
     let x = 0;
-    // Force the most-significant byte to unsigned.
     x += ((bytes[0 + off] << 24) >>> 0);
     for (let i = 1; i < 4; i++) x += ((bytes[i + off] << ((3 - i) * 8)));
     return x;

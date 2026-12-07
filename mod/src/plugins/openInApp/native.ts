@@ -7,7 +7,6 @@
 import { IpcMainInvokeEvent } from "electron";
 import { request } from "https";
 
-// These links don't support CORS, so this has to be native
 const validRedirectUrls = /^https:\/\/(spotify\.link|s\.team)\/.+$/;
 
 function getRedirect(url: string, hops = 0) {

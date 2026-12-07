@@ -29,8 +29,6 @@ export function parseSettingsBackup(data: string): SettingsBackup {
     if (!isRecord(parsed)) throw new Error("Formato de backup inválido.");
     assertSafeKeys(parsed);
 
-    // Exported backups from all three clients share this envelope. A raw
-    // settings.json with plugin settings is also accepted for older installs.
     if (!["settings", "quickCss", "dataStore"].some(key => Object.hasOwn(parsed, key))) {
         if (isRecord(parsed.plugins)) return { settings: parsed };
         throw new Error("O arquivo não contém configurações de backup reconhecidas.");

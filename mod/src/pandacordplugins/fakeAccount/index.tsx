@@ -90,7 +90,6 @@ export function CustomAccountPanel() {
     </div>;
 }
 
-// ── Global State ────────────────────────────────────────────────────────────
 let fakeAccounts: any[] = [];
 let activeFakeId: string | null = null;
 let realUserSnapshot: any = null;
@@ -98,42 +97,23 @@ let _store: any = null;
 let _origGetUsers: (() => any[]) | null = null;
 let _origGetValidUsers: (() => any[]) | null = null;
 
-// ── Store Validation ────────────────────────────────────────────────────
-// Critical Guard: waitFor("getUsers","getValidUsers","getHasLoggedInAccounts") can match
-// several Webpack stores that share these method names. If we patch the wrong store
-// (e.g., a permissions or channels store), corrupted results make all rooms disappear
-// on servers with permissions.
-// We verify that the matched store is indeed the MultiAccountStore by ensuring that:
-// 1. getUsers() returns an array (not a Map, not an object)
-// 2. getHasLoggedInAccounts() returns a boolean
-// 3. Elements returned by getUsers() have the expected shape of a Discord account (id + tokenStatus)
 function isMultiAccountStore(mod: any): boolean {
     try {
         if (typeof mod.getUsers !== "function") return false;
         if (typeof mod.getValidUsers !== "function" && typeof mod.getHasLoggedInAccounts !== "function") return false;
 
-        // getUsers() doit retourner un Array (pas un objet, pas null)
         const users = mod.getUsers();
         if (!Array.isArray(users)) return false;
 
-        // Si des users sont présents, ils doivent avoir une structure de account Discord
-        // (id string + tokenStatus number) — caractéristique exclusive du MultiAccountStore
         if (users.length > 0) {
             const first = users[0];
             if (typeof first !== "object" || first === null) return false;
-            // EmojiStore a aussi getUsers mais il contient des objets complexes
-            // MultiAccountStore contient des objets simples avec id/username/avatar/tokenStatus
             if (typeof first.id !== "string") return false;
-            // tokenStatus is exclusive to MultiAccountStore (0 = invalid, 1 = valid, 2 = fake)
-            // Other stores may have objects with id but not tokenStatus
             if (!("tokenStatus" in first) && !("pushSyncToken" in first)) {
-                // Tolerate empty stores (no accounts registered yet)
-                // but reject if the object looks like a channel, role, or permission
                 if ("type" in first || "permissions" in first || "parentId" in first) return false;
             }
         }
 
-        // Vérification finale anti-EmojiStore : EmojiStore a souvent "getFrequentlyUsedEmojis"
         if (typeof mod.getFrequentlyUsedEmojis === "function") return false;
 
         return true;
@@ -142,7 +122,6 @@ function isMultiAccountStore(mod: any): boolean {
     }
 }
 
-// ── Store Patch ─────────────────────────────────────────────────────────
 function patchStore() {
     if (!_store || _origGetUsers) return;
 
@@ -199,7 +178,6 @@ function unpatchStore() {
     _store.emitChange?.();
 }
 
-// ── simulateSwitch ─────────────────────────────────────────────────────────
 function simulateSwitch(fake: any) {
     const me = UserStore.getCurrentUser();
     if (!me) return;
@@ -240,7 +218,6 @@ function simulateSwitch(fake: any) {
         },
     });
 
-    // Force the bottom-left panel (AccountPanel) to re-render
     try {
         const updated = UserStore.getCurrentUser();
         if (updated) FluxDispatcher.dispatch({ type: "CURRENT_USER_UPDATE", user: { ...updated } });
@@ -251,7 +228,6 @@ function simulateSwitch(fake: any) {
     console.log("[FakeAccount] ✅ Profile changed:", fake.username);
 }
 
-// ── restoreRealAccount ─────────────────────────────────────────────────────
 function restoreRealAccount() {
     if (!realUserSnapshot) return;
     const me = UserStore.getCurrentUser();
@@ -284,7 +260,6 @@ function restoreRealAccount() {
     realUserSnapshot = null;
     refreshPanel();
 
-    // Force the bottom-left panel (AccountPanel) to re-render
     try {
         const updated = UserStore.getCurrentUser();
         if (updated) FluxDispatcher.dispatch({ type: "CURRENT_USER_UPDATE", user: { ...updated } });
@@ -295,7 +270,6 @@ function restoreRealAccount() {
     console.log("[FakeAccount] ✅ Profile restored");
 }
 
-// ── Switch action subscriptions ──────────────────────────────────
 function onSwitchFailure(action: any) {
     console.log("[FakeAccount] SWITCH_FAILURE action:", JSON.stringify(action));
     const userId = action.userId ?? action.user_id ?? action.id;
@@ -314,33 +288,28 @@ function onSwitchAttempt(action: any) {
     simulateSwitch(fake);
 }
 
-// ── DISCONNECT Handler (removal) of a fake account ──────────────────
 function onRemoveAccount(action: any) {
     const userId = action.userId ?? action.user_id ?? action.id;
     if (!userId) return;
 
     const idx = fakeAccounts.findIndex(f => f.id === userId);
-    if (idx === -1) return; // Not a fake account, ignore
+    if (idx === -1) return;
 
     console.log("[FakeAccount] Removing fake account:", fakeAccounts[idx].username);
 
-    // If it's the currently active fake, restore real profile
     if (activeFakeId === userId) {
         restoreRealAccount();
     }
 
     if (customAccounts.some(p => p.id === userId)) { removeCustom(userId); return; }
 
-    // Remove from array and persist
     fakeAccounts.splice(idx, 1);
     refreshPanel();
     DataStore.set(DS_KEY, fakeAccounts.map(f => f.id));
 
-    // Force re-render of switcher
     _store?.emitChange?.();
 }
 
-// ── Add user to switcher ────────────────────────────────────────────
 function addToSwitcher(userId: string) {
     if (fakeAccounts.find(f => f.id === userId)) return;
 
@@ -369,7 +338,6 @@ function addToSwitcher(userId: string) {
     console.log("[FakeAccount] Added:", username);
 }
 
-// ── UI ─────────────────────────────────────────────────────────────────────
 function RestoreButton() {
     return (
         <HeaderBarButton
@@ -418,7 +386,6 @@ const selfPatch: NavContextMenuPatchCallback = children => {
     </Menu.MenuGroup>);
 };
 
-// ── Plugin ─────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "FakeAccount",
     enabledByDefault: false,

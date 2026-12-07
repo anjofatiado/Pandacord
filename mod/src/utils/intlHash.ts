@@ -24,18 +24,9 @@ function numberToBytes(number: number | bigint) {
     }
 
     const bytes = new Uint8Array(array);
-    // The native `hashToMessageKey` always works in Big/Network Endian bytes, so this array
-    // needs to be converted to the same endianness to get the same base64 result.
     return IS_BIG_ENDIAN ? bytes : bytes.reverse();
 }
 
-/**
- * Returns a consistent, short hash of the given key by first processing it through a hash digest,
- * then encoding the first few bytes to base64.
- *
- * This function is specifically written to mirror the native backend hashing function used by
- * `@discord/intl-loader-core`, to be able to hash names at runtime.
- */
 export function runtimeHashMessageKey(key: string): string {
     const hash = h64(key, 0);
     const bytes = numberToBytes(hash);

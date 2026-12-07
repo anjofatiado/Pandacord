@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// should be the same types as ./server/types/send.ts in the companion
 export type SearchData =
     | {
         extractType: "id";
@@ -13,9 +12,6 @@ export type SearchData =
     | (
         | {
             extractType: "search";
-            /**
-             * stringified regex
-             */
             idOrSearch: string;
             findType: "regex";
         }
@@ -80,13 +76,7 @@ export type I18nLookup = {
     };
 };
 
-/**
- * @deprecated use {@link ExtractModule} instead
- */
 export type RawId = {
-    /**
-     * @deprecated use {@link ExtractModule} instead
-     */
     type: "rawId";
     data: {
         id: number;
@@ -105,14 +95,12 @@ export type Reload = {
 
 export type ExtractModule = {
     type: "extract";
-    // FIXME: update client code so you can just pass FindData here
     data: FindOrSearchData;
 };
 
 export type Version = {
     type: "version";
     data: {
-        // major minor patch
         server_version: [number, number, number];
     };
 };
@@ -126,9 +114,6 @@ export type TestPatch = {
         }
         | {
             findType: "regex";
-            /**
-             * stringified regex
-             */
             find: string;
         }
     ) & {

@@ -10,9 +10,6 @@ import { Parser } from "@webpack/common";
 
 const CodeContainerClasses = findCssClassesLazy("markup", "codeContainer");
 
-/**
- * Renders code in a Discord codeblock
- */
 export function CodeBlock({ className, ...props }: { content?: string, lang: string; className?: string; }) {
     return (
         <div className={classes(CodeContainerClasses.markup, className)}>
@@ -21,9 +18,6 @@ export function CodeBlock({ className, ...props }: { content?: string, lang: str
     );
 }
 
-/**
- * Renders inline code like `this`
- */
 export function InlineCode({ children, className }: { children: React.ReactNode; className?: string; }) {
     return (
         <span className={classes(CodeContainerClasses.markup, className)}>

@@ -20,16 +20,7 @@ import { Logger } from "@utils/Logger";
 import { Menu, React } from "@webpack/common";
 import type { ReactElement } from "react";
 
-/**
- * @param children The rendered context menu elements
- * @param args Any arguments passed into making the context menu, like the guild, channel, user or message for example
- */
 export type NavContextMenuPatchCallback = (children: Array<ReactElement<any> | null>, ...args: Array<any>) => void;
-/**
- * @param navId The navId of the context menu being patched
- * @param children The rendered context menu elements
- * @param args Any arguments passed into making the context menu, like the guild, channel, user or message for example
- */
 export type GlobalContextMenuPatchCallback = (navId: string, children: Array<ReactElement<any> | null>, ...args: Array<any>) => void;
 
 const ContextMenuLogger = new Logger("ContextMenu");
@@ -37,11 +28,6 @@ const ContextMenuLogger = new Logger("ContextMenu");
 export const navPatches = new Map<string, Set<NavContextMenuPatchCallback>>();
 export const globalPatches = new Set<GlobalContextMenuPatchCallback>();
 
-/**
- * Add a context menu patch
- * @param navId The navId(s) for the context menu(s) to patch
- * @param patch The patch to be applied
- */
 export function addContextMenuPatch(navId: string | Array<string>, patch: NavContextMenuPatchCallback) {
     if (!Array.isArray(navId)) navId = [navId];
     for (const id of navId) {
@@ -55,20 +41,10 @@ export function addContextMenuPatch(navId: string | Array<string>, patch: NavCon
     }
 }
 
-/**
- * Add a global context menu patch that fires the patch for all context menus
- * @param patch The patch to be applied
- */
 export function addGlobalContextMenuPatch(patch: GlobalContextMenuPatchCallback) {
     globalPatches.add(patch);
 }
 
-/**
- * Remove a context menu patch
- * @param navId The navId(s) for the context menu(s) to remove the patch
- * @param patch The patch to be removed
- * @returns Whether the patch was successfully removed from the context menu(s)
- */
 export function removeContextMenuPatch<T extends string | Array<string>>(navId: T, patch: NavContextMenuPatchCallback): T extends string ? boolean : Array<boolean> {
     const navIds: string[] = Array.isArray(navId) ? navId : [navId];
 
@@ -77,21 +53,10 @@ export function removeContextMenuPatch<T extends string | Array<string>>(navId: 
     return (Array.isArray(navId) ? results : results[0]) as T extends string ? boolean : Array<boolean>;
 }
 
-/**
- * Remove a global context menu patch
- * @param patch The patch to be removed
- * @returns Whether the patch was successfully removed
- */
 export function removeGlobalContextMenuPatch(patch: GlobalContextMenuPatchCallback): boolean {
     return globalPatches.delete(patch);
 }
 
-/**
- * A helper function for finding the children array of a group nested inside a context menu based on the id(s) of its children
- * @param id The id of the child. If an array is specified, all ids will be tried
- * @param children The context menu children
- * @param matchSubstring Whether to check if the id is a substring of the child id
- */
 export function findGroupChildrenByChildId(id: string | string[], children: Array<ReactElement<any> | null | undefined>, matchSubstring = false): Array<ReactElement<any> | null | undefined> | null {
     for (const child of children) {
         if (child == null) continue;
@@ -131,7 +96,7 @@ interface ContextMenuProps {
 }
 
 export function _usePatchContextMenu(props: ContextMenuProps) {
-    if (!Menu.MenuItem) return props; // Prevent crashes in case we fail to acquire menu items for some reason
+    if (!Menu.MenuItem) return props;
 
     props = {
         ...props,

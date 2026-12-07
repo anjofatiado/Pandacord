@@ -4,9 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/**
- * A Map whose entries expire after a given amount of time. When an entry expires, it is automatically removed from the map and an optional callback is called.
- */
 export class TTLMap<K, V> extends Map<K, V> {
     private readonly _timers = new Map<K, NodeJS.Timeout>();
 

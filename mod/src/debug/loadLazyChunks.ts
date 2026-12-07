@@ -41,10 +41,8 @@ export async function loadLazyChunks() {
 
     const queue = pLimit(50);
     const WORKER_ASSET_REGEX = /importScripts\(|self\.postMessage/;
-    // Chunks whose first module is a JSON module. Discord bundles JSON modules in their own chunks, so these only contain data
     const JSON_CHUNK_REGEX = /^[^{]*\{[^{]*\{[\w$]+\.exports=JSON\.parse\('/;
 
-    // wreq.u rebuilds an object containing every chunk on each call, so it is very slow to call repeatedly
     const chunkFileNameCache = new Map<PropertyKey, string>();
     function getChunkFileName(id: PropertyKey) {
         let fileName = chunkFileNameCache.get(id);
@@ -52,7 +50,6 @@ export async function loadLazyChunks() {
         return fileName;
     }
 
-    // The same chunks are loaded by many factories, avoid going through wreq.e more than once for each
     const chunkLoads = new Map<PropertyKey, Promise<unknown>>();
     function loadChunk(id: PropertyKey) {
         let promise = chunkLoads.get(id);
@@ -69,10 +66,8 @@ export async function loadLazyChunks() {
 
         const { promise: chunkSearchingDone, resolve: chunkSearchingDoneResolve } = Promise.withResolvers<void>();
 
-        // Amount of factories which are still being searched, or which still have their found chunks loading
         let pendingSearches = 0;
 
-        // This regex loads all language packs which makes webpack finds testing extremely slow, so for now, we prioritize using the one which doesn't include those
         const ChunkLoader = String.raw`[A-Za-z_$][\w$]*\.e\((?:"[^"]+?"|[\de]+?)\)`;
         const Identifier = String.raw`[A-Za-z_$][\w$]*`;
         const PromiseAllChunkLoad = String.raw`Promise\.all\(\[((?:${ChunkLoader},?)+)\]\)`;
@@ -118,9 +113,7 @@ export async function loadLazyChunks() {
 
         async function searchAndLoadLazyChunks(factoryCode: string) {
             // Workaround to avoid loading the CSS debugging chunk which turns the app pink
-            // const hasCssDebuggingLoad = foundCssDebuggingLoad ? false : (foundCssDebuggingLoad = factoryCode.includes(".cssDebuggingEnabled&&"));
 
-            // Disabled for now since this causes lots of chunks concatenated into the same module to get marked as invalid, and thus not loaded.
             const hasCssDebuggingLoad = foundCssDebuggingLoad = false;
 
             const lazyChunks = findLazyChunkMatches(factoryCode, hasCssDebuggingLoad);
@@ -158,7 +151,6 @@ export async function loadLazyChunks() {
                 }
             }
 
-            // Loads all found valid chunk groups
             await Promise.all(
                 Array.from(validChunkGroups)
                     .map(([chunkIds]) =>
@@ -175,8 +167,6 @@ export async function loadLazyChunks() {
             pendingSearches++;
             searchAndLoadLazyChunks(String(factory))
                 .finally(() => {
-                    // Factories from the chunks loaded by this search are added before the chunk loading resolves, so their searches are already pending at this point.
-                    // If no searches are pending, our regex has finished scanning all modules and every chunk it found has been loaded.
                     if (--pendingSearches === 0) chunkSearchingDoneResolve();
                 });
         }
@@ -189,15 +179,12 @@ export async function loadLazyChunks() {
         await chunkSearchingDone;
         Webpack.factoryListeners.delete(factoryListener);
 
-        // All chunks Discord has mapped to asset files, even if they are not used anymore
         const chunksMap = getWebpackChunkMap();
         if (!chunksMap) throw new Error("Failed to get chunk map");
 
         const allChunks = Object.keys(chunksMap);
         if (allChunks.length === 0) throw new Error("Failed to get all chunks");
 
-        // Chunks which our regex could not catch to load
-        // It will always contain WebWorker assets, and also currently contains language packs and other JSON data which are loaded differently
         const chunksLeft = allChunks.filter(id => {
             return !(validChunks.has(id) || invalidChunks.has(id));
         });
@@ -205,14 +192,11 @@ export async function loadLazyChunks() {
         await Promise.all(chunksLeft.map(id => queue(async () => {
             const chunkCode = await fetch(wreq.p + getChunkFileName(id)).then(r => r.text());
 
-            // JSON chunks only contain data, so there is nothing to patch in them. Loading them makes webpack finds testing extremely slow
             if (JSON_CHUNK_REGEX.test(chunkCode) || WORKER_ASSET_REGEX.test(chunkCode)) return;
 
             await loadChunk(id);
         })));
 
-        // Entry points are only required once every chunk is loaded. Some lazy loads omit chunks which Discord expects to be loaded already in that context,
-        // so requiring them right after their own chunks load can fail and error
         for (const deferredRequire of deferredRequires) {
             try {
                 if (wreq.m[deferredRequire]) wreq(deferredRequire);

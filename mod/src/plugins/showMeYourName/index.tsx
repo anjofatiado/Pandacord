@@ -460,8 +460,6 @@ function getTypingMemberListProfilesReactionsVoiceName(
     props: memberListProfileReactionProps,
 ): [string | null, JSX.Element | null, string | null] {
     const { user, type } = props;
-    // props.guildId for member list & preview profile, props.tags.props.displayProfile.guildId
-    // for full guild profile and main profile, which is indicated by whether it is null or not.
     const guildId = props.guildId || props.tags?.props?.displayProfile?.guildId || null;
     const member = guildId && user ? GuildMemberStore.getMember(guildId, user.id) : null;
     const author = user && member ? { ...user, ...member } : user || member || null;
@@ -856,7 +854,6 @@ function renderUsername(
     const prioritizeUsername = (new Set([first, second, third, fourth, fifth].filter(Boolean).map(pos => pos.name.toLowerCase())).size > 1);
 
     if (removeDuplicates) {
-        // Remove duplicates from back to front. Prioritize the earlier name, unless it's the username and there's more than one unique option, then prioritize it.
         fifth && fourth && fifth.name.toLowerCase() === fourth.name.toLowerCase() ? fifth.type === "user" && prioritizeUsername ? fourth = null : fifth = null : null;
         fifth && third && fifth.name.toLowerCase() === third.name.toLowerCase() ? fifth.type === "user" && prioritizeUsername ? third = null : fifth = null : null;
         fifth && second && fifth.name.toLowerCase() === second.name.toLowerCase() ? fifth.type === "user" && prioritizeUsername ? second = null : fifth = null : null;
@@ -892,7 +889,6 @@ function renderUsername(
     const fifthDataText = fifth && shouldAnimateSecondaryEffects ? fifth.name : "";
     const allDataText = [firstDataText, secondDataText, thirdDataText, fourthDataText, fifthDataText].filter(Boolean).join(nameSeparator).trim();
 
-    // Only mentions and reactions popouts should patch in the gradient glow or else a double glow will appear on messages.
     const hoveringClass = (shouldShowHoverEffects ? " smyn-gradient-hovered" : "");
     const gradientClasses = useTopRoleStyle
         ? "smyn-gradient smyn-gradient-inherit-bg" + hoveringClass
@@ -914,7 +910,6 @@ function renderUsername(
     const animationDuration = Math.max(1, 1.5 * (first.name.length / 12));
 
     const topLevelStyle = {
-        // Allows names to wrap in reaction popouts.
         ...(isReactionsPopout
             ? { display: "flex", flexWrap: "wrap", lineHeight: "1.1em", fontSize: "0.9em" }
             : {}),
@@ -979,7 +974,6 @@ function renderUsername(
                         <span>{nameSeparator}</span>
                         {name.prefix}</span>
                     <span
-                        // On non-primary names, allow disabling the effects completely, or just their animation & glow.
                         className={SMYNC(nameClass, {
                             [gradientClasses]: shouldShowGradientGlow && shouldAnimateSecondaryEffects,
                         })}
@@ -1095,7 +1089,6 @@ function queueHoverNameRerender() {
     if (hoverNameRerenderQueued) return;
     hoverNameRerenderQueued = true;
 
-    // Wait for name components to restore their settings subscriptions after effect cleanup.
     queueMicrotask(() => {
         hoverNameRerenderQueued = false;
         triggerNameRerender();
@@ -1377,24 +1370,20 @@ export default definePlugin({
 
     patches: [
         {
-            // Replace message and reply names and expose their hover context.
             find: '="SYSTEM_TAG"',
             group: true,
             replacement: [
                 {
-                    // Replace names in messages and replies.
                     match: /(?<=colorString:(\i),colorStrings:(\i).{0,900}?)style:.{0,120}?,(onClick:\i,onContextMenu:\i,children:)(.{0,250}?),"data-text":(\i\+\i)/,
                     replace: "$3$self.getMessageNameElement({...arguments[0],colorString:$1,colorStrings:$2})??($4),\"data-text\":$self.getMessageNameText(arguments[0])??($5)"
                 },
                 {
-                    // Expose the message object to SMYN's message-hover patch.
                     match: /(\(\{)(shouldSubscribe)/,
                     replace: "$1message:arguments[0].message,$2"
                 }
             ]
         },
         {
-            // Replace names in the typing indicator.
             find: "activityInviteEducationActivity:",
             replacement: {
                 match: /(?=\i.\i.getName\((\i.guild_id),\i.id,(\i)\))/,
@@ -1402,73 +1391,60 @@ export default definePlugin({
             },
         },
         {
-            // Replace names and preserve display name styles in the DMs list.
             find: "ImpressionNames.DM_LIST_RIGHT_CLICK_MENU_SHOWN",
             group: true,
             replacement: [
                 {
-                    // Replace the displayed DM name.
                     match: /(?<=getMentionCount\(\i.id\)>0\),\i=)/,
                     replace: "$self.getTypingMemberListProfilesReactionsVoiceNameText({...arguments[0],type:\"membersList\"})??"
                 },
                 {
-                    // Keep fonts at rest and gate persistent effects behind the location setting.
                     match: /(?<=userName:\i,)displayNameStyles:(\i)\?\.displayNameStyles,effectDisplayType:(\i\|\|\i\|\|\i)\?\i\.\i\.ANIMATED:\i\.\i\.PLAIN,loop:\i(?=,boldFontOpacity:)/,
                     replace: "displayNameStyles:$1?.displayNameStyles,effectDisplayType:$self.getDisplayNameEffectDisplayType($2,$self.settings.store.styleDirectMessagesList),textClassName:$self.getDisplayNameEffectClassName($1?.displayNameStyles,$self.getDisplayNameEffectDisplayType($2,$self.settings.store.styleDirectMessagesList)),loop:$self.shouldAnimateNameEffects($2,$self.settings.store.styleDirectMessagesList)"
                 }
             ],
         },
         {
-            // Replace names in the friends list.
             find: "hasUniqueUsername()}),usernameClass",
             group: true,
             replacement: [
                 {
-                    // Pass the row hover state to Discord's native display-name component.
                     match: /(?<=\(0,\i\.jsx\)\(\i\.\i,\{user:\i,nick:\i,)(?=botClass:)/,
                     replace: "displayNameStylesType:$self.getDisplayNameEffectDisplayType(arguments[0].hovered,$self.settings.store.styleFriendsList),"
                 },
                 {
-                    // Replace the displayed friend name.
                     match: /(?<=nick:)(\i)/,
                     replace: "$self.getTypingMemberListProfilesReactionsVoiceNameText({user:arguments[0].user,type:\"membersList\"})??$1"
                 }
             ],
         },
         {
-            // Set and expose Discord's existing friends-row hover state.
             find: "handleMouseEnter=()=>{let{isFocused:",
             group: true,
             replacement: [
                 {
-                    // Treat pointer entry as hover even when the row does not have keyboard focus.
                     match: /(?<=handleMouseEnter=\(\)=>\{let\{isFocused:\i,isActive:\i,onOtherHover:\i}=this.props,\{isContextMenuActive:\i}=this.state;this.setState\(\{hovered:)\i(?=}\),)/,
                     replace: "!0"
                 },
                 {
-                    // Mark the active gradient row so its native glow can animate without :has().
                     match: /(?<=let\{role:\i,\.\.\.\i\}=\i,)(\i)=(\i\(\)\(\i,\i\.\i,null!=\i\?\{\[\i\]:\i\|\|\i\}:null,\{\[\i\.\i\]:\i\|\|\i\}\))(?=;return null!=\i\?)/,
                     replace: "$1=$self.getNativeGradientGlowOverflowClassName(this.props.user.displayNameStyles,$self.getDisplayNameEffectDisplayType(this.state.hovered||this.props.isActive||this.state.isContextMenuActive,$self.settings.store.styleFriendsList),$2)"
                 }
             ],
         },
         {
-            // Preserve display name styles when SMYN replaces the friends-list name.
             find: 'location:"DiscordTag"})',
             group: true,
             replacement: [
                 {
-                    // Keep the user's display name styles when SMYN supplies the name.
                     match: /(?<=showStreamerModeTooltip:\i&&\i\.\i\.isNameConcealed\(e\),displayNameStyles:)\i!==\i\?(\i\.displayNameStyles):null/,
                     replace: "!arguments[0].forceUsername?$1:null"
                 },
                 {
-                    // Render native display name effects statically before hover.
                     match: /(?<=displayNameStylesType:\i=\i\.\i\.)PLAIN(?=,\.\.\.\i}=e)/,
                     replace: "STATIC"
                 },
                 {
-                    // Attach SMYN's effect-specific classes.
                     match: /(?<=userName:\i,displayNameStyles:(\i),effectDisplayType:(\i))(?=}\):\i)/,
                     replace: ",textClassName:$self.getDisplayNameEffectClassName($1,$2)"
                 }
@@ -1479,29 +1455,24 @@ export default definePlugin({
             group: true,
             replacement: [
                 {
-                    // Replace the card title and apply its propagated hover state.
                     match: /(?<=\.Header,\{priorityUser:(\i),guildId:(\i)\?\.id,title:)(\i)(?=,subtitle:.{0,200}?displayNameFont:1===\i\.length)/,
                     replace: "$self.getActiveNowNameElement({user:$1.user,guildId:$2?.id,isHovered:arguments[0].smynHovered})??$3"
                 },
                 {
-                    // Add local hover state to each Active Now card.
                     match: /(hasStaffQuestActivityPanelOverride:\i}=\i,\i=(\i)\.useRef\(null\),\[\i,\i\]=\2\.useState\(null\))/,
                     replace: "$1,[smynHovered,setSmynHovered]=$2.useState(!1)"
                 },
                 {
-                    // Pass the card hover state to its title renderer.
                     match: /(?<=\(0,\i\.jsx\)\(\i,\{party:\i,onUserContextMenu:\i,quest:\i)(?=}\))/,
                     replace: ",smynHovered"
                 },
                 {
-                    // Update local hover state while preserving Discord's handlers.
                     match: /(?<=\{\.\.\.(\i),ref:\i,)onMouseEnter:(\i)(?=,"aria-haspopup":"menu",className:)/,
                     replace: "onMouseEnter:smynEvent=>{$2(smynEvent);setSmynHovered(!0)},onMouseLeave:smynEvent=>{$1.onMouseLeave?.(smynEvent);setSmynHovered(!1)}"
                 }
             ],
         },
         {
-            // Replace name in solo DM title bar and tooltip.
             find: "channel.isSystemDM(),",
             replacement: {
                 match: /(?<=(\i\.\i\.getUser).{650,750}length>0,\i=\i&&null!=\i&&!\i,)(\i=)(.{0,125}?"aria-label":)(\i.\i.getName\(\i\).{0,1700}?text:)(?=\i,position)/,
@@ -1509,8 +1480,6 @@ export default definePlugin({
             },
         },
         {
-            // Track message hover to animate display name effects.
-            // Attach the group ID so every name in a grouped message animates together.
             find: "CUSTOM_GIFT?\"\":",
             group: true,
             replacement: [
@@ -1519,7 +1488,6 @@ export default definePlugin({
                     replace: "$1const smynMessageHoverProps={onMouseMove:$2,onMouseLeave:$3};arguments[0].message.showMeYourNameGroupId=!!arguments[0].groupId?`g-${arguments[0].groupId}`:null;$self.handleHoveringMessage(arguments[0].message,$4);$5",
                 },
                 {
-                    // Include fractional message boundaries in the shared animation hover state.
                     match: /("li",\{id:\i,)/,
                     replace: "$1...smynMessageHoverProps,",
                 },
@@ -1530,7 +1498,6 @@ export default definePlugin({
             ],
         },
         {
-            // Replace names in mentions.
             find: ".USER_MENTION)",
             group: true,
             replacement: [
@@ -1546,8 +1513,6 @@ export default definePlugin({
             ]
         },
         {
-            // Pass on the props to the mention renderer so that hovering second-level
-            // message mentions can accurately be tracked based on props.messageId
             find: "noStyleAndInteraction},",
             replacement: {
                 match: /(className:"mention",)/,
@@ -1555,7 +1520,6 @@ export default definePlugin({
             }
         },
         {
-            // Replace names in the member list.
             find: "let{colorRoleName:",
             replacement: {
                 match: /(let{colorRoleName:\i,colorString:\i,colorStrings:\i,)name:(\i)/,
@@ -1563,7 +1527,6 @@ export default definePlugin({
             }
         },
         {
-            // Replace names in profile popouts.
             find: "shouldWrap:!0,loop:!0,inProfile:!0",
             replacement: {
                 match: /displayName:(\i),(?=trailing:\i,|size:\i=|displayNameSize:\i)/g,
@@ -1571,8 +1534,6 @@ export default definePlugin({
             },
         },
         {
-            // Replace names in the profile tooltip for switching between guild and global profiles.
-            // You must open a profile modal before the code this is patching will be searchable.
             find: 'id:"view-server-profile",',
             group: true,
             replacement: [
@@ -1587,7 +1548,6 @@ export default definePlugin({
             ]
         },
         {
-            // Replace names in reaction tooltips.
             find: "reactionTooltip1,",
             replacement: {
                 match: /(\i.\i.getName\((\i),\i\?\.id,(\i)\))/,
@@ -1595,29 +1555,24 @@ export default definePlugin({
             }
         },
         {
-            // Replace reaction-popout names and track hover per reactor row.
             find: ".MESSAGE,userId:",
             group: true,
             replacement: [
                 {
-                    // Add local hover state to each reactor row.
                     match: /(function \i\(\i\)\{let\{emoji:\i,user:\i,message:\i,channel:\i,guildId:\i,reactionType:\i,onRemoveReactor:\i\}=\i,)/,
                     replace: "$1[smynHovered,setSmynHovered]=$self.useNameHoverState(),"
                 },
                 {
-                    // Update hover state from the full reactor row.
                     match: /(?<=\(0,\i.\i\)\(\i.\i,{className:\i.\i,)(?=(?:align:\i\.\i\.\i\.CENTER|onContextMenu:\i=>))/g,
                     replace: "onMouseEnter:()=>setSmynHovered(!0),onMouseLeave:()=>setSmynHovered(!1),"
                 },
                 {
-                    // Replace names in reaction popouts.
                     match: /(?<=Child,{className:\i.\i,children:)/g,
                     replace: "($self.getTypingMemberListProfilesReactionsVoiceNameElement({user:arguments[0].user,guildId:arguments[0].guildId,type:\"reactionsPopout\",isHovered:smynHovered}))??"
                 }
             ]
         },
         {
-            // Replace names in voice channels.
             find: ",connectUserDragSource:",
             replacement: {
                 match: /(serverDeaf:\i,)nick:(\i)/,
@@ -1625,25 +1580,20 @@ export default definePlugin({
             }
         },
         {
-            // Allow custom names to be considered in the mention auto complete.
             find: "queryGuildMentionResults(",
             group: true,
             replacement: [
                 {
-                    // Rank a leading match the same as friend names, global names, nicknames, and usernames.
                     match: /\i&&\i===(\i)\.id\|\|\i\.substring\(0,(\i)\.length\)===\2\|\|/,
                     replace: "$&$self.matchableCustomName($1.id).startsWith($2)||"
                 },
                 {
-                    // Rank a looser match using the same matcher and tie breaker as friend names, global names, nicknames, and usernames.
                     match: /\i<50&&\((\i)\(\)\((\i),\i\).{0,120}?(?=\)&&\(\i\.push\(\{type:\i\.\i\.\i,record:(\i),)/,
                     replace: "$&||$1()($2,$self.matchableCustomName($3.id))"
                 }
             ]
         },
         {
-            // Allow custom names to be considered in the search autocomplete by
-            // inserting custom names into the results and re-sorting them by rank.
             find: '="SearchAutocompleteStore"',
             replacement: {
                 match: /(?<=&&!\i\)\i=)\i\(\i\)\.results/,
@@ -1651,7 +1601,6 @@ export default definePlugin({
             }
         },
         {
-            // Replace names in the search filter suggestions.
             find: "hasOtherSearchFiltersVisible",
             replacement: {
                 match: /(\i)=(\i\.\i\.useName\((\i),\i,(\i)\))/,
@@ -1659,7 +1608,6 @@ export default definePlugin({
             }
         },
         {
-            // Replace names in the popup modal search filter suggestions.
             find: "selectionMode:\"single\",formatOption",
             replacement: {
                 match: /(?<=trailing:\i}},options:)(\i)(,placeholder)/,
@@ -1667,7 +1615,6 @@ export default definePlugin({
             }
         },
         {
-            // Replace names in the mention autocomplete.
             find: "#{intl::COMMANDS_OPTIONAL_COUNT}",
             replacement: {
                 match: /(\i\?\?\i\?\?\i\.\i\.getName\(\i\))/,

@@ -212,7 +212,6 @@ export default definePlugin({
         {
             find: "canUseCustomStickersEverywhere:",
             replacement: [
-                // Rename to _can* and replace with () => true
                 {
                     match: /canUseCustomStickersEverywhere:/,
                     replace: "$&()=>true,_$&",
@@ -238,7 +237,6 @@ export default definePlugin({
                 }
             ],
         },
-        // Patch the emoji picker in voice calls to not be bypassed by fake nitro
         {
             find: '.getByName("fork_and_knife")',
             predicate: () => settings.store.enableEmojiBypass,
@@ -253,42 +251,34 @@ export default definePlugin({
             predicate: () => settings.store.enableEmojiBypass,
             replacement: [
                 {
-                    // Create a variable for the intention of using the emoji
                     match: /(?<=\.USE_EXTERNAL_EMOJIS.+?;)(?<=intention:(\i).+?)/,
                     replace: (_, intention) => `const fakeNitroIntention=${intention};`
                 },
                 {
-                    // Disallow the emoji for external if the intention doesn't allow it
                     match: /&&!\i&&!\i(?=\)return \i\.\i\.DISALLOW_EXTERNAL;)/,
                     replace: m => `${m}&&!${IS_BYPASSEABLE_INTENTION}`
                 },
                 {
-                    // Disallow the emoji for unavailable if the intention doesn't allow it
                     match: /!\i\.available(?=\)return \i\.\i\.GUILD_SUBSCRIPTION_UNAVAILABLE;)/,
                     replace: m => `${m}&&!${IS_BYPASSEABLE_INTENTION}`
                 },
                 {
-                    // Disallow the emoji for premium locked if the intention doesn't allow it
                     match: /(?<=!\(\i\|\|)\i\.\i\.canUseEmojisEverywhere\(\i\)/,
                     replace: check => `(${check}||${IS_BYPASSEABLE_INTENTION})`
                 },
                 {
-                    // Allow animated emojis to be used if the intention allows it
                     match: /(?<=\|\|)\i\.\i\.canUseAnimatedEmojis\(\i\)/,
                     replace: m => `(${m}||${IS_BYPASSEABLE_INTENTION})`
                 }
             ]
         },
-        // Allows the usage of subscription-locked emojis
         {
             find: ".getUserIsAdmin(",
             replacement: {
-                // FIXME: Stable compat: (?: \i)?
                 match: /(function(?: \i)?\(\i,\i)\){(.{0,250}.getUserIsAdmin\(.+?return!1})/,
                 replace: (_, rest1, rest2) => `${rest1},fakeNitroOriginal){if(!fakeNitroOriginal)return false;${rest2}`
             }
         },
-        // Make stickers always available
         {
             find: '"SENDABLE"',
             predicate: () => settings.store.enableStickerBypass,
@@ -297,7 +287,6 @@ export default definePlugin({
                 replace: "true?"
             }
         },
-        // Remove boost requirements to stream with high quality
         {
             find: "#{intl::STREAM_FPS_OPTION}",
             predicate: () => settings.store.enableStreamQualityBypass,
@@ -310,27 +299,22 @@ export default definePlugin({
             find: '"UserSettingsProtoStore"',
             replacement: [
                 {
-                    // Overwrite incoming connection settings proto with our local settings
                     match: /(?<=CONNECTION_OPEN:function\((\i)\){)/,
                     replace: (_, props) => `$self.handleProtoChange(${props}.userSettingsProto,${props}.user);`
                 },
                 {
-                    // Overwrite non local proto changes with our local settings
                     match: /let{settings:/,
                     replace: "arguments[0].local||$self.handleProtoChange(arguments[0].settings.proto);$&"
                 }
             ]
         },
-        // Call our function to handle changing the gradient theme when selecting a new one
         {
             find: ",updateTheme(",
             replacement: {
-                // FIXME: Stable compat: (?: \i)?
                 match: /(function(?: \i)?\(\i\){let{backgroundGradientPresetId:(\i).+?)(\i\.\i\.updateAsync.+?theme=(.+?),.+?},\i\))/,
                 replace: (_, rest, backgroundGradientPresetId, originalCall, theme) => `${rest}$self.handleGradientThemeSelect(${backgroundGradientPresetId},${theme},()=>${originalCall});`
             }
         },
-        // Allow users to use custom client themes
         {
             find: ".CLIENT_THEMES_EDITOR?",
             replacement: {
@@ -350,19 +334,16 @@ export default definePlugin({
             find: "}renderStickersAccessories(",
             replacement: [
                 {
-                    // Call our function to decide whether the embed should be ignored or not
                     predicate: () => settings.store.transformEmojis || settings.store.transformStickers,
                     match: /(renderEmbeds\((\i)\){)(.+?embeds\.map\(\((\i),\i\)?=>{)/,
                     replace: (_, rest1, message, rest2, embed) => `${rest1}const fakeNitroMessage=${message};${rest2}if($self.shouldIgnoreEmbed(${embed},fakeNitroMessage))return null;`
                 },
                 {
-                    // Patch the stickers array to add fake nitro stickers
                     predicate: () => settings.store.transformStickers,
                     match: /renderStickersAccessories\((\i)\){let (\i)=\(0,\i\.\i\)\(\i\).+?;/,
                     replace: (m, message, stickers) => `${m}${stickers}=$self.patchFakeNitroStickers(${stickers},${message});`
                 },
                 {
-                    // Filter attachments to remove fake nitro stickers or emojis
                     predicate: () => settings.store.transformStickers,
                     match: /renderAttachments\(\i\){.+?{attachments:(\i).+?;/,
                     replace: (m, attachments) => `${m}${attachments}=$self.filterAttachments(${attachments});`
@@ -374,12 +355,10 @@ export default definePlugin({
             predicate: () => settings.store.transformStickers,
             replacement: [
                 {
-                    // Export the renderable sticker to be used in the fake nitro sticker notice
                     match: /let{renderableSticker:(\i).{0,270}sticker:\i,channel:\i,/,
                     replace: (m, renderableSticker) => `${m}fakeNitroRenderableSticker:${renderableSticker},`
                 },
                 {
-                    // Add the fake nitro sticker notice
                     match: /(let \i,{sticker:\i,channel:\i,closePopout:\i.+?}=(\i).+?;)(.+?description:)(\i)(?=,sticker:\i)/,
                     replace: (_, rest, props, rest2, reactNode) => `${rest}let{fakeNitroRenderableSticker}=${props};${rest2}$self.addFakeNotice(${FakeNoticeType.Sticker},${reactNode},!!fakeNitroRenderableSticker?.fake)`
                 }
@@ -389,7 +368,6 @@ export default definePlugin({
             find: ".EMOJI_UPSELL_POPOUT_MORE_EMOJIS_OPENED,",
             predicate: () => settings.store.transformEmojis,
             replacement: {
-                // Export the emoji node to be used in the fake nitro emoji notice
                 match: /isDiscoverable:\i,shouldHideRoleSubscriptionCTA:\i,(?<={node:(\i),.+?)/,
                 replace: (m, node) => `${m}fakeNitroNode:${node},`
             }
@@ -398,12 +376,10 @@ export default definePlugin({
             find: "#{intl::EMOJI_POPOUT_UNJOINED_DISCOVERABLE_GUILD_DESCRIPTION}",
             predicate: () => settings.store.transformEmojis,
             replacement: {
-                // Add the fake nitro emoji notice
                 match: /(?<=emojiDescription:)(\i)(?<=\1=function\(\i\)\{let\{sourceType:.+?)/,
                 replace: (_, reactNode) => `$self.addFakeNotice(${FakeNoticeType.Emoji},${reactNode},!!arguments[0]?.fakeNitroNode?.fake)`
             }
         },
-        // Separate patch for allowing using custom app icons
         {
             find: "getCurrentDesktopIcon(),",
             replacement: {
@@ -411,7 +387,6 @@ export default definePlugin({
                 replace: "true"
             }
         },
-        // Make all Soundboard sounds available
         {
             find: 'type:"GUILD_SOUNDBOARD_SOUND_CREATE"',
             replacement: {
@@ -527,7 +502,6 @@ export default definePlugin({
             if (!settings.store.transformCompoundSentence && ast.length > 1) {
                 return ast;
             }
-            // Filter out sticker links. These are transformed into actual stickers later, so we don't want duplicate links
             if (settings.store.transformStickers) {
                 ast = ast.filter(node => {
                     const { type, target } = node;
@@ -648,7 +622,6 @@ export default definePlugin({
 
                         const gifMatch = url.match(fakeNitroGifStickerRegex);
                         if (gifMatch) {
-                            // There is no way to differentiate a regular gif attachment from a fake nitro animated sticker, so we check if the StickersStore contains the id of the fake sticker
                             if (StickersStore.getStickerById(gifMatch[1])) return true;
                         }
                     }
@@ -669,7 +642,6 @@ export default definePlugin({
 
             const match = attachment.url.match(fakeNitroGifStickerRegex);
             if (match) {
-                // There is no way to differentiate a regular gif attachment from a fake nitro animated sticker, so we check if the StickersStore contains the id of the fake sticker
                 if (StickersStore.getStickerById(match[1])) return false;
             }
 
@@ -796,7 +768,6 @@ export default definePlugin({
                 if (!sticker)
                     break stickerBypass;
 
-                // Discord Stickers are now free yayyy!! :D
                 if ("pack_id" in sticker)
                     break stickerBypass;
 

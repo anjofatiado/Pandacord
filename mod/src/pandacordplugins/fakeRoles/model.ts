@@ -205,7 +205,6 @@ export function projectMemberList<T extends MemberListSnapshot>(
   let offset = 0,
     originalId: string | undefined,
     originalRow: MemberRecord | undefined;
-  // Native group counts include unloaded rows. Preserve their slots during projection.
   for (const meta of source.groups) {
     if (!Number.isSafeInteger(meta.count) || meta.count < 0) return source;
     const header = source.rows[offset] as MemberRecord | undefined;
@@ -229,7 +228,6 @@ export function projectMemberList<T extends MemberListSnapshot>(
     const nativeHoist = ordered.find(r => r.hoist && (member.roles ?? []).includes(r.id));
     const nativeId = offline ? "offline" : (nativeHoist?.id ?? "online");
     const nativeSection = sections.get(nativeId);
-    // Replace one unloaded native slot without dropping another known member.
     const unloaded = nativeSection?.rows.findIndex(value => value == null) ?? -1;
     if (unloaded >= 0) {
       nativeSection!.rows.splice(unloaded, 1);
@@ -564,7 +562,6 @@ export function bindMemberAppearanceStore(
       const hit = cache.get(member);
       if (hit?.key === key) return hit.result;
       const visual = projectMember(member, ctx.selection, ctx.roles, ctx.guildId);
-      // Keep role membership and hierarchy authoritative. Only appearance is projected here.
       const result = {
         ...member,
         color: visual.color,

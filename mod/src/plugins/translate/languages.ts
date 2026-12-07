@@ -16,20 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-/*
-To generate:
-- Visit https://translate.google.com/?sl=auto&tl=en&op=translate
-- Open Language dropdown
-- Open Devtools and use the element picker to pick the root of the language picker
-- Right click on the element in devtools and click "Store as global variable"
-
-copy(Object.fromEntries(
-    Array.from(
-        temp1.querySelectorAll("[data-language-code]"),
-        e => [e.dataset.languageCode, e.children[1].textContent]
-    ).sort((a, b) => a[1] === "Detect language" ? -1 : b[1] === "Detect language" ? 1 : a[1].localeCompare(b[1]))
-))
-*/
 
 export type GoogleLanguage = keyof typeof GoogleLanguages;
 export type DeeplLanguage = keyof typeof DeeplLanguages;
@@ -320,11 +306,6 @@ export function deeplLanguageToGoogleLanguage(language: string) {
     }
 }
 
-// Generated using:
-// curl https://translate.kagi.com/api/list-languages | jq 'map({(.language | ascii_downcase): .name}) | add | to_entries | sort_by(.value) | from_entries'
-// Add "auto": "Detect language", as Kagi has no "language" for Detect Language, however anything not
-// in the list will work as auto. Using "auto" will have this work using Google Translate defaults.
-// Retrieved 2026-05-02. Meme languages and redundant entries removed.
 export const KagiLanguages = {
     "auto": "Detect language",
     "om": "(Afan)/Oromoor/Oriya",

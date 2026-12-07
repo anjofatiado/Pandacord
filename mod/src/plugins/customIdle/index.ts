@@ -17,7 +17,7 @@ const settings = definePluginSettings({
         markers: makeRange(0, 60, 5),
         default: 10,
         stickToMarkers: false,
-        restartNeeded: true // Because of the setInterval patch
+        restartNeeded: true
     },
     remainInIdle: {
         description: "When you come back to Discord, remain idle until you confirm you want to go online",
@@ -37,14 +37,12 @@ export default definePlugin({
             find: 'type:"IDLE",idle:',
             replacement: [
                 {
-                    // FIXME: Stable compat: (?:\i\.\i|6e5), keep only 6e5
                     match: /(?<=Date\.now\(\)-\i>)(?:\i\.\i|6e5)\|\|/,
                     replace: "$self.getIdleTimeout()||"
                 },
                 {
-                    // FIXME: Stable compat: (?:\i\.\i|6e5), keep only 6e5
                     match: /Math\.min\((\i\*\i\.\i\.\i\.SECOND),(?:\i\.\i|6e5)\)/,
-                    replace: "$1" // Decouple idle from afk (phone notifications will remain at user setting or 10 min maximum)
+                    replace: "$1"
                 },
                 {
                     match: /\i\.\i\.dispatch\({type:"IDLE",idle:!1}\)/,
@@ -79,7 +77,6 @@ export default definePlugin({
     },
 
     getIdleTimeout() {
-        // milliseconds, default is 6e5
         const { idleTimeout } = settings.store;
         return idleTimeout === 0 ? Infinity : idleTimeout * 60000;
     }

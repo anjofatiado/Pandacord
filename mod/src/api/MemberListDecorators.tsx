@@ -23,9 +23,7 @@ import { JSX } from "react";
 export type DecoratorProps = {
     type: "guild" | "dm";
     user: User;
-    /** only present when this is a DM list item */
     channel: Channel;
-    /** only present when this is a guild list item */
     isOwner: boolean;
 };
 

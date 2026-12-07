@@ -22,28 +22,11 @@ export interface ProfileCollectionData {
 const profileCollections = new Map<string, ProfileCollectionData>();
 const profileCollectionListeners = new Set<() => void>();
 
-/**
- * Adds a collection to the user profile panel.
- *
- * @param id - Unique identifier for the collection (e.g., "my-plugin-profile-collection")
- * @param render - Function that returns the collection JSX. Receives the full profile props object.
- * @param priority - Higher values appear first. Default: 0
- *
- * @example
- * addProfileCollection("my-collection", (props) => (
- *     <div>Custom content for {props.user.id}</div>
- * ));
- */
 export function addProfileCollection(id: string, render: ProfileCollectionFactory, priority = 0) {
     profileCollections.set(id, { render, priority });
     profileCollectionListeners.forEach(listener => listener());
 }
 
-/**
- * Removes a collection from the user profile panel.
- *
- * @param id - The identifier used when adding the collection
- */
 export function removeProfileCollection(id: string) {
     profileCollections.delete(id);
     profileCollectionListeners.forEach(listener => listener());

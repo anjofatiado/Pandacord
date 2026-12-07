@@ -36,9 +36,6 @@ async function extract(data: Buffer, outDir: string) {
             if (err) return void reject(err);
 
             Promise.all(Object.keys(files).map(async f => {
-                // Signature stuff
-                // 'Cannot load extension with file or directory name
-                // _metadata. Filenames starting with "_" are reserved for use by the system.';
                 if (f.startsWith("_metadata/")) return;
 
                 if (f.includes("\0")) throw new Error(`Invalid filename: "${f}"`);

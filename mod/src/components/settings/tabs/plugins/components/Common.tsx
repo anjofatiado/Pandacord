@@ -29,7 +29,6 @@ interface SettingBaseProps<T> {
 export type SettingProps<T extends PluginSettingDefCommon> = SettingBaseProps<T>;
 export type ComponentSettingProps<T extends Omit<PluginSettingDefCommon, "description" | "placeholder">> = SettingBaseProps<T>;
 
-// Local state that resets whenever the stored value changes, e.g. when a setting is changed from outside the settings modal
 export function useSettingState<T>(value: T) {
     const [state, setState] = useState(value);
     useEffect(() => setState(value), [value]);

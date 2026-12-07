@@ -139,7 +139,6 @@ export default function ReviewComponent({ review, refetch, profileId }: { review
             {
                 marginLeft: "0px",
                 paddingLeft: "52px",
-                // nobody knows anymore
             }
         }>
 

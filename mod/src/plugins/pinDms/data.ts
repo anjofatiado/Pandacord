@@ -76,7 +76,6 @@ export function collapseCategory(id: string, value = true) {
     category.collapsed = value;
 }
 
-// Utils
 export function isPinned(id: string) {
     return currentUserCategories.some(c => c.channels.includes(id));
 }
@@ -123,7 +122,6 @@ export function getAllUncollapsedChannels() {
         .flatMap(getCategoryChannels);
 }
 
-// Move categories
 export const canMoveArrayInDirection = (array: any[], index: number, direction: -1 | 1) => {
     const a = array[index];
     const b = array[index + direction];

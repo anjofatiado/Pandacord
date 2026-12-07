@@ -23,7 +23,6 @@ import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { useMemo, UserStore } from "@webpack/common";
 
-// Calculate a CSS color string based on the user ID
 function calculateNameColorForUser(id?: string) {
     const { lightness, saturation, seed } = settings.use(["lightness", "saturation", "seed"]);
     const idHash = useMemo(() => id ? h64(id + seed) : null, [id, seed]);
@@ -83,7 +82,6 @@ export default definePlugin({
         {
             find: '="SYSTEM_TAG"',
             replacement: {
-                // Override colorString with our custom color and disable gradients if applying the custom color.
                 match: /(?<=colorString:\i,colorStrings:\i,colorRoleName:\i.*?}=)(\i),/,
                 replace: "$self.wrapMessageColorProps($1, arguments[0]),"
             }
@@ -141,7 +139,6 @@ export default definePlugin({
             ? color
             : colorString;
 
-        // guarantee minimum difference in dms
         if (context?.channel?.isPrivate?.() && dmColor && userId) {
             const currentUserId = UserStore.getCurrentUser()?.id;
             if (currentUserId && userId !== currentUserId) {

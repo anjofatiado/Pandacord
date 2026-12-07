@@ -41,7 +41,6 @@ export const settings = definePluginSettings({
     }
 });
 
-// ── Etat global ───────────────────────────────────────────────────────────────
 let followedId: string | null = null;
 let followedName: string = "";
 let followedChannel: string | null = null;
@@ -80,7 +79,6 @@ function getChannelOf(userId: string): string | null {
 function joinChannel(channelId: string) {
     try {
         const ch = ChannelStore?.getChannel?.(channelId);
-        // Instant microtask execution so follow happens in 0ms without artificial delay or dispatch-in-dispatch error
         queueMicrotask(() => {
             FluxDispatcher?.dispatch?.({
                 type: "VOICE_CHANNEL_SELECT",
@@ -91,7 +89,6 @@ function joinChannel(channelId: string) {
     } catch { }
 }
 
-// ── Timer d'inactivite : unfollow auto apres delai d'inactivite ───────────
 function resetInactivityTimer() {
     if (inactivityTimer) clearTimeout(inactivityTimer);
     const timeout = settings.store.afkTimeout ?? (60 * 60 * 1000);
@@ -157,7 +154,6 @@ function checkFollowedUser() {
     }
 }
 
-// ── Listener voix ─────────────────────────────────────────────────────────────
 function onVoiceStateUpdates(data: any) {
     if (!followedId) return;
     const states: any[] = Array.isArray(data?.voiceStates) ? data.voiceStates
@@ -210,12 +206,10 @@ function stopFlux() {
     if (fastCheckInterval) { clearInterval(fastCheckInterval); fastCheckInterval = null; }
 }
 
-// ── Follow / Unfollow ─────────────────────────────────────────────────────────
 export async function follow(userId: string) {
     const user = UserStore?.getUser?.(userId);
     const name = user?.globalName ?? user?.username ?? userId;
 
-    // Si on followait deja quelqu'un d'autre, unfollow silencieux
     if (followedId && followedId !== userId) {
         stopFlux();
         clearInactivityTimer();
@@ -230,7 +224,6 @@ export async function follow(userId: string) {
     resetInactivityTimer();
     notifyAll();
 
-    // Rejoindre immediatement son vocal si il est deja dans un channel
     if (followedChannel) {
         const myCh = getCurrentUserChannel();
         if (myCh !== followedChannel) {
@@ -268,7 +261,6 @@ function joinFollowed() {
     resetInactivityTimer();
 }
 
-// ── Icone coeur ───────────────────────────────────────────────────────────────
 function HeartIcon({ filled = false }: { filled?: boolean; }) {
     return (
         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -281,9 +273,6 @@ function HeartIcon({ filled = false }: { filled?: boolean; }) {
     );
 }
 
-// ── Bouton HeaderBar ──────────────────────────────────────────────────────────
-// Clic gauche = rejoindre son vocal
-// Clic droit  = unfollow
 function FollowHeaderButton() {
     const fid = useFollowId();
     if (!fid) return null;
@@ -291,10 +280,8 @@ function FollowHeaderButton() {
     const handleClick = (e: React.MouseEvent) => {
         e.preventDefault();
         if (e.button === 2) {
-            // Clic droit
             unfollow();
         } else {
-            // Clic gauche
             joinFollowed();
         }
     };
@@ -309,7 +296,6 @@ function FollowHeaderButton() {
     );
 }
 
-// ── Context menu ──────────────────────────────────────────────────────────────
 const ctxPatch: NavContextMenuPatchCallback = (children, props) => {
     const userId: string | undefined = props?.user?.id;
     if (!userId) return;

@@ -37,7 +37,6 @@ export async function listCtmThemes(directory: string): Promise<SavedCtmTheme[]>
             const document = parseTheme(css);
             if (document) themes.push({ fileName, revision: revision(css), document });
         } catch {
-            /* Unrelated themes remain outside the CTM editor. */
         }
     }
     return themes.sort((a, b) => a.document.name.localeCompare(b.document.name));

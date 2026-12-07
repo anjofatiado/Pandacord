@@ -142,9 +142,6 @@ export let TopEmojiStore: t.TopEmojiStore;
 export let UnsyncedUserSettingsStore: t.UnsyncedUserSettingsStore;
 export let VoiceChannelEffectsStore: t.VoiceChannelEffectsStore;
 
-/**
- * @see jsdoc of {@link t.useStateFromStores}
- */
 export const useStateFromStores: t.useStateFromStores = findByCodeLazy("useStateFromStores");
 
 waitForStore("AccessibilityStore", s => AccessibilityStore = s);
@@ -256,7 +253,5 @@ waitForStore("UnsyncedUserSettingsStore", m => UnsyncedUserSettingsStore = m);
 waitForStore("VoiceChannelEffectsStore", m => VoiceChannelEffectsStore = m);
 waitForStore("ThemeStore", m => {
     ThemeStore = m;
-    // Importing this directly causes all webpack commons to be imported, which can easily cause circular dependencies.
-    // For this reason, use a non import access here.
     Vencord.Api.Themes.initQuickCssThemeStore(m);
 });

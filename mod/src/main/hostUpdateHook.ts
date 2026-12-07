@@ -4,21 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/**
- * re-applies the equicord patch to a freshly installed discord host
- * version at the moment the native updater finishes writing it.
- *
- * hooks `discord_desktop_core.startup({ updater })` to capture the live
- * updater instance, listens for its `host-updated` event, and wraps
- * `startCurrentVersion` for the post-update relaunch handoff. both paths
- * are idempotent because `patchResourcesDir` checks for the `_app.asar`
- * marker before doing anything.
- *
- * targets discord's new updater code path. default on win32 and linux.
- * on darwin the new updater is opt-in via `USE_NEW_UPDATER`, so installs
- * using the legacy sparkle-style autoUpdater fall through to the normal
- * reinject flow on first post-update launch.
- */
 
 import Module from "module";
 import { basename, dirname, join, resolve as resolvePath, sep } from "path";
@@ -72,14 +57,6 @@ let hooked = false;
 
 const getPatcherJsPath = () => join(__dirname, "patcher.js");
 
-/**
- * resolve `resources/` for a given discord version directory.
- *
- * on darwin, extracts the bundle name (Discord.app, DiscordCanary.app,
- * DiscordPTB.app) from `process.execPath`. matches discord's own logic
- * in `common/updater.js#_getHostExePath`. iterates from the end so a
- * nested `.app` segment near the binary wins over an outer one.
- */
 const resourcesPathFor = (versionDir: string): string => {
     if (process.platform !== "darwin") return join(versionDir, "resources");
 
@@ -92,12 +69,6 @@ const resourcesPathFor = (versionDir: string): string => {
     return join(versionDir, "Contents", "Resources");
 };
 
-/**
- * resolve the version dir the current process runs from.
- *
- * on darwin, execPath sits four levels deep inside the version dir,
- * at `<versionDir>/<AppName>.app/Contents/MacOS/<bin>`.
- */
 const currentVersionDir = (): string => {
     if (process.platform === "darwin") {
         return resolvePath(process.execPath, "..", "..", "..", "..");
@@ -105,13 +76,6 @@ const currentVersionDir = (): string => {
     return dirname(process.execPath);
 };
 
-/**
- * resolve the new host version array.
- *
- * `committedHostVersion` is only populated after `_startCurrentVersionInner`
- * runs, so during `host-updated` we have to query the native side
- * directly to get fresh state.
- */
 const resolveCommittedVersion = (updater: DiscordHostUpdater): number[] | undefined => {
     if (Array.isArray(updater.committedHostVersion)) return updater.committedHostVersion;
     try {
@@ -129,11 +93,6 @@ const retainEquicord = (updater: DiscordHostUpdater, reason: string) => {
         const { rootPath } = updater;
 
         if (!committed || !rootPath) {
-            /*
-             * updater state unavailable. fall back to filesystem scan
-             * on win32 only because the sibling layout is squirrel
-             * specific.
-             */
             if (process.platform !== "win32") return;
             const stale = findStaleSibling(dirname(process.execPath));
             if (stale) patchResourcesDir(stale, getPatcherJsPath());
@@ -160,13 +119,6 @@ const attachToUpdater = (updater: DiscordHostUpdater | null | undefined) => {
 
     updater.on?.("host-updated", () => retainEquicord(updater, "host-updated"));
 
-    /*
-     * wrap the post-update relaunch entrypoints. retain runs after the
-     * original so `committedHostVersion` is freshly populated by
-     * `_startCurrentVersionInner`. relaunch is scheduled via
-     * `app.once("will-quit", spawn)` then `app.quit()`, so the patch
-     * still finishes before the new exe is spawned.
-     */
     const sync = updater.startCurrentVersionSync;
     if (typeof sync === "function") {
         const bound = sync.bind(updater);
@@ -197,10 +149,6 @@ const wrapStartup = (coreExports: DiscordDesktopCore | null | undefined) => {
             if (inst) {
                 attachToUpdater(inst);
             } else if (typeof updaterModule?.tryInitUpdater === "function" && !updaterModule.__equicordTryInitWrapped) {
-                /*
-                 * updater not yet constructed at startup time. wrap the
-                 * factory so we attach once vanilla creates it.
-                 */
                 updaterModule.__equicordTryInitWrapped = true;
                 const origTry = updaterModule.tryInitUpdater.bind(updaterModule);
                 updaterModule.tryInitUpdater = (buildInfo, repositoryUrl, useRustBspatch) => {
@@ -220,13 +168,6 @@ export const installHostUpdateHook = () => {
     if (hooked) return;
     hooked = true;
 
-    /*
-     * intercept `require` to catch the first `discord_desktop_core` load
-     * before vanilla bootstrap calls its `startup`. normalise separators
-     * so absolute requires resolve correctly on windows. once we have
-     * wrapped startup we restore the original require to avoid taxing
-     * every subsequent require call.
-     */
     const origRequire = Module.prototype.require;
     Module.prototype.require = function (this: Module, id: string) {
         const result = origRequire.call(this, id);

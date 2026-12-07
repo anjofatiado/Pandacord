@@ -32,7 +32,6 @@ const indexedDBStorage = {
     },
 };
 
-// TODO: Move switching accounts subscription inside the store?
 export const useAuthorizationStore = proxyLazy(() => zustandCreate(
     zustandPersist(
         (set: any, get: any) => ({

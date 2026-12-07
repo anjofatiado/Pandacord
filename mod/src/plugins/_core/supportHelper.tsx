@@ -49,13 +49,13 @@ import plugins, { PluginMeta } from "~plugins";
 import SettingsPlugin from "./settings";
 
 const TrustedRolesIds = [
-    VC_CONTRIB_ROLE_ID, // Vencord Contributor
-    VC_REGULAR_ROLE_ID, // Vencord Regular
-    VC_DONOR_ROLE_ID, // Vencord Donor
-    EQUICORD_TEAM, // Equicord Team
-    DONOR_ROLE_ID, // Equicord Donor
-    CONTRIB_ROLE_ID, // Equicord Contributor
-    VENCORD_CONTRIB_ROLE_ID, // Vencord Contributor
+    VC_CONTRIB_ROLE_ID,
+    VC_REGULAR_ROLE_ID,
+    VC_DONOR_ROLE_ID,
+    EQUICORD_TEAM,
+    DONOR_ROLE_ID,
+    CONTRIB_ROLE_ID,
+    VENCORD_CONTRIB_ROLE_ID,
 ];
 
 const ShowCurrentGame = getUserSettingLazy<boolean>("status", "showCurrentGame")!;
@@ -348,7 +348,7 @@ export default definePlugin({
                 } else if (pluginList && typeof pluginList === "object" && pluginList.uploadFile) {
                     try {
                         await uploadPluginListFile(channelId, pluginList.fileContent, pluginList.filename);
-                        return { content: "" }; // Empty return since file was already sent
+                        return { content: "" };
                     } catch (e) {
                         new Logger("SupportHelper").error("Failed to upload plugin list:", e);
                         return { content: "Failed to upload plugin list file. Please try again." };

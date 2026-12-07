@@ -9,10 +9,6 @@ import { ConfirmModal, openModal } from "@webpack/common";
 
 import { relaunch } from "./native";
 
-/**
- * @param type - "relaunch" to restart the entire application, "reload" to only reload Discord (CTRL + R)
- * @param props - Properties for the confirmation modal, uses sensible defaults
- */
 export function promptToRestart(
     type: "relaunch" | "reload",
     {

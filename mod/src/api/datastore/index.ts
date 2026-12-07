@@ -40,12 +40,6 @@ function defaultGetStore() {
     return defaultGetStoreFunc;
 }
 
-/**
- * Get a value by its key.
- *
- * @param key
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function get<T = any>(
     key: IDBValidKey,
     customStore = defaultGetStore(),
@@ -53,13 +47,6 @@ export function get<T = any>(
     return customStore("readonly", store => promisifyRequest(store.get(key)));
 }
 
-/**
- * Set a value with a key.
- *
- * @param key
- * @param value
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function set(
     key: IDBValidKey,
     value: any,
@@ -71,13 +58,6 @@ export function set(
     });
 }
 
-/**
- * Set multiple values at once. This is faster than calling set() multiple times.
- * It's also atomic – if one of the pairs can't be added, none will be added.
- *
- * @param entries Array of entries, where each entry is an array of `[key, value]`.
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function setMany(
     entries: [IDBValidKey, any][],
     customStore = defaultGetStore(),
@@ -88,12 +68,6 @@ export function setMany(
     });
 }
 
-/**
- * Get multiple values by their keys
- *
- * @param keys
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function getMany<T = any>(
     keys: IDBValidKey[],
     customStore = defaultGetStore(),
@@ -103,13 +77,6 @@ export function getMany<T = any>(
     );
 }
 
-/**
- * Update a value. This lets you see the old value and update it as an atomic operation.
- *
- * @param key
- * @param updater A callback that takes the old value and returns a new value.
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function update<T = any>(
     key: IDBValidKey,
     updater: (oldValue: T | undefined) => T,
@@ -118,9 +85,6 @@ export function update<T = any>(
     return customStore(
         "readwrite",
         store =>
-            // Need to create the promise manually.
-            // If I try to chain promises, the transaction closes in browsers
-            // that use a promise polyfill (IE10/11).
             new Promise((resolve, reject) => {
                 store.get(key).onsuccess = function () {
                     try {
@@ -134,12 +98,6 @@ export function update<T = any>(
     );
 }
 
-/**
- * Delete a particular key from the store.
- *
- * @param key
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function del(
     key: IDBValidKey,
     customStore = defaultGetStore(),
@@ -150,12 +108,6 @@ export function del(
     });
 }
 
-/**
- * Delete multiple keys at once.
- *
- * @param keys List of keys to delete.
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function delMany(
     keys: IDBValidKey[],
     customStore = defaultGetStore(),
@@ -166,11 +118,6 @@ export function delMany(
     });
 }
 
-/**
- * Clear all values in the store.
- *
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function clear(customStore = defaultGetStore()): Promise<void> {
     return customStore("readwrite", store => {
         store.clear();
@@ -190,16 +137,10 @@ function eachCursor(
     return promisifyRequest(store.transaction);
 }
 
-/**
- * Get all keys in the store.
- *
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function keys<KeyType extends IDBValidKey>(
     customStore = defaultGetStore(),
 ): Promise<KeyType[]> {
     return customStore("readonly", store => {
-        // Fast path for modern browsers
         if (store.getAllKeys) {
             return promisifyRequest(
                 store.getAllKeys() as unknown as IDBRequest<KeyType[]>,
@@ -214,14 +155,8 @@ export function keys<KeyType extends IDBValidKey>(
     });
 }
 
-/**
- * Get all values in the store.
- *
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function values<T = any>(customStore = defaultGetStore()): Promise<T[]> {
     return customStore("readonly", store => {
-        // Fast path for modern browsers
         if (store.getAll) {
             return promisifyRequest(store.getAll() as IDBRequest<T[]>);
         }
@@ -234,17 +169,10 @@ export function values<T = any>(customStore = defaultGetStore()): Promise<T[]> {
     });
 }
 
-/**
- * Get all entries in the store. Each entry is an array of `[key, value]`.
- *
- * @param customStore Method to get a custom store. Use with caution (see the docs).
- */
 export function entries<KeyType extends IDBValidKey, ValueType = any>(
     customStore = defaultGetStore(),
 ): Promise<[KeyType, ValueType][]> {
     return customStore("readonly", store => {
-        // Fast path for modern browsers
-        // (although, hopefully we'll get a simpler path some day)
         if (store.getAll && store.getAllKeys) {
             return Promise.all([
                 promisifyRequest(

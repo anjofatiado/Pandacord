@@ -29,8 +29,6 @@ export function makeLazy<T>(factory: () => T, attempts = 5): () => T {
     };
 }
 
-// Proxies demand that these properties be unmodified, so proxyLazy
-// will always return the function default for them.
 const unconfigurable = ["arguments", "caller", "prototype"];
 
 const handler: ProxyHandler<any> = {};
@@ -75,16 +73,6 @@ handler.getOwnPropertyDescriptor = (target, p) => {
     return descriptor;
 };
 
-/**
- * Wraps the result of {@link makeLazy} in a Proxy you can consume as if it wasn't lazy.
- * On first property access, the lazy is evaluated
- * @param factory lazy factory
- * @param attempts how many times to try to evaluate the lazy before giving up
- * @returns Proxy
- *
- * Note that the example below exists already as an api, see {@link findByPropsLazy}
- * @example const mod = proxyLazy(() => findByProps("blah")); console.log(mod.blah);
- */
 export function proxyLazy<T>(factory: () => T, attempts = 5, isChild = false): T {
     let isSameTick = true;
     if (!isChild)
@@ -109,10 +97,6 @@ export function proxyLazy<T>(factory: () => T, attempts = 5, isChild = false): T
             if (p === SYM_LAZY_CACHED || p === SYM_LAZY_GET)
                 return Reflect.get(target, p, receiver);
 
-            // if we're still in the same tick, it means the lazy was immediately used.
-            // thus, we lazy proxy the get access to make things like destructuring work as expected
-            // meow here will also be a lazy
-            // `const { meow } = findByPropsLazy("meow");`
             if (!isChild && isSameTick)
                 return proxyLazy(
                     () => Reflect.get(target[SYM_LAZY_GET](), p, receiver),

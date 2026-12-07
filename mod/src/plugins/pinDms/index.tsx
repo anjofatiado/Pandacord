@@ -151,17 +151,14 @@ export default definePlugin({
             find: '"dm-quick-launcher"===',
             replacement: [
                 {
-                    // Filter out pinned channels from the private channel list
                     match: /(?<=channels:\i,)privateChannelIds:(\i)(?=,listRef:)/,
                     replace: "privateChannelIds:$1.filter(c=>!$self.isPinned(c))"
                 },
                 {
-                    // Insert the pinned channels to sections
                     match: /(?<=renderRow:this\.renderRow,)sections:\[.+?1\)]/,
                     replace: "...$self.makeProps(this,{$&})"
                 },
 
-                // Rendering
                 {
                     match: /renderRow(?:",|=)(\i)=>{(?<=renderDM(?:",|=).+?(\i\.\i),\{channel:.+?)/,
                     replace: "$&if($self.isChannelIndex($1.section, $1.row))return $self.renderChannel($1.section,$1.row,$2)();"
@@ -175,7 +172,6 @@ export default definePlugin({
                     replace: "$&...$self.makeSpanProps(),"
                 },
 
-                // Fix Row Height
                 {
                     match: /(\.startsWith\("section-divider"\).+?return 1===)(\i)/,
                     replace: "$1($2-$self.categoryLen())"
@@ -185,9 +181,7 @@ export default definePlugin({
                     replace: "$&if($self.isChannelHidden($1,$2))return 0;"
                 },
 
-                // Fix ScrollTo
                 {
-                    // Override scrollToChannel to properly account for pinned channels
                     match: /(?<=scrollTo\(\{to:\i\}\):\(\i\+=)(\d+)\*\(.+?(?=,)/,
                     replace: "$self.getScrollOffset(arguments[0],$1,this?.props?.padding,this?.state?.preRenderedChildren,$&)"
                 },
@@ -199,8 +193,6 @@ export default definePlugin({
             ]
         },
 
-        // forceUpdate moment
-        // https://regex101.com/r/kDN9fO/1
         {
             find: ".FRIENDS},\"friends\"",
             replacement: {
@@ -209,18 +201,14 @@ export default definePlugin({
             }
         },
 
-        // Fix Alt Up/Down navigation
         {
             find: ".APPLICATION_STORE&&",
             replacement: {
-                // channelIds = __OVERLAY__ ? stuff : [...getStaticPaths(),...channelIds)]
                 match: /(?<=\i=__OVERLAY__\?\i:\[\.\.\.\i\(\),\.\.\.)\i/,
-                // ....concat(pins).concat(toArray(channelIds).filter(c => !isPinned(c)))
                 replace: "$self.getAllUncollapsedChannels().concat($&.filter(c=>!$self.isPinned(c)))"
             }
         },
 
-        // fix alt+shift+up/down
         {
             find: "=()=>!1,ensureChatIsVisible:",
             replacement: {
@@ -229,7 +217,6 @@ export default definePlugin({
             }
         },
 
-        // Friends sidebar
         {
             find: 'displayName="FriendRowStore"',
             replacement: [
@@ -238,7 +225,6 @@ export default definePlugin({
                     replace: "$self.getFriendSections($&)"
                 },
                 {
-                    // Track pinned DM recipients even if they aren't friends
                     match: /\i\.\i\.isFriend(?=\()/g,
                     replace: "$self.isFriendRow"
                 },
@@ -310,7 +296,6 @@ export default definePlugin({
         this.sections.splice(1, 0, ...this.getSections());
 
         if (this.instance?.props?.privateChannelIds?.length === 0) {
-            // dont render direct messages header
             this.sections[this.sections.length - 1] = 0;
         }
 
@@ -329,14 +314,9 @@ export default definePlugin({
     },
 
     getChunkSize() {
-        // the chunk size is the amount of rows (measured in pixels) that are rendered at once (probably)
-        // the higher the chunk size, the more rows are rendered at once
-        // also if the chunk size is 0 it will render everything at once
 
         const sections = this.getSections();
         const sectionHeaderSizePx = sections.length * 40;
-        // (header heights + DM heights + DEFAULT_CHUNK_SIZE) * 1.5
-        // we multiply everything by 1.5 so it only gets unmounted after the entire list is off screen
         return (sectionHeaderSizePx + sections.reduce((acc, v) => acc += v * 44, 0) + DEFAULT_CHUNK_SIZE) * 1.5;
     },
 
@@ -376,9 +356,9 @@ export default definePlugin({
 
         if (!isPinned(channelId))
             return (
-                (rowHeight + padding) * 2 // header
-                + rowHeight * channels.length // pins
-                + originalOffset // original pin offset minus pins
+                (rowHeight + padding) * 2
+                + rowHeight * channels.length
+                + originalOffset
             );
 
         return rowHeight * (channels.indexOf(channelId) + preRenderedChildren) + padding;

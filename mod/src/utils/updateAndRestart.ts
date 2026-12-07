@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/** Coalesces repeated clicks and restarts only after a successful update. */
 export function createUpdateAndRestart(update: () => Promise<boolean>, restart: () => void) {
     let pending: Promise<void> | undefined;
     return () => {

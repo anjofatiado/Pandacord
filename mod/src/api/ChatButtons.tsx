@@ -82,16 +82,9 @@ export interface ChatBarProps {
 export type ChatBarButtonFactory = (props: ChatBarProps & { isMainChat: boolean; isAnyChat: boolean; }) => JSX.Element | null;
 export type ChatBarButtonData = {
     render: ChatBarButtonFactory;
-    /**
-     * This icon is used only for Settings UI. Your render function must still render an icon,
-     * and it can be different from this one.
-     */
     icon: IconComponent;
 };
 
-/**
- * Don't use this directly, use {@link addChatBarButton} and {@link removeChatBarButton} instead.
- */
 export const ChatBarButtonMap = new Map<string, ChatBarButtonData>();
 const logger = new Logger("ChatButtons");
 
@@ -118,10 +111,6 @@ export function _injectButtons(buttons: ReactNode[], props: ChatBarProps) {
     buttons.unshift(<VencordChatBarButtons key="vencord-chat-buttons" {...props} />);
 }
 
-/**
- * The icon argument is used only for Settings UI. Your render function must still render an icon,
- * and it can be different from this one.
- */
 export const addChatBarButton = (id: string, render: ChatBarButtonFactory, icon: IconComponent) => ChatBarButtonMap.set(id, { render, icon });
 export const removeChatBarButton = (id: string) => ChatBarButtonMap.delete(id);
 
@@ -199,10 +188,6 @@ export interface ChatBarButtonWrapperData {
     priority: number;
 }
 
-/**
- * Registry for plugins that need to wrap the entire chat bar button container.
- * Wrappers are applied in ascending priority order (lower number = outermost wrapper).
- */
 export const ChatBarButtonWrappers = new Map<string, ChatBarButtonWrapperData>();
 
 export const addChatBarButtonWrapper = (id: string, wrapper: ChatBarButtonWrapper, priority: number = 0) => ChatBarButtonWrappers.set(id, { wrapper, priority });

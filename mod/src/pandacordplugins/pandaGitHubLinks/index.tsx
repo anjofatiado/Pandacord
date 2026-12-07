@@ -10,7 +10,6 @@ import { React, useEffect, useMemo, useState } from "@webpack/common";
 
 const GITHUB_RE = /https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[/?#]|$)/g;
 
-// Caminhos do github.com que não são repositórios (ex.: github.com/settings).
 const NON_REPO_OWNERS = new Set([
     "settings", "notifications", "marketplace", "explore", "topics",
     "collections", "orgs", "sponsors", "features", "about", "pricing",
@@ -27,8 +26,6 @@ interface RepoMeta {
     url: string;
 }
 
-// Cache em memória: evita buscar o mesmo repositório várias vezes.
-// null significa que a busca falhou ou o repositório não existe.
 const metaCache = new Map<string, RepoMeta | null>();
 
 export const settings = definePluginSettings({

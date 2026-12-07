@@ -62,7 +62,6 @@ function timeZones(): string[] {
         const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone");
         if (supported?.length) return supported;
     } catch {
-        /* usa a lista de reserva abaixo */
     }
     return FALLBACK_ZONES;
 }

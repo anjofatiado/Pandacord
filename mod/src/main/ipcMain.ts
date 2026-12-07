@@ -178,7 +178,6 @@ ipcMain.handle(IpcEvents.OPEN_MONACO_EDITOR, async () => {
 
     monacoWin.once("closed", () => { monacoWin = null; });
 
-    // Intercept quit shortcuts so they don't quit the main application
     monacoWin.webContents.on("before-input-event", (e, input) => {
         if (input.type !== "keyDown") return;
 

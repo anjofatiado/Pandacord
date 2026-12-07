@@ -31,10 +31,8 @@ function makeDiff(original: string, patched: string, match: RegExpMatchArray | n
 
     const changeSize = patched.length - original.length;
 
-    // Use 200 surrounding characters of context
     const start = Math.max(0, match.index! - 200);
     const end = Math.min(original.length, match.index! + match[0].length + 200);
-    // (changeSize may be negative)
     const endPatched = end + changeSize;
 
     const context = original.slice(start, end);

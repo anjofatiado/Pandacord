@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Pandacord release selection. Keep updater and installer.
 export interface PandacordRelease {
     name: string;
     draft: boolean;

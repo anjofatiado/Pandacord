@@ -53,19 +53,11 @@ export interface MessagePopoverButtonItem extends HTMLProps<HTMLDivElement> {
 export type MessagePopoverButtonFactory = (message: Message) => MessagePopoverButtonItem | null;
 export type MessagePopoverButtonData = {
     render: MessagePopoverButtonFactory;
-    /**
-     * This icon is used only for Settings UI. Your render function must still return an icon,
-     * and it can be different from this one.
-     */
     icon: IconComponent;
 };
 
 export const MessagePopoverButtonMap = new Map<string, MessagePopoverButtonData>();
 
-/**
- * The icon argument is used only for Settings UI. Your render function must still return an icon,
- * and it can be different from this one.
- */
 export function addMessagePopoverButton(
     identifier: string,
     render: MessagePopoverButtonFactory,
@@ -87,7 +79,6 @@ function VencordPopoverButtons(props: { Component: React.ComponentType<MessagePo
         .filter(([key]) => messagePopoverButtons[key]?.enabled !== false)
         .map(([key, { render }]) => {
             try {
-                // FIXME: this should use proper React to ensure hooks work
                 const item = render(message);
                 if (!item) return null;
 

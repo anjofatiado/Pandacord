@@ -4,9 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/**
- * this file is needed to avoid an import of plugins in ./runReporter.ts
- */
 import { Patch } from "@utils/types";
 import { TypeWebpackSearchHistory } from "@webpack";
 

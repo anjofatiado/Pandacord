@@ -21,7 +21,6 @@ import { closeAllModals, closeModal, openMediaModal, openModal, openModalLazy } 
 
 import { LazyComponent } from "./react";
 
-/** @deprecated Migrate to new Modals */
 export const enum ModalSize {
     SMALL = "small",
     MEDIUM = "medium",
@@ -29,7 +28,6 @@ export const enum ModalSize {
     DYNAMIC = "dynamic",
 }
 
-/** @deprecated Migrate to new Modals */
 export const Modals = mapMangledModuleLazy(".MODAL_ROOT_LEGACY,", {
     ModalRoot: filters.componentByCode('.MODAL,"aria-labelledby":'),
     ModalHeader: filters.componentByCode(",id:"),
@@ -38,19 +36,13 @@ export const Modals = mapMangledModuleLazy(".MODAL_ROOT_LEGACY,", {
     ModalCloseButton: filters.componentByCode(".withCircleBackground")
 }) as never;
 
-/** @deprecated Migrate to new Modals */
 export const ModalRoot = LazyComponent(() => (Modals as any).ModalRoot) as never;
-/** @deprecated Migrate to new Modals */
 export const ModalHeader = LazyComponent(() => (Modals as any).ModalHeader) as never;
-/** @deprecated Migrate to new Modals */
 export const ModalContent = LazyComponent(() => (Modals as any).ModalContent) as never;
-/** @deprecated Migrate to new Modals */
 export const ModalFooter = LazyComponent(() => (Modals as any).ModalFooter) as never;
-/** @deprecated Migrate to new Modals */
 export const ModalCloseButton = LazyComponent(() => (Modals as any).ModalCloseButton) as never;
 export const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL");
 
-/** @deprecated Migrate to new Modals */
 export const ModalAPI = {
     openModal,
     openModalLazy,
@@ -59,14 +51,9 @@ export const ModalAPI = {
 } as never;
 
 export {
-    /** @deprecated Migrate to new Modals */
     closeAllModals,
-    /** @deprecated Migrate to new Modals */
     closeModal,
-    /** @deprecated Migrate to new Modals */
     openMediaModal,
-    /** @deprecated Migrate to new Modals */
     openModal,
-    /** @deprecated Migrate to new Modals */
     openModalLazy
 };

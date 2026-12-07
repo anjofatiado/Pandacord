@@ -18,7 +18,6 @@
 
 export const REACT_GLOBAL = "Vencord.Webpack.Common.React";
 
-// Equicord
 export const SUPPORT_CHANNEL_ID = "1297590739911573585";
 export const GUILD_ID = "1173279886065029291";
 export const DONOR_ROLE_ID = "1173316879083896912";
@@ -29,7 +28,6 @@ export const VENCORD_CONTRIB_ROLE_ID = "1173343399470964856";
 export const EQUIBOT_USER_ID = "1243063117852835941";
 export const KNOWN_ISSUES_CHANNEL_ID = "1466558228379992266";
 
-// Vencord
 export const VC_SUPPORT_CHANNEL_ID = "1026515880080842772";
 export const VC_GUILD_ID = "1015060230222131221";
 export const VENBOT_USER_ID = "1017176847865352332";
@@ -51,8 +49,6 @@ const platform = navigator.platform.toLowerCase();
 export const IS_WINDOWS = platform.startsWith("win");
 export const IS_MAC = platform.startsWith("mac");
 export const IS_LINUX = platform.startsWith("linux");
-// https://developer.mozilla.org/en-US/docs/Web/HTTP/Browser_detection_using_the_user_agent#mobile_tablet_or_desktop
-// "In summary, we recommend looking for the string Mobi anywhere in the User Agent to detect a mobile device."
 export const IS_MOBILE = navigator.userAgent.includes("Mobi");
 
 export interface Dev {
@@ -61,12 +57,6 @@ export interface Dev {
     badge?: boolean;
 }
 
-/**
- * If you made a plugin or substantial contribution, add yourself here.
- * This object is used for the plugin author list, as well as to add a contributor badge to your profile.
- * If you wish to stay fully anonymous, feel free to set ID to 0n.
- * If you are fine with attribution but don't want the badge, add badge: false
- */
 export const Devs = /* #__PURE__*/ Object.freeze({
     Ven: {
         name: "V",

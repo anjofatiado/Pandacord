@@ -174,17 +174,14 @@ export default definePlugin({
                     match: /alt:" ","aria-hidden":!0,src:.{0,50}(\i).iconSrc/,
                     replace: "...$1.props,$&"
                 },
-                // Path with 2026-04-badge-discovery OFF
                 {
                     match: /(?<=forceOpen:.{0,40}?ariaHidden:!0,)children:(?=.{0,50}?(\i)\.id)/,
                     replace: "children:$1.component?$self.renderBadgeComponent({...$1}):"
                 },
-                // Path with 2026-04-badge-discovery ON
                 {
                     match: /(?<=fallbackIconSrc:.{0,50}?)children:(?=.{0,50}?(\i)\.id)/,
                     replace: "children:$1.component?$self.renderBadgeComponent({...$1}):"
                 },
-                // handle onClick and onContextMenu
                 {
                     match: /href:(\i)\.link/,
                     replace: "...$self.getBadgeMouseEventHandlers($1),$&"
@@ -218,7 +215,6 @@ export default definePlugin({
         }
     ],
 
-    // for access from the console or other plugins
     get DonorBadges() {
         return DonorBadges;
     },
@@ -239,7 +235,7 @@ export default definePlugin({
     async start() {
         await loadAllBadges();
         clearInterval(intervalId);
-        intervalId = setInterval(loadAllBadges, 1000 * 60 * 30); // 30 minutes
+        intervalId = setInterval(loadAllBadges, 1000 * 60 * 30);
     },
 
     async stop() {
@@ -285,7 +281,7 @@ export default definePlugin({
     getBadgeMouseEventHandlers(badge: ProfileBadge & BadgeUserArgs) {
         const handlers = {} as Record<string, (e: React.MouseEvent) => void>;
 
-        if (!badge) return handlers; // sanity check
+        if (!badge) return handlers;
 
         const { onClick, onContextMenu } = badge;
 
@@ -316,7 +312,7 @@ export default definePlugin({
                 props: {
                     style: {
                         borderRadius: "50%",
-                        transform: "scale(0.9)" // The image is a bit too big compared to default badges
+                        transform: "scale(0.9)"
                     }
                 },
                 onContextMenu(event, badge) {
@@ -341,7 +337,7 @@ export default definePlugin({
             props: {
                 style: {
                     borderRadius: "50%",
-                    transform: "scale(0.9)" // The image is a bit too big compared to default badges
+                    transform: "scale(0.9)"
                 }
             },
             onContextMenu(event, badge) {

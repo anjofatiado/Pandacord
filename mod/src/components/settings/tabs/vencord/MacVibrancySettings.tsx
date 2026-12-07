@@ -24,7 +24,6 @@ export function MacOSVibrancySettings() {
                 className={Margins.bottom20}
                 placeholder="Window vibrancy style"
                 options={[
-                    // Sorted from most opaque to most transparent
                     {
                         label: "No vibrancy", value: undefined
                     },

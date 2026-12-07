@@ -18,24 +18,12 @@ import { FindNode } from "./types/recieve";
 
 const { getFactoryPatchedBy, getFactoryPatchedSource } = WebpackPatcher;
 
-/**
- * extracts the patched module, if there is no patched module, throws an error
- * @param id module id
- */
 export function extractOrThrow(id: PropertyKey): string {
     const patchedSource = getFactoryPatchedSource(id);
     if (!patchedSource)
         throw new Error(`No patched module found for module id ${String(id)}`);
     return patchedSource;
 }
-/**
- *  attempts to extract the module, throws if not found
- *
- *
- * if patched is true and no patched module is found fallsback to the non-patched module
- * @param id module id
- * @param patched return the patched module
- */
 export function extractModule(id: PropertyKey, patched = companionSettings.store.usePatchedModule): string {
     if (patched) {
         try {
@@ -47,7 +35,6 @@ export function extractModule(id: PropertyKey, patched = companionSettings.store
     return extractUnpatchedModule(id);
 }
 
-// FIXME: maybe update companion to support new style later
 function getNormalizedModuleText(id_: PropertyKey): string {
     const id = String(id_);
     if (Number.isNaN(parseInt(String(id), 10))) {
@@ -64,10 +51,6 @@ function extractUnpatchedModule(id: PropertyKey): string {
     return `// Webpack Module ${String(id)} - Patched by\n0,${getNormalizedModuleText(id)}\n//# sourceURL=WebpackModule${String(id)}`;
 }
 
-/**
- *
- * @param usePatched if false, always returns `[]`, otherwise uses the same setting as {@link extractModule}
- */
 export function getModulePatchedBy(id: PropertyKey, usePatched = companionSettings.store.usePatchedModule): string[] {
     return [...usePatched && getFactoryPatchedBy(id) || []];
 }
@@ -78,15 +61,11 @@ export function parseNode(node: FindNode): any {
         case "regex":
             return new RegExp(node.value.pattern, node.value.flags);
         case "function":
-            // We LOVE remote code execution
-            // Safety: This comes from localhost only, which actually means we have less permissions than the source,
-            // since we're running in the browser sandbox, whereas the sender has host access
             return (0, eval)(node.value);
         default:
             throw new Error("Unknown Node Type " + (node as any).type);
     }
 }
-// we need to have our own because the one in webpack returns the first with no handling of more than one module
 export function findModuleId(find: CodeFilter) {
     const matches: string[] = [];
     for (const id in wreq.m) {
@@ -105,7 +84,6 @@ export function mkRegexFind(idOrSearch: string): RegExp[] {
     const flags = idOrSearch.substring(idOrSearch.lastIndexOf("/") + 1);
     return [canonicalizeMatch(RegExp(regex, flags))];
 }
-// the next two functions are copied from components/pluginSettings
 function showErrorToast(message: string) {
     showToast({
         text: message,
@@ -140,7 +118,6 @@ export function toggleEnabled(name: string, beforeReload: (error?: string) => vo
 
     const wasEnabled = isEnabled();
 
-    // If we're enabling a plugin, make sure all deps are enabled recursively.
     if (!wasEnabled) {
         const { restartNeeded, failures } = startDependenciesRecursive(plugin);
         if (failures.length) {
@@ -149,7 +126,6 @@ export function toggleEnabled(name: string, beforeReload: (error?: string) => vo
             beforeReturn();
             return;
         } else if (restartNeeded) {
-            // If any dependencies have patches, don't start the plugin yet.
             settings.enabled = true;
             onRestartNeeded();
             beforeReturn();
@@ -157,7 +133,6 @@ export function toggleEnabled(name: string, beforeReload: (error?: string) => vo
         }
     }
 
-    // if the plugin has patches, dont use stopPlugin/startPlugin. Wait for restart to apply changes.
     if (plugin.patches?.length) {
         settings.enabled = !wasEnabled;
         onRestartNeeded();
@@ -165,7 +140,6 @@ export function toggleEnabled(name: string, beforeReload: (error?: string) => vo
         return;
     }
 
-    // If the plugin is enabled, but hasn't been started, then we can just toggle it off.
     if (wasEnabled && !plugin.started) {
         settings.enabled = !wasEnabled;
         beforeReturn();

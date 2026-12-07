@@ -275,7 +275,6 @@ export function validateChoices(value: ThemeChoices): ThemeChoices {
             throw new Error("O fundo deve usar uma URL HTTPS de imagem, sem credenciais.");
         }
     }
-    // Older CTM files remain editable; only absent sections receive the new defaults.
     const palette = value.palette === undefined ? defaultPalette() : value.palette;
     const typography = value.typography === undefined ? defaults().typography : value.typography;
     const layout = value.layout === undefined ? defaults().layout : value.layout;
@@ -368,7 +367,6 @@ function hsl(hex: string): string {
     const saturation = delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0;
     return `${Math.round((hue * 60 + 360) % 360)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`;
 }
-/** Map Discord's current semantic controls as well as legacy brand tokens. */
 export function accentVariables(input: string): string[] {
     const accent = color(input),
         hover = mixHex(accent, 0.9),

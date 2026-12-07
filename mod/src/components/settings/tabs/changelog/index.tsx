@@ -305,7 +305,6 @@ function ChangelogContent() {
         }
     }, [repo, repoErr, repoPending, loadChangelogHistory]);
 
-    // check if the repository was recently refreshed
     React.useEffect(() => {
         const checkRecentStatus = async () => {
             try {
@@ -320,7 +319,6 @@ function ChangelogContent() {
                     setRecentlyChecked(lastRepoCheck === currentRepoHash);
                 }
             } catch (err) {
-                // ignore errors (hopefully there are none lol)
                 setRecentlyChecked(false);
             }
         };
@@ -337,7 +335,6 @@ function ChangelogContent() {
         setError(null);
 
         try {
-            // check if the repository was recently refreshed and that nothing has changed
             const updates = await VencordNative.updater.getUpdates();
             const lastRepoCheck = await getLastRepositoryCheckHash();
             const currentRepoHash =
@@ -345,7 +342,6 @@ function ChangelogContent() {
                     ? updates.value[0].hash
                     : gitHash;
 
-            // If repository state hasn't changed since last check
             if (lastRepoCheck === currentRepoHash) {
                 setIsLoading(false);
                 setRecentlyChecked(true);
@@ -411,7 +407,6 @@ function ChangelogContent() {
                 "Failed to connect to repository. Check your internet connection.";
             setError(errorMessage);
 
-            // funny little error toast hopefully doesn't happen!
             showToast({
                 text: "Could not fetch commits from repository",
                 variant: "critical",
@@ -433,7 +428,6 @@ function ChangelogContent() {
                     setIsLoading(false);
                 }
             } else if (!repoPending) {
-                // perseverance
                 await loadNewPlugins();
                 setIsLoading(false);
             }

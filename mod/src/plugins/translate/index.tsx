@@ -51,9 +51,6 @@ const messageCtxPatch: NavContextMenuPatchCallback = (children, { message }: { m
 };
 
 function getMessageContent(message: Message) {
-    // Message snapshots is an array, which allows for nested snapshots, which Discord does not do yet.
-    // no point collecting content or rewriting this to render in a certain way that makes sense
-    // for something currently impossible.
     return message.content
         || message.messageSnapshots?.[0]?.message.content
         || message.embeds?.find(embed => embed.type === "auto_moderation_message")?.rawDescription || "";
@@ -71,7 +68,6 @@ export default definePlugin({
     contextMenus: {
         "message": messageCtxPatch
     },
-    // not used, just here in case some other plugin wants it or w/e
     translate,
 
     renderMessageAccessory: props =>

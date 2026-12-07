@@ -48,8 +48,6 @@ if (!IS_VANILLA && !IS_EXTENSION) {
                 return net.fetch(pathToFileURL(safeUrl).toString());
             }
 
-            // Source Maps! Maybe there's a better way but since the renderer is executed
-            // from a string I don't think any other form of sourcemaps would work
 
             switch (url) {
                 case "renderer.js.map":
@@ -82,8 +80,6 @@ if (!IS_VANILLA && !IS_EXTENSION) {
                 return net.fetch(pathToFileURL(safeUrl).toString());
             }
 
-            // Source Maps! Maybe there's a better way but since the renderer is executed
-            // from a string I don't think any other form of sourcemaps would work
 
             switch (url) {
                 case "renderer.js.map":

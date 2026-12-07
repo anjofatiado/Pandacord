@@ -58,25 +58,21 @@ async function syncSettings() {
   const hasCloudAuth = await dsGet("Vencord_cloudSecret");
   if (!hasCloudAuth) {
     if (Settings.cloud.authenticated) {
-      // User switched to an account that isn't connected to cloud
       showNotification({
         title: "Cloud Settings",
         body: "Cloud sync was disabled because this account isn't connected to the cloud App. You can enable it again by connecting this account in Cloud Settings. (note: it will store your preferences separately)",
         color: "var(--yellow-360)",
         onClick: () => SettingsRouter.openUserSettings("equicord_cloud_panel"),
       });
-      // Disable cloud sync globally
       Settings.cloud.authenticated = false;
     }
     return;
   }
 
-  // pre-check for local shared settings
   if (
     Settings.cloud.authenticated &&
-    !hasCloudAuth // this has been enabled due to local settings share or some other bug
+    !hasCloudAuth
   ) {
-    // show a notification letting them know and tell them how to fix it
     showNotification({
       title: "Cloud Integrations",
       body:
@@ -90,18 +86,13 @@ async function syncSettings() {
   }
 
   if (
-    Settings.cloud.settingsSync && // if it's enabled
-    Settings.cloud.authenticated && // if cloud integrations are enabled
-    getCloudSyncDirection() !== "manual" // if we're not in manual mode
+    Settings.cloud.settingsSync &&
+    Settings.cloud.authenticated &&
+    getCloudSyncDirection() !== "manual"
   ) {
     if (areLocalSettingsDirty() && shouldCloudSync("push")) {
       await putCloudSettings();
     } else if (shouldCloudSync("pull") && (await getCloudSettings(false))) {
-      // if we synchronized something (false means no sync)
-      // we show a notification here instead of allowing getCloudSettings() to show one to declutter the amount of
-      // potential notifications that might occur. getCloudSettings() will always send a notification regardless if
-      // there was an error to notify the user, but besides that we only want to show one notification instead of all
-      // of the possible ones it has (such as when your settings are newer).
       showNotification({
         title: "Cloud Settings",
         body: "Your settings have been updated! Click here to restart to fully apply changes!",
@@ -163,8 +154,7 @@ async function init() {
     setUpdateAvailableHandler(showUpdateNotice);
     runUpdateCheck();
 
-    // Periodic checks also detect releases published while Discord stays open.
-    setInterval(runUpdateCheck, 1000 * 60 * 5); // 5 minutes
+    setInterval(runUpdateCheck, 1000 * 60 * 5);
   }
 
   if (IS_DEV) {

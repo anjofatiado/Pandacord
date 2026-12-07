@@ -34,7 +34,6 @@ import type { Command, FluxEvents } from "@vencord/discord-types";
 import type { ReactNode } from "react";
 import type { LiteralUnion } from "type-fest";
 
-// exists to export default definePlugin({...})
 export default function definePlugin<P extends PluginDef>(p: P & Record<PropertyKey, any>) {
     return p as typeof p & Plugin;
 }
@@ -76,9 +75,7 @@ export type PluginTag = typeof PluginTags[number];
 export type ReplaceFn = (match: string, ...groups: string[]) => string;
 
 export interface PatchReplacement {
-    /** The match for the patch replacement. If you use a string it will be implicitly converted to a RegExp */
     match: string | RegExp;
-    /** The replacement string or function which returns the string for the patch replacement */
     replace: string | ReplaceFn;
     /** Do not warn if this replacement did no changes */
     noWarn?: boolean;
@@ -87,32 +84,24 @@ export interface PatchReplacement {
      * This is ran before patches are registered, so if this returns false, the patch will never be registered.
      */
     predicate?(): boolean;
-    /** The minimum build number for this patch to be applied */
     fromBuild?: number;
-    /** The maximum build number for this patch to be applied */
     toBuild?: number;
 }
 
 export interface Patch {
     plugin: string;
-    /** A string or RegExp which is only include/matched in the module code you wish to patch. Prefer only using a RegExp if a simple string test is not enough */
     find: string | RegExp;
-    /** The replacement(s) for the module being patched */
     replacement: PatchReplacement | PatchReplacement[];
-    /** Whether this patch should apply to multiple modules */
     all?: boolean;
     /** Do not warn if this patch did no changes */
     noWarn?: boolean;
-    /** Only apply this set of replacements if all of them succeed. Use this if your replacements depend on each other */
     group?: boolean;
     /**
      * A function which returns whether this patch replacement should be applied.
      * This is ran before patches are registered, so if this returns false, the patch will never be registered.
      */
     predicate?(): boolean;
-    /** The minimum build number for this patch to be applied */
     fromBuild?: number;
-    /** The maximum build number for this patch to be applied */
     toBuild?: number;
 }
 
@@ -132,83 +121,28 @@ export type IconProps = { height?: number | string; width?: number | string; cla
 export interface PluginDef {
     name: string;
     description: string;
-    /** Additional search terms that will bring up your plugin */
     searchTerms?: string[];
     tags?: PluginTag[];
     authors: PluginAuthor[];
     start?(): void;
     stop?(): void;
     patches?: Omit<Patch, "plugin">[];
-    /**
-     * List of commands that your plugin wants to register
-     */
     commands?: Command[];
-    /**
-     * A list of other plugins that your plugin depends on.
-     * These will automatically be enabled and loaded before your plugin
-     * Generally these will be API plugins
-     */
     dependencies?: string[],
-    /**
-     * Whether this plugin is required and forcefully enabled
-     */
     required?: boolean;
-    /**
-     * Whether this plugin should be hidden from the user
-     */
     hidden?: boolean;
-    /**
-     * Whether this plugin should be enabled by default, but can be disabled
-     */
     enabledByDefault?: boolean;
-    /**
-     * Whether enabling or disabling this plugin requires a restart. Defaults to true if the plugin has patches.
-     */
     requiresRestart?: boolean;
-    /**
-     * When to call the start() method
-     * @default StartAt.WebpackReady
-     */
     startAt?: StartAt,
-    /**
-     * Which parts of the plugin can be tested by the reporter. Defaults to all parts
-     */
     reporterTestable?: number;
-    /**
-     * Optionally provide settings that the user can configure in the Plugins tab of settings.
-     */
     settings?: DefinedSettings;
-    /**
-     * Allows you to specify a custom Component that will be rendered in your
-     * plugin's settings page
-     */
     settingsAboutComponent?: React.ComponentType<{}>;
-    /**
-     * Allows you to subscribe to Flux events
-     */
     flux?: Partial<{
         [E in LiteralUnion<FluxEvents, string>]: (event: any) => void | Promise<void>;
     }>;
-    /**
-     * Allows you to manipulate context menus
-     */
     contextMenus?: Record<string, NavContextMenuPatchCallback>;
-    /**
-     * Allows you to add custom actions to the Vencord Toolbox.
-     *
-     * Can either be an object mapping labels to action functions or a Function returning Menu components.
-     * Please note that you can only use Menu components.
-     *
-     * @example
-     * toolboxActions: {
-     *   "Click Me": () => alert("Hi")
-     * }
-     */
     toolboxActions?: Record<string, () => void> | (() => ReactNode);
 
-    /**
-     * Managed style to automatically enable and disable when the plugin is enabled or disabled
-     */
     managedStyle?: string;
 
     userProfileBadge?: ProfileBadge;
@@ -226,9 +160,6 @@ export interface PluginDef {
 
     renderMemberListDecorator?: MemberListDecoratorFactory;
 
-    /*
-    * Custom apis added by Equicord and were placed here for quicker identification rather then mixing them in
-    */
     renderNicknameIcon?: NicknameIconFactory;
     headerBarButton?: HeaderBarButtonData;
     audioProcessor?: AudioProcessor;
@@ -237,18 +168,12 @@ export interface PluginDef {
     chatBarButtonWrapper?: ChatBarButtonWrapperData;
     renderProfileSection?: ProfileSectionData;
 
-    /**
-     * A Vencord plugin that is modified for extra features in Equicord
-     */
     isModified?: boolean;
 }
 
 export const enum StartAt {
-    /** Right away, as soon as Vencord initialised */
     Init = "Init",
-    /** On the DOMContentLoaded event, so once the document is ready */
     DOMContentLoaded = "DOMContentLoaded",
-    /** Once Discord's core webpack modules have finished loading, so as soon as things like react and flux are available */
     WebpackReady = "WebpackReady"
 }
 
@@ -295,55 +220,35 @@ export interface PluginSettingDefCommon extends IsDisabledOrHidden, IsValid<unkn
     displayName?: string;
     placeholder?: string;
     onChange?(newValue: any): void;
-    /**
-     * Whether changing this setting requires a restart
-     */
     restartNeeded?: boolean;
     componentProps?: Record<string, any>;
-    /**
-     * Set this if the setting only works on Browser or Desktop, not both
-     */
     target?: "WEB" | "DESKTOP" | "BOTH";
 }
 
 interface IsDisabledOrHidden<D extends DefinedSettings = DefinedSettings> {
-    /**
-     * Whether this setting should be disabled
-     */
     disabled?: boolean | ((this: D) => boolean);
-    /**
-     * Whether this setting should be hidden from the user
-     */
     hidden?: boolean | ((this: D) => boolean);
 }
 
 interface IsValid<T, D extends DefinedSettings = DefinedSettings> {
-    /**
-     * Whether the value the user provided is valid. Either return a boolean for a generic error message or a string for a custom error message.
-     */
     isValid?(this: D, value: T): boolean | string;
 }
 
 export interface PluginSettingStringDef extends PluginSettingDefCommon {
     type: OptionType.STRING;
     default?: string;
-    /** Whether to use a multiline text area */
     multiline?: boolean;
 }
 export interface PluginSettingNumberDef extends PluginSettingDefCommon {
     type: OptionType.NUMBER;
     default?: number;
-    /** The minimum allowed value (inclusive) */
     min?: number;
-    /** The maximum allowed value (inclusive) */
     max?: number;
 }
 export interface PluginSettingBigIntDef extends PluginSettingDefCommon {
     type: OptionType.BIGINT;
     default?: BigInt;
-    /** The minimum allowed value (inclusive) */
     min?: bigint;
-    /** The maximum allowed value (inclusive) */
     max?: bigint;
 }
 export interface PluginSettingBooleanDef extends PluginSettingDefCommon {
@@ -370,17 +275,8 @@ export interface PluginSettingCustomDef extends PluginSettingDefCommon {
 
 export interface PluginSettingSliderDef extends PluginSettingDefCommon {
     type: OptionType.SLIDER;
-    /**
-     * All the possible values in the slider. Needs at least two values.
-     */
     markers: number[];
-    /**
-     * Default value to use
-     */
     default: number;
-    /**
-     * If false, allow users to select values in-between your markers.
-     */
     stickToMarkers?: boolean;
 }
 
@@ -390,19 +286,11 @@ export interface PluginSettingComponentDef extends Omit<PluginSettingDefCommon, 
     default?: any;
 }
 export interface PluginSettingComponentProps {
-    /**
-     * Run this when the value changes.
-     */
     setValue(newValue: any): void;
-    /**
-     * The options object
-     */
     option: PluginSettingComponentDef;
-    /** Close the plugin settings modal */
     closePluginSettings(): void;
 }
 
-/** Maps a `PluginSettingDef` to its value type */
 type PluginSettingType<O extends PluginSettingDef> = O extends PluginSettingStringDef ? string :
     O extends PluginSettingNumberDef ? number :
     O extends PluginSettingBigIntDef ? BigInt :
@@ -421,28 +309,15 @@ type SettingsStore<D extends SettingsDefinition> = {
     [K in keyof D]: PluginSettingType<D[K]> | PluginSettingDefaultType<D[K]>;
 };
 
-/** An instance of defined plugin settings */
 export interface DefinedSettings<
     Def extends SettingsDefinition = SettingsDefinition,
     PrivateSettings extends object = {}
 > {
-    /** Definitions of each setting */
     def: Def;
-    /** Reactive Read/Write settings store - This is a Proxy, use .plain for a plain object */
     store: SettingsStore<Def> & PrivateSettings;
-    /** Pure Read-only settings object */
     plain: SettingsStore<Def> & PrivateSettings;
-    /**
-     * React hook for getting the settings for this plugin
-     * @param filter optional filter to avoid rerenders for irrelevant settings
-     */
     use<F extends Extract<keyof Def | keyof PrivateSettings, string>>(filter?: F[]): Pick<SettingsStore<Def> & PrivateSettings, F>;
-    /**
-     * Name of the plugin these settings belong to,
-     * will be an empty string until plugin is initialized
-     */
     pluginName: string;
-    /** Extend this Settings object type with more properties, useful for non-user-facing settings */
     withPrivateSettings<T extends object>(): DefinedSettings<Def, T>;
 }
 

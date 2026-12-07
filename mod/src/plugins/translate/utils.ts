@@ -144,7 +144,6 @@ async function deeplTranslate(text: string, sourceLang: string, targetLang: stri
         return fallbackToGoogle(text, sourceLang, targetLang);
     }
 
-    // CORS jumpscare
     const { status, data } = await Native.makeDeeplTranslateRequest(
         settings.store.service === "deepl-pro",
         settings.store.deeplApiKey,

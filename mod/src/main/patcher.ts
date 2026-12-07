@@ -26,16 +26,11 @@ import { IS_VANILLA } from "./utils/constants";
 
 console.log("[ByaFlux] Starting up...");
 
-// Our injector file at app/index.js
 const injectorPath = require.main!.filename;
 
-// The original app.asar
 const asarPath = join(dirname(injectorPath), "..", "_app.asar");
 
-// The original app.asar. If it is missing or corrupt (e.g. a previous
-// patch was interrupted), requiring it throws an uncaught exception in
 // the main process and Discord never opens — a silent crash with no
-// explanation. Fail loudly instead, with a message the user can act on.
 let discordPkg: { main?: string };
 try {
     discordPkg = require(join(asarPath, "package.json"));
@@ -63,10 +58,6 @@ if (!IS_VANILLA) {
 
     patchTrayMenu();
 
-    /*
-     * re-apply the patch when discord ships a new host version. skipped
-     * on vesktop and equibop because they manage their own updates.
-     */
     if (!IS_VESKTOP && !IS_EQUIBOP) {
         try {
             require("./hostUpdateHook").installHostUpdateHook();
@@ -75,7 +66,6 @@ if (!IS_VANILLA) {
         }
     }
 
-    // Repatch after host updates on Windows and Linux
     if (process.platform === "win32" || process.platform === "linux") {
         require("./persistAfterDiscordUpdates");
     }
@@ -148,18 +138,13 @@ if (!IS_VANILLA) {
             super(options);
 
             if (disableMinSize) {
-                // Disable the Electron call entirely so that Discord can't dynamically change the size
                 this.setMinimumSize = (_width: number, _height: number) => { };
             }
         }
     }
     Object.assign(BrowserWindow, electron.BrowserWindow);
-    // esbuild may rename our BrowserWindow, which leads to it being excluded
-    // from getFocusedWindow(), so this is necessary
-    // https://github.com/discord/electron/blob/13-x-y/lib/browser/api/browser-window.ts#L60-L62
     Object.defineProperty(BrowserWindow, "name", { value: "BrowserWindow", configurable: true });
 
-    // Replace electrons exports with our custom BrowserWindow
     const electronPath = require.resolve("electron");
     delete require.cache[electronPath]!.exports;
     require.cache[electronPath]!.exports = {
@@ -167,7 +152,6 @@ if (!IS_VANILLA) {
         BrowserWindow
     };
 
-    // Patch appSettings to force enable devtools
     onceDefined(global, "appSettings", s => {
         s.set("DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING", true);
     });

@@ -54,12 +54,6 @@ declare global {
     export var appSettings: {
         set(setting: string, v: any): void;
     };
-    /**
-     * Only available when running in Electron, undefined on web.
-     * Thus, avoid using this or only use it inside an {@link IS_WEB} guard.
-     *
-     * If you really must use it, mark your plugin as Desktop App only by naming it Foo.desktop.ts(x)
-     */
     export var DiscordNative: any;
     export var Vesktop: any;
     export var Equibop: any;
