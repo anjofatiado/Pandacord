@@ -75,24 +75,27 @@ class StepRunner(
             .also { it.mkdirs() }
 
     /**
-     * Where version specific downloads are persisted
+     * Where version specific downloads are persisted.
+     * Created up front: the system DownloadManager and File.copyTo do not
+     * create missing parent directories, so a fresh install would fail the
+     * very first download with a file error otherwise.
      */
-    private val discordCacheDir = cacheDir.resolve(discordVersion.toVersionCode())
+    private val discordCacheDir = cacheDir.resolve(discordVersion.toVersionCode()).also { it.mkdirs() }
 
     /**
      * Working directory where apks are directly modified (i.e. replacing the app icon)
      */
-    private val patchedDir = discordCacheDir.resolve("patched").also { it.deleteRecursively() }
+    private val patchedDir = discordCacheDir.resolve("patched").also { it.deleteRecursively(); it.mkdirs() }
 
     /**
      * Where apks are moved to once signed
      */
-    private val signedDir = discordCacheDir.resolve("signed").also { it.deleteRecursively() }
+    private val signedDir = discordCacheDir.resolve("signed").also { it.deleteRecursively(); it.mkdirs() }
 
     /**
      * Output directory for LSPatch
      */
-    private val lspatchedDir = patchedDir.resolve("lspatched").also { it.deleteRecursively() }
+    private val lspatchedDir = patchedDir.resolve("lspatched").also { it.deleteRecursively(); it.mkdirs() }
 
     var currentStep by mutableStateOf<Step?>(null)
         private set
