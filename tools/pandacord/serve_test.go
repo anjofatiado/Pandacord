@@ -13,7 +13,6 @@ import (
 	"time"
 )
 
-// newTestServer builds a Server backed by the fixture GitHub API.
 func newTestServer(t *testing.T) *Server {
 	t.Helper()
 	api, _ := fixtureServer(t)
@@ -37,7 +36,6 @@ func TestHealthEndpoint(t *testing.T) {
 		t.Errorf("body = %v, esperado {ok: true}", body)
 	}
 
-	// POST não é permitido no health.
 	req = httptest.NewRequest(http.MethodPost, "/api/health", nil)
 	rec = httptest.NewRecorder()
 	server.Handler().ServeHTTP(rec, req)
@@ -78,7 +76,6 @@ func TestLatestReleaseEndpoint(t *testing.T) {
 		}
 	}
 
-	// A segunda chamada usa o cache e devolve o mesmo conteúdo.
 	req = httptest.NewRequest(http.MethodGet, "/api/releases/latest", nil)
 	rec2 := httptest.NewRecorder()
 	server.Handler().ServeHTTP(rec2, req)
@@ -103,7 +100,6 @@ func TestListReleasesEndpoint(t *testing.T) {
 		t.Errorf("list = %+v", list)
 	}
 
-	// limit inválido: 400.
 	req = httptest.NewRequest(http.MethodGet, "/api/releases?limit=0", nil)
 	rec = httptest.NewRecorder()
 	server.Handler().ServeHTTP(rec, req)
@@ -117,7 +113,6 @@ func TestListReleasesEndpoint(t *testing.T) {
 		t.Errorf("limit=abc = %d, esperado 400", rec.Code)
 	}
 
-	// Sem limit: usa o padrão (5) e devolve a lista.
 	req = httptest.NewRequest(http.MethodGet, "/api/releases", nil)
 	rec = httptest.NewRecorder()
 	server.Handler().ServeHTTP(rec, req)
@@ -137,7 +132,6 @@ func TestDownloadEndpoint(t *testing.T) {
 	server := newTestServer(t)
 	handler := server.Handler()
 
-	// Plataforma conhecida: redirect 302 para o GitHub.
 	req := httptest.NewRequest(http.MethodGet, "/api/download/windows", nil)
 	req.RemoteAddr = "127.0.0.1:1234"
 	rec := httptest.NewRecorder()
@@ -150,7 +144,6 @@ func TestDownloadEndpoint(t *testing.T) {
 		t.Errorf("Location = %q, esperado link do instalador", location)
 	}
 
-	// Plataforma desconhecida: 404.
 	req = httptest.NewRequest(http.MethodGet, "/api/download/amiga", nil)
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -158,7 +151,6 @@ func TestDownloadEndpoint(t *testing.T) {
 		t.Errorf("plataforma desconhecida = %d, esperado 404", rec.Code)
 	}
 
-	// Sem plataforma: 400.
 	req = httptest.NewRequest(http.MethodGet, "/api/download/", nil)
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -166,7 +158,6 @@ func TestDownloadEndpoint(t *testing.T) {
 		t.Errorf("/api/download/ vazio = %d, esperado 400", rec.Code)
 	}
 
-	// Plataforma conhecida mas sem asset na release: 404.
 	req = httptest.NewRequest(http.MethodGet, "/api/download/asar", nil)
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -199,7 +190,6 @@ func TestStatsEndpoint(t *testing.T) {
 	server := newTestServer(t)
 	handler := server.Handler()
 
-	// Estado inicial: zero downloads.
 	req := httptest.NewRequest(http.MethodGet, "/api/stats", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -211,7 +201,6 @@ func TestStatsEndpoint(t *testing.T) {
 		t.Errorf("downloads inicial = %v, esperado 0", stats["downloads"])
 	}
 
-	// Um download e um install depois, os contadores sobem.
 	req = httptest.NewRequest(http.MethodGet, "/api/download/android", nil)
 	req.RemoteAddr = "127.0.0.1:1"
 	handler.ServeHTTP(httptest.NewRecorder(), req)
@@ -242,7 +231,6 @@ func TestStatsEndpoint(t *testing.T) {
 		t.Errorf("byPlatform = %v, esperado android: 1", stats["byPlatform"])
 	}
 
-	// GET não é permitido nos endpoints de evento do cliente.
 	req = httptest.NewRequest(http.MethodGet, "/api/client/install", nil)
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
@@ -273,8 +261,6 @@ func TestIndexEndpoint(t *testing.T) {
 }
 
 func TestServerStaleCache(t *testing.T) {
-	// O servidor busca a release uma vez; se o GitHub cair depois, o
-	// cache ainda serve a última release conhecida.
 	api, _ := fixtureServer(t)
 	client := NewGitHubClient(api.URL, "")
 	server := NewServer(client, "anjofatiado/Pandacord")
@@ -282,9 +268,7 @@ func TestServerStaleCache(t *testing.T) {
 	if _, err := server.latestRelease(context.Background()); err != nil {
 		t.Fatalf("primeira busca: %v", err)
 	}
-	// Aponta o cliente para um endereço que não responde.
 	client.BaseURL = "http://127.0.0.1:1"
-	// Força o cache a expirar, mas dentro da janela de stale (24h).
 	server.mu.Lock()
 	server.cachedAt = time.Now().Add(-11 * time.Minute)
 	server.mu.Unlock()
@@ -312,7 +296,6 @@ func TestClientIP(t *testing.T) {
 
 func TestServerRunInvalidAddr(t *testing.T) {
 	server := newTestServer(t)
-	// Endereço inválido: Run deve falhar rápido, sem travar o teste.
 	errCh := make(chan error, 1)
 	go func() {
 		errCh <- server.Run("256.256.256.256:1")
@@ -340,8 +323,6 @@ func TestDownloadEndpointHEAD(t *testing.T) {
 	}
 }
 
-// TestServeEndToEnd sobe o servidor de verdade numa porta efêmera e faz
-// uma requisição HTTP real contra ele.
 func TestServeEndToEnd(t *testing.T) {
 	server := newTestServer(t)
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -359,7 +340,7 @@ func TestServeEndToEnd(t *testing.T) {
 	}()
 
 	url := fmt.Sprintf("http://%s/api/health", listener.Addr().String())
-	resp, err := http.Get(url) //nolint:gosec // teste local
+	resp, err := http.Get(url)
 	if err != nil {
 		t.Fatalf("GET %s: %v", url, err)
 	}

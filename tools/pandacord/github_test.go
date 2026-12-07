@@ -11,7 +11,6 @@ import (
 	"time"
 )
 
-// releaseFixture is a realistic GitHub release payload used by the tests.
 const releaseFixture = `{
   "tag_name": "v0.1.0",
   "name": "Pandacord v0.1.0",
@@ -29,8 +28,6 @@ const releaseFixture = `{
   ]
 }`
 
-// fixtureServer returns a test server that mimics the GitHub releases
-// API using releaseFixture, and records the requests it receives.
 func fixtureServer(t *testing.T) (*httptest.Server, *[]string) {
 	t.Helper()
 	var seen []string

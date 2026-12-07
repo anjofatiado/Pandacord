@@ -13,31 +13,14 @@ import (
 	"time"
 )
 
-// releaseCacheTTL is how long a fetched release is served without
-// contacting GitHub again.
 const releaseCacheTTL = 10 * time.Minute
 
-// releaseCacheStale is how long a cached release may be served when
-// GitHub cannot be reached.
 const releaseCacheStale = 24 * time.Hour
 
-// downloadRateLimit is the maximum number of /api/download requests per
-// client IP per minute.
 const downloadRateLimit = 60
 
-// rateWindow is the length of one rate limit window.
 const rateWindow = time.Minute
 
-// Server is the local Pandacord API server. It mirrors the website API
-// (web/src/server.ts) using only the standard library:
-//
-//	GET  /api/health             {"ok": true}
-//	GET  /api/releases/latest    latest release with platform assets
-//	GET  /api/download/<platform>  302 redirect to the GitHub asset
-//	GET  /api/stats              download/install counters
-//	POST /api/client/install     count one install
-//	POST /api/client/open        count one open
-//	GET  /                       small index page
 type Server struct {
 	client *GitHubClient
 	repo   string
@@ -51,8 +34,6 @@ type Server struct {
 	rate   map[string]*rateEntry
 }
 
-// serverStats counts what the website counts: downloads per platform,
-// installs and opens reported by the client, and when counting started.
 type serverStats struct {
 	Downloads  map[string]int `json:"downloads"`
 	Installs   int            `json:"installs"`
@@ -61,13 +42,11 @@ type serverStats struct {
 	TotalBytes int64          `json:"total_bytes"`
 }
 
-// rateEntry tracks requests from one IP inside the current window.
 type rateEntry struct {
 	count       int
 	windowStart time.Time
 }
 
-// NewServer builds a server for repo using client to fetch releases.
 func NewServer(client *GitHubClient, repo string) *Server {
 	return &Server{
 		client: client,
@@ -80,9 +59,6 @@ func NewServer(client *GitHubClient, repo string) *Server {
 	}
 }
 
-// Run starts listening on addr and blocks until the server stops or
-// fails. It installs sensible timeouts so slow clients cannot hold
-// connections forever.
 func (s *Server) Run(addr string) error {
 	httpServer := &http.Server{
 		Addr:         addr,
@@ -94,7 +70,6 @@ func (s *Server) Run(addr string) error {
 	return httpServer.ListenAndServe()
 }
 
-// Handler returns the HTTP handler with all routes registered.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", s.handleHealth)
@@ -108,19 +83,16 @@ func (s *Server) Handler() http.Handler {
 	return mux
 }
 
-// writeJSON writes v as JSON with the given status code.
 func writeJSONResponse(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// writeError writes a JSON error object with the given status code.
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSONResponse(w, status, map[string]string{"error": message})
 }
 
-// handleHealth answers liveness checks.
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "método não permitido")
@@ -129,9 +101,6 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSONResponse(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-// latestRelease returns the cached latest release when fresh, fetches a
-// new one when the cache expired, and falls back to a stale cached copy
-// when GitHub is unreachable.
 func (s *Server) latestRelease(ctx context.Context) (*Release, error) {
 	s.mu.Lock()
 	cached := s.cache
@@ -157,8 +126,6 @@ func (s *Server) latestRelease(ctx context.Context) (*Release, error) {
 	return rel, nil
 }
 
-// releaseInfo is the JSON shape of /api/releases/latest, matching the
-// website API.
 type releaseInfo struct {
 	Repository  string         `json:"repository"`
 	Tag         string         `json:"tag"`
@@ -170,7 +137,6 @@ type releaseInfo struct {
 	Assets      []releaseAsset `json:"assets"`
 }
 
-// releaseAsset is one downloadable asset in the latest release payload.
 type releaseAsset struct {
 	Platform string `json:"platform"`
 	Label    string `json:"label"`
@@ -179,7 +145,6 @@ type releaseAsset struct {
 	Download string `json:"download"`
 }
 
-// handleLatestRelease serves the latest release with its platform assets.
 func (s *Server) handleLatestRelease(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "método não permitido")
@@ -217,8 +182,6 @@ func (s *Server) handleLatestRelease(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleListReleases serves the most recent releases, newest first.
-// The ?limit= query parameter caps the result (default 5, max 100).
 func (s *Server) handleListReleases(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "método não permitido")
@@ -269,9 +232,6 @@ func (s *Server) handleListReleases(w http.ResponseWriter, r *http.Request) {
 	writeJSONResponse(w, http.StatusOK, out)
 }
 
-// handleDownload redirects to the GitHub download URL of the asset for
-// the requested platform, counting the download first. It enforces a
-// per-IP rate limit of 60 requests per minute, like the website.
 func (s *Server) handleDownload(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		writeError(w, http.StatusMethodNotAllowed, "método não permitido")
@@ -315,8 +275,6 @@ func (s *Server) handleDownload(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusFound)
 }
 
-// allowDownload implements the fixed-window rate limit. It returns false
-// when the IP already used its quota in the current window.
 func (s *Server) allowDownload(ip string) bool {
 	now := time.Now()
 	s.rateMu.Lock()
@@ -333,8 +291,6 @@ func (s *Server) allowDownload(ip string) bool {
 	return true
 }
 
-// clientIP returns the remote address of a request, preferring
-// X-Forwarded-For when the server sits behind a proxy.
 func clientIP(r *http.Request) string {
 	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
 		if ip, _, found := strings.Cut(forwarded, ","); found {
@@ -349,7 +305,6 @@ func clientIP(r *http.Request) string {
 	return host
 }
 
-// handleStats serves the download and install counters.
 func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "método não permitido")
@@ -374,8 +329,6 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleClientEvent returns a handler that counts one install or open
-// event reported by the Pandacord client, like the website does.
 func (s *Server) handleClientEvent(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -394,7 +347,6 @@ func (s *Server) handleClientEvent(kind string) http.HandlerFunc {
 	}
 }
 
-// handleIndex serves a tiny landing page pointing at the API routes.
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		writeError(w, http.StatusNotFound, "rota não encontrada")

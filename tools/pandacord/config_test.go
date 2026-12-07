@@ -6,7 +6,6 @@ import (
 	"testing"
 )
 
-// isolatedConfig points PANDACORD_CONFIG at a temp file for the test.
 func isolatedConfig(t *testing.T) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config.json")

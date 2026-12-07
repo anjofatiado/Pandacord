@@ -5,23 +5,19 @@ import (
 )
 
 func TestParseSemVerEdgeCases(t *testing.T) {
-	// Pre-release numérico com zero à esquerda é inválido.
 	if _, err := ParseSemVer("1.0.0-01"); err == nil {
 		t.Error("1.0.0-01 deveria falhar")
 	}
-	// Build metadata não afeta a comparação.
 	a, _ := ParseSemVer("1.0.0+20130313144700")
 	b, _ := ParseSemVer("1.0.0+exp.sha.5114f85")
 	if !a.Equal(b) {
 		t.Error("build metadata não deveria afetar a igualdade")
 	}
-	// Pre-release 1.0.0-0.3.7 < 1.0.0-0.3.7.1 e < 1.0.0.
 	c, _ := ParseSemVer("1.0.0-0.3.7")
 	d, _ := ParseSemVer("1.0.0-0.3.7.1")
 	if !c.LessThan(d) || !d.LessThan(SemVer{Major: 1}) {
 		t.Error("ordenação de pre-release com números falhou")
 	}
-	// Tag com prefixo longo.
 	v, err := ParseTagVersion("pandacord-v2.3.4-rc.2")
 	if err != nil || v.String() != "2.3.4-rc.2" {
 		t.Errorf("ParseTagVersion = %v, %v", v, err)

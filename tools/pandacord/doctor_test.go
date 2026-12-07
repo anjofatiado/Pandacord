@@ -29,7 +29,6 @@ func TestCheckDownloadDir(t *testing.T) {
 func TestCheckDownloadDirInvalid(t *testing.T) {
 	t.Setenv("PANDACORD_CONFIG", filepath.Join(t.TempDir(), "config.json"))
 	cfg := &Config{DownloadDir: filepath.Join(t.TempDir(), "arquivo")}
-	// Cria um arquivo onde deveria ser um diretório.
 	if err := os.WriteFile(cfg.DownloadDir, []byte("x"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
@@ -44,8 +43,6 @@ func TestCheckDownloadDirInvalid(t *testing.T) {
 
 func TestCheckDiskSpace(t *testing.T) {
 	check := checkDiskSpace(t.TempDir())
-	// O sandbox pode ter pouco espaço livre; o que importa é que o
-	// check responda com um status válido e detalhe o espaço.
 	if check.Status != StatusOK && check.Status != StatusWarn && check.Status != StatusFail {
 		t.Errorf("status inválido: %v", check.Status)
 	}
@@ -70,7 +67,6 @@ func TestCheckOperatingSystem(t *testing.T) {
 }
 
 func TestFindDiscordInstallsNone(t *testing.T) {
-	// Um home vazio não tem Discord em lugar nenhum.
 	home := t.TempDir()
 	if installs := FindDiscordInstalls(home); len(installs) != 0 {
 		t.Errorf("FindDiscordInstalls devolveu %d instalações num home vazio", len(installs))
@@ -88,7 +84,6 @@ func TestFindDiscordInstallsFake(t *testing.T) {
 	if err := os.MkdirAll(resources, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
-	// Um app.asar falso contendo o marcador "pandacord".
 	asar := make([]byte, 1024)
 	copy(asar, "header do asar... pandacord ... resto")
 	if err := os.WriteFile(filepath.Join(resources, "app.asar"), asar, 0o644); err != nil {
@@ -107,7 +102,6 @@ func TestFindDiscordInstallsFake(t *testing.T) {
 		t.Errorf("AsarSize = %d, esperado %d", install.AsarSize, len(asar))
 	}
 
-	// Sem o marcador, PandacordPatched deve ser false.
 	plain := filepath.Join(home, ".config", "discordcanary", "resources", "app.asar")
 	if err := os.MkdirAll(filepath.Dir(plain), 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
@@ -151,21 +145,17 @@ func TestDoctorReport(t *testing.T) {
 }
 
 func TestDoctorReportOffline(t *testing.T) {
-	// Cliente apontando para um servidor que sempre falha: os checks de
-	// rede devem falhar com elegância, sem travar o doctor.
 	client := NewGitHubClient("http://127.0.0.1:1", "")
 	report := RunDoctor(context.Background(), client, "anjofatiado/Pandacord")
 	if !report.HasFailures() {
 		t.Error("sem rede, o relatório deveria ter falhas")
 	}
-	// Os checks locais (SO e disco) continuam presentes.
 	if report.CountByStatus(StatusFail) < 1 {
 		t.Error("esperava ao menos uma falha")
 	}
 }
 
 func TestCheckMobileBundleURL(t *testing.T) {
-	// Servidor que responde 200 com tamanho conhecido.
 	okServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "519084")
 		w.WriteHeader(http.StatusOK)
@@ -179,7 +169,6 @@ func TestCheckMobileBundleURL(t *testing.T) {
 		t.Errorf("detalhe deveria mencionar o tamanho: %q", check.Detail)
 	}
 
-	// Servidor que responde 404.
 	missingServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
@@ -189,7 +178,6 @@ func TestCheckMobileBundleURL(t *testing.T) {
 		t.Errorf("bundle ausente deveria ser aviso: %+v", check)
 	}
 
-	// URL inválida.
 	check = checkMobileBundleURL(context.Background(), "://url-invalida")
 	if check.Status != StatusWarn {
 		t.Errorf("URL inválida deveria ser aviso: %+v", check)

@@ -11,9 +11,6 @@ import (
 	"testing"
 )
 
-// downloadFixtureServer returns a test server that mimics the GitHub API
-// for releases and also serves the asset bytes, so the CLI can be tested
-// end to end without network.
 func downloadFixtureServer(t *testing.T, assetBody []byte) *httptest.Server {
 	t.Helper()
 	sum := SHA256Bytes(assetBody)
@@ -77,7 +74,6 @@ func downloadFixtureServer(t *testing.T, assetBody []byte) *httptest.Server {
 	return server
 }
 
-// pointCLIAt configures the environment so run() talks to server.
 func pointCLIAt(t *testing.T, server *httptest.Server) {
 	t.Helper()
 	t.Setenv("PANDACORD_GITHUB_API", server.URL)
@@ -204,7 +200,6 @@ func TestRunUpdateCheckIntegration(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 	var out, errOut bytes.Buffer
-	// Há atualização disponível: o comando devolve o código 3.
 	if code := run([]string{"update", "check", "--file", versionFile}, &out, &errOut); code != 3 {
 		t.Errorf("run(update check) = %d, esperado 3; saída: %q, stderr: %q", code, out.String(), errOut.String())
 	}

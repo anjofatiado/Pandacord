@@ -7,8 +7,6 @@ import (
 	"unsafe"
 )
 
-// freeDiskSpaceBytes returns the free bytes available to the current user
-// on the volume holding path, using GetDiskFreeSpaceExW from kernel32.
 func freeDiskSpaceBytes(path string) (uint64, error) {
 	kernel32 := syscall.NewLazyDLL("kernel32.dll")
 	proc := kernel32.NewProc("GetDiskFreeSpaceExW")

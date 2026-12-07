@@ -8,26 +8,14 @@ import (
 	"strings"
 )
 
-// Config holds the persistent user preferences of the pandacord CLI.
-// It is stored as JSON in ~/.config/pandacord/config.json (or in the
-// file named by PANDACORD_CONFIG).
-//
 // The config deliberately never stores credentials: GITHUB_TOKEN stays
 // an environment variable so it never ends up in a plain text file.
 type Config struct {
-	// Repository overrides the default GitHub repository, for example
-	// when pointing the tool at a fork.
 	Repository string `json:"repository,omitempty"`
-	// DownloadDir is the default directory for `pandacord download`
-	// when --out is not given.
 	DownloadDir string `json:"download_dir,omitempty"`
-	// DefaultPlatform is the platform `pandacord download` uses when
-	// no asset argument is given.
 	DefaultPlatform string `json:"default_platform,omitempty"`
 }
 
-// configFileCandidates returns the paths tried for the config file, in
-// order. PANDACORD_CONFIG wins over the default location.
 func configFileCandidates() []string {
 	if envPath := strings.TrimSpace(os.Getenv("PANDACORD_CONFIG")); envPath != "" {
 		return []string{envPath}
@@ -39,8 +27,6 @@ func configFileCandidates() []string {
 	return []string{filepath.Join(home, ".config", "pandacord", "config.json")}
 }
 
-// ConfigPath returns the path of the config file that would be used, or
-// "" when no location can be determined.
 func ConfigPath() string {
 	candidates := configFileCandidates()
 	if len(candidates) == 0 {
@@ -49,8 +35,6 @@ func ConfigPath() string {
 	return candidates[0]
 }
 
-// LoadConfig reads the config file. A missing file is not an error: it
-// yields an empty Config. A malformed file is an error.
 func LoadConfig() (*Config, error) {
 	path := ConfigPath()
 	if path == "" {
@@ -73,9 +57,6 @@ func LoadConfig() (*Config, error) {
 	return &cfg, nil
 }
 
-// Save writes the config to disk, creating the parent directory when
-// needed. The file is created with 0600 permissions because it may one
-// day hold sensitive preferences.
 func (c *Config) Save() error {
 	path := ConfigPath()
 	if path == "" {
@@ -95,8 +76,6 @@ func (c *Config) Save() error {
 	return nil
 }
 
-// EffectiveRepository returns the repository to use: the environment
-// variable wins, then the config file, then the built-in default.
 func (c *Config) EffectiveRepository() string {
 	if repo := strings.TrimSpace(os.Getenv("PANDACORD_REPOSITORY")); repo != "" {
 		return repo
@@ -107,8 +86,6 @@ func (c *Config) EffectiveRepository() string {
 	return defaultRepository
 }
 
-// EffectiveDownloadDir returns the default download directory: the
-// config value wins, otherwise the current directory.
 func (c *Config) EffectiveDownloadDir() string {
 	if strings.TrimSpace(c.DownloadDir) != "" {
 		return c.DownloadDir
@@ -116,7 +93,6 @@ func (c *Config) EffectiveDownloadDir() string {
 	return "."
 }
 
-// Set assigns one known key. It returns false when the key is unknown.
 func (c *Config) Set(key, value string) bool {
 	switch strings.ToLower(strings.TrimSpace(key)) {
 	case "repository":
@@ -134,7 +110,6 @@ func (c *Config) Set(key, value string) bool {
 	return true
 }
 
-// Get returns the value of one known key, and false when unknown.
 func (c *Config) Get(key string) (string, bool) {
 	switch strings.ToLower(strings.TrimSpace(key)) {
 	case "repository":
@@ -148,7 +123,6 @@ func (c *Config) Get(key string) (string, bool) {
 	}
 }
 
-// configKeys lists the keys accepted by `pandacord config set/get`.
 func configKeys() []string {
 	return []string{"repository", "download_dir", "default_platform"}
 }

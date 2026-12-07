@@ -12,8 +12,6 @@ import (
 	"testing"
 )
 
-// releaseForDownload builds a release with one downloadable asset served
-// by server.
 func releaseForDownload(serverURL string, body []byte, sum string) *Release {
 	rel := &Release{
 		TagName: "v0.1.0",
@@ -81,7 +79,6 @@ func TestResolveAssetErrors(t *testing.T) {
 	if _, err := ResolveAsset(rel, "asar"); err == nil {
 		t.Error("plataforma sem asset na release deveria falhar")
 	}
-	// "installer" casa com dois assets: ambíguo.
 	if _, err := ResolveAsset(rel, "installer"); err == nil {
 		t.Error("query ambígua deveria falhar")
 	} else if !strings.Contains(err.Error(), "ambíguo") {
@@ -121,7 +118,6 @@ func TestSHA256Helpers(t *testing.T) {
 		t.Errorf("SHA256Reader = %q, %v; esperado %q", readerSum, err, got)
 	}
 
-	// SHA256File com arquivo real.
 	dir := t.TempDir()
 	path := filepath.Join(dir, "arquivo.bin")
 	if err := os.WriteFile(path, data, 0o644); err != nil {
@@ -187,7 +183,6 @@ func TestDownloadAssetChecksumMismatch(t *testing.T) {
 		_, _ = w.Write(body)
 	})
 	mux.HandleFunc("/SHA256SUMS.txt", func(w http.ResponseWriter, r *http.Request) {
-		// Checksum de outro conteúdo: vai divergir.
 		fmt.Fprintf(w, "%s  PandacordInstaller.exe\n", SHA256Bytes([]byte("outro conteúdo")))
 	})
 	server := httptest.NewServer(mux)
@@ -241,7 +236,6 @@ func TestProgressBar(t *testing.T) {
 	if bar.Speed() <= 0 {
 		t.Error("Speed() deveria ser maior que zero após escrever")
 	}
-	// Finish é idempotente.
 	bar.Finish()
 }
 

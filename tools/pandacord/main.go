@@ -1,22 +1,3 @@
-// Command pandacord is the official Pandacord command line tool.
-//
-// It helps users check for Pandacord releases, download release assets
-// with checksum verification, inspect their local environment and run a
-// small local HTTP server that mirrors the Pandacord website API.
-//
-// Usage:
-//
-//	pandacord version            print version information
-//	pandacord releases           list GitHub releases
-//	pandacord download <asset>   download an asset from the latest release
-//	pandacord update check       compare the installed version with latest
-//	pandacord doctor             check the local environment
-//	pandacord serve              run the local API server
-//	pandacord help               print this help
-//
-// The tool only uses the Go standard library, so it builds offline:
-//
-//	go build -o pandacord .
 package main
 
 import (
@@ -29,31 +10,20 @@ import (
 	"time"
 )
 
-// exitCodeOK is returned by run when the command succeeds.
 const exitCodeOK = 0
 
-// exitCodeError is returned by run when the command fails.
 const exitCodeError = 1
 
-// exitCodeUsage is returned by run when the user asked for something the
-// tool does not understand.
 const exitCodeUsage = 2
 
-// defaultRepository is the GitHub repository the tool talks to unless the
-// PANDACORD_REPOSITORY environment variable overrides it.
 const defaultRepository = "anjofatiado/Pandacord"
 
-// defaultGitHubAPI is the base URL of the GitHub REST API. It can be
-// overridden with PANDACORD_GITHUB_API (mostly useful for tests).
 const defaultGitHubAPI = "https://api.github.com"
 
-// requestTimeout bounds every network call the tool makes.
 const requestTimeout = 15 * time.Second
 
-// userAgent identifies the tool to the servers it talks to.
 const userAgent = "PandacordCLI/" + Version
 
-// usageText is printed by the help command and on usage errors.
 const usageText = `pandacord - ferramenta de linha de comando do Pandacord
 
 Uso:
@@ -90,9 +60,6 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-// run executes the CLI. stdout receives normal output and stderr receives
-// errors and usage text. It returns the process exit code so main stays
-// tiny and the command dispatch can be unit tested.
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usageText)
@@ -132,22 +99,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// reorderFlags moves flag tokens before positional arguments so users
-// can write `pandacord download windows --out dir` as well as
-// `pandacord download --out dir windows`. The standard flag package
-// stops parsing at the first positional argument, so without this step
-// flags after the asset would be treated as extra arguments.
-//
-// valueFlags names the flags that take a separate value (for example
-// "out" in "--out dir"). Other flags are treated as booleans or as
-// "--flag=value" forms. Unknown flags are passed through untouched so
-// flag.Parse still reports them as errors.
 func reorderFlags(args []string, valueFlags map[string]bool) []string {
 	var flags, positionals []string
 	for i := 0; i < len(args); i++ {
 		token := args[i]
 		if token == "--" {
-			// Everything after -- is positional.
 			positionals = append(positionals, args[i+1:]...)
 			break
 		}
@@ -168,8 +124,6 @@ func reorderFlags(args []string, valueFlags map[string]bool) []string {
 	return append(flags, positionals...)
 }
 
-// The PANDACORD_REPOSITORY environment variable wins, then the config
-// file, then the built-in default.
 func repositoryFromEnv() string {
 	if repo := strings.TrimSpace(os.Getenv("PANDACORD_REPOSITORY")); repo != "" {
 		return repo
@@ -180,9 +134,7 @@ func repositoryFromEnv() string {
 	return defaultRepository
 }
 
-// loadConfigOrEmpty loads the config file, returning an empty config
 // when it cannot be read. It is used where a missing config must not
-// fail the command.
 func loadConfigOrEmpty() *Config {
 	cfg, err := LoadConfig()
 	if err != nil {
@@ -191,7 +143,6 @@ func loadConfigOrEmpty() *Config {
 	return cfg
 }
 
-// newClient builds a GitHub API client using the environment configuration.
 func newClient() *GitHubClient {
 	return NewGitHubClient(
 		githubAPIFromEnv(),
@@ -199,8 +150,6 @@ func newClient() *GitHubClient {
 	)
 }
 
-// githubAPIFromEnv returns the GitHub API base URL, honouring
-// PANDACORD_GITHUB_API when it is set to a non-empty value.
 func githubAPIFromEnv() string {
 	if base := strings.TrimSpace(os.Getenv("PANDACORD_GITHUB_API")); base != "" {
 		return strings.TrimSuffix(base, "/")
@@ -208,7 +157,6 @@ func githubAPIFromEnv() string {
 	return defaultGitHubAPI
 }
 
-// cmdVersion implements `pandacord version`.
 func cmdVersion(stdout io.Writer) int {
 	fmt.Fprintf(stdout, "pandacord %s\n", Version)
 	fmt.Fprintf(stdout, "repositório: %s\n", repositoryFromEnv())
@@ -217,7 +165,6 @@ func cmdVersion(stdout io.Writer) int {
 	return exitCodeOK
 }
 
-// cmdVersionJSON implements `pandacord version --json`.
 func cmdVersionJSON(stdout io.Writer) int {
 	return writeJSON(stdout, map[string]string{
 		"tool":       "pandacord",
@@ -228,7 +175,6 @@ func cmdVersionJSON(stdout io.Writer) int {
 	})
 }
 
-// cmdReleases implements `pandacord releases`.
 func cmdReleases(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, map[string]bool{"limit": true})
 	fs := flag.NewFlagSet("releases", flag.ContinueOnError)
@@ -293,7 +239,6 @@ func cmdReleases(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// printReleaseSummary prints one release in the human readable listing.
 func printReleaseSummary(stdout io.Writer, rel *Release) {
 	fmt.Fprintf(stdout, "%s  %s\n", rel.TagName, rel.Name)
 	fmt.Fprintf(stdout, "  publicado em: %s\n", formatTime(rel.PublishedAt))
@@ -313,7 +258,6 @@ func printReleaseSummary(stdout io.Writer, rel *Release) {
 	fmt.Fprintln(stdout)
 }
 
-// cmdDownload implements `pandacord download <asset>`.
 func cmdDownload(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, map[string]bool{"out": true, "tag": true})
 	cfg := loadConfigOrEmpty()
@@ -329,7 +273,6 @@ func cmdDownload(args []string, stdout, stderr io.Writer) int {
 	var query string
 	switch fs.NArg() {
 	case 0:
-		// Sem argumento, usa a plataforma padrão da configuração.
 		query = cfg.DefaultPlatform
 		if query == "" && !*listOnly {
 			fmt.Fprintf(stderr, "uso: pandacord download <asset> [--out DIR] [--tag TAG]\n")
@@ -388,8 +331,6 @@ func cmdDownload(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// fetchRelease returns the release identified by tag, or the latest release
-// when tag is empty.
 func fetchRelease(ctx context.Context, client *GitHubClient, repo, tag string) (*Release, error) {
 	if tag == "" {
 		return client.LatestRelease(ctx, repo)
@@ -397,7 +338,6 @@ func fetchRelease(ctx context.Context, client *GitHubClient, repo, tag string) (
 	return client.ReleaseByTag(ctx, repo, tag)
 }
 
-// cmdUpdate implements `pandacord update <subcomando>`.
 func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprintln(stderr, "uso: pandacord update check [--file CAMINHO] | pandacord update install [--out DIR]")
@@ -415,7 +355,6 @@ func cmdUpdate(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// cmdUpdateCheck implements `pandacord update check`.
 func cmdUpdateCheck(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, map[string]bool{"file": true})
 	fs := flag.NewFlagSet("update check", flag.ContinueOnError)
@@ -444,18 +383,17 @@ func cmdUpdateCheck(args []string, stdout, stderr io.Writer) int {
 	if *asJSON {
 		code := writeJSON(stdout, result)
 		if result.UpdateAvailable {
-			return 3 // código próprio: há atualização disponível
+			return 3
 		}
 		return code
 	}
 	fmt.Fprintln(stdout, result.Summary())
 	if result.UpdateAvailable {
-		return 3 // código próprio: há atualização disponível
+		return 3
 	}
 	return exitCodeOK
 }
 
-// cmdUpdateInstall implements `pandacord update install`.
 func cmdUpdateInstall(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, map[string]bool{"out": true})
 	cfg := loadConfigOrEmpty()
@@ -487,7 +425,6 @@ func cmdUpdateInstall(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// cmdConfig implements `pandacord config <show|get|set>`.
 func cmdConfig(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprintln(stderr, "uso: pandacord config show | pandacord config get <chave> | pandacord config set <chave> <valor>")
@@ -551,7 +488,6 @@ func cmdConfig(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// cmdCompletion implements `pandacord completion <shell>`.
 func cmdCompletion(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 1 {
 		fmt.Fprintf(stderr, "uso: pandacord completion <shell> (shells: %s)\n", strings.Join(SupportedShells(), ", "))
@@ -566,7 +502,6 @@ func cmdCompletion(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// cmdDoctor implements `pandacord doctor`.
 func cmdDoctor(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, nil)
 	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
@@ -594,7 +529,6 @@ func cmdDoctor(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// cmdServe implements `pandacord serve`.
 func cmdServe(args []string, stdout, stderr io.Writer) int {
 	args = reorderFlags(args, map[string]bool{"addr": true})
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
@@ -619,8 +553,6 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 	return exitCodeOK
 }
 
-// printGitHubError renders a GitHub error in a friendly way, explaining
-// that private repositories need a token without ever printing the token.
 func printGitHubError(stderr io.Writer, err error, repo string) {
 	fmt.Fprintf(stderr, "erro: %v\n", err)
 	if isAuthError(err) {

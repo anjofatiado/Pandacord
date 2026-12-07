@@ -84,7 +84,6 @@ func TestCheckForUpdate(t *testing.T) {
 	server, _ := fixtureServer(t)
 	client := NewGitHubClient(server.URL, "")
 
-	// Instalado mais antigo que a release: há atualização.
 	dir := t.TempDir()
 	oldPath := filepath.Join(dir, "velha.txt")
 	if err := os.WriteFile(oldPath, []byte("0.0.9"), 0o644); err != nil {
@@ -104,7 +103,6 @@ func TestCheckForUpdate(t *testing.T) {
 		t.Errorf("Summary deveria avisar da atualização: %q", result.Summary())
 	}
 
-	// Instalado igual à release: em dia.
 	samePath := filepath.Join(dir, "igual.txt")
 	if err := os.WriteFile(samePath, []byte("v0.1.0"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
@@ -117,7 +115,6 @@ func TestCheckForUpdate(t *testing.T) {
 		t.Errorf("UpdateAvailable = %v, UpToDate = %v (esperava false/true)", result.UpdateAvailable, result.UpToDate)
 	}
 
-	// Instalado mais novo que a release: sem atualização.
 	newPath := filepath.Join(dir, "nova.txt")
 	if err := os.WriteFile(newPath, []byte("9.9.9"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
@@ -130,7 +127,6 @@ func TestCheckForUpdate(t *testing.T) {
 		t.Errorf("UpdateAvailable = %v, UpToDate = %v (esperava false/false)", result.UpdateAvailable, result.UpToDate)
 	}
 
-	// Sem arquivo de versão: instalado desconhecido, mas a release vem.
 	result, err = CheckForUpdate(context.Background(), client, "anjofatiado/Pandacord", filepath.Join(dir, "nao-existe.txt"))
 	if err != nil {
 		t.Fatalf("CheckForUpdate: %v", err)
@@ -152,7 +148,6 @@ func TestInstallLatest(t *testing.T) {
 	var progress bytes.Buffer
 	path, rel, err := InstallLatest(context.Background(), client, "anjofatiado/Pandacord", dir, &progress)
 	if err != nil {
-		// Em macOS não há instalador publicado: o erro é esperado.
 		if runtime.GOOS == "darwin" {
 			t.Skipf("sem instalador para darwin: %v", err)
 		}

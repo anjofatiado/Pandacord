@@ -13,46 +13,29 @@ import (
 	"time"
 )
 
-// CheckStatus is the outcome of one doctor check.
 type CheckStatus string
 
-// The possible outcomes of a doctor check.
 const (
-	// StatusOK means the check passed.
 	StatusOK CheckStatus = "ok"
-	// StatusWarn means something deserves attention but is not fatal.
 	StatusWarn CheckStatus = "warn"
-	// StatusFail means the check failed and the user should act.
 	StatusFail CheckStatus = "fail"
-	// StatusInfo means the check only reports information.
 	StatusInfo CheckStatus = "info"
 )
 
-// Check is one item of a doctor report.
 type Check struct {
-	// Name is a short label, for example "Discord instalado".
 	Name string `json:"name"`
-	// Status is the outcome of the check.
 	Status CheckStatus `json:"status"`
-	// Detail explains the outcome in one or two sentences.
 	Detail string `json:"detail"`
-	// Hint suggests what to do next. Empty when nothing is needed.
 	Hint string `json:"hint,omitempty"`
 }
 
-// DoctorReport is the full result of `pandacord doctor`.
 type DoctorReport struct {
-	// GeneratedAt is when the report was produced.
 	GeneratedAt time.Time `json:"generated_at"`
-	// ToolVersion is the version of the CLI that produced the report.
 	ToolVersion string `json:"tool_version"`
-	// Repository is the GitHub repository the report refers to.
 	Repository string `json:"repository"`
-	// Checks are the individual results, in display order.
 	Checks []Check `json:"checks"`
 }
 
-// HasFailures reports whether any check failed.
 func (r DoctorReport) HasFailures() bool {
 	for _, check := range r.Checks {
 		if check.Status == StatusFail {
@@ -62,7 +45,6 @@ func (r DoctorReport) HasFailures() bool {
 	return false
 }
 
-// CountByStatus returns how many checks ended with the given status.
 func (r DoctorReport) CountByStatus(status CheckStatus) int {
 	n := 0
 	for _, check := range r.Checks {
@@ -73,9 +55,7 @@ func (r DoctorReport) CountByStatus(status CheckStatus) int {
 	return n
 }
 
-// RunDoctor runs every environment check and returns the report. The
 // network checks use ctx and fail gracefully (as warnings) when the
-// network is unavailable, so doctor is still useful offline.
 func RunDoctor(ctx context.Context, client *GitHubClient, repo string) DoctorReport {
 	report := DoctorReport{
 		GeneratedAt: time.Now(),
@@ -93,13 +73,11 @@ func RunDoctor(ctx context.Context, client *GitHubClient, repo string) DoctorRep
 	return report
 }
 
-// homeDir returns the current user home directory, or "" when unknown.
 func homeDir() string {
 	home, _ := os.UserHomeDir()
 	return home
 }
 
-// checkOperatingSystem reports the OS, architecture and Go toolchain.
 func checkOperatingSystem() Check {
 	return Check{
 		Name:   "Sistema operacional",
@@ -108,9 +86,6 @@ func checkOperatingSystem() Check {
 	}
 }
 
-// checkDownloadDir verifies that the default download directory exists
-// (or can be created) and is writable, since `pandacord download`
-// writes there.
 func checkDownloadDir() Check {
 	const name = "Diretório de downloads"
 	cfg, err := LoadConfig()
@@ -151,7 +126,6 @@ func checkDownloadDir() Check {
 	}
 }
 
-// checkDiskSpace reports the free space on the volume holding path.
 // Less than 1 GiB free is a warning; less than 256 MiB is a failure.
 func checkDiskSpace(path string) Check {
 	if path == "" {
@@ -192,26 +166,15 @@ func checkDiskSpace(path string) Check {
 	}
 }
 
-// DiscordInstall describes one Discord installation found on disk.
 type DiscordInstall struct {
-	// Kind is "stable", "canary", "ptb" or "development".
 	Kind string
-	// Path is the installation directory (or the .app bundle on macOS).
 	Path string
-	// ResourcesDir is the directory holding app.asar, when known.
 	ResourcesDir string
-	// AsarPresent reports whether app.asar exists in ResourcesDir.
 	AsarPresent bool
-	// AsarSize is the size of app.asar in bytes, or 0 when absent.
 	AsarSize int64
-	// PandacordPatched reports whether the asar seems to contain
-	// Pandacord (a case-insensitive "pandacord" marker was found in
-	// its first bytes).
 	PandacordPatched bool
 }
 
-// discordCandidates returns the paths where Discord is usually installed
-// for the current operating system, given the user home directory.
 func discordCandidates(home string) []DiscordInstall {
 	switch runtime.GOOS {
 	case "windows":
@@ -233,7 +196,7 @@ func discordCandidates(home string) []DiscordInstall {
 			{Kind: "ptb", Path: "/Applications/Discord PTB.app"},
 			{Kind: "stable", Path: filepath.Join(home, "Applications", "Discord.app")},
 		}
-	default: // linux and other unix systems
+	default:
 		return []DiscordInstall{
 			{Kind: "stable", Path: filepath.Join(home, ".config", "discord")},
 			{Kind: "canary", Path: filepath.Join(home, ".config", "discordcanary")},
@@ -246,8 +209,6 @@ func discordCandidates(home string) []DiscordInstall {
 	}
 }
 
-// resourcesDirFor returns the directory holding app.asar for an
-// installation, or "" when the layout is unknown.
 func resourcesDirFor(install DiscordInstall) string {
 	switch runtime.GOOS {
 	case "windows":
@@ -259,14 +220,10 @@ func resourcesDirFor(install DiscordInstall) string {
 	case "darwin":
 		return filepath.Join(install.Path, "Contents", "Resources")
 	default:
-		// On Linux the config dir and the install dir differ: the asar
-		// lives next to the binary, under resources/.
 		return filepath.Join(install.Path, "resources")
 	}
 }
 
-// latestAppVersionDir picks the newest app-* directory inside a Windows
-// Discord install (for example "app-1.0.9176"), or "" when there is none.
 func latestAppVersionDir(installPath string) string {
 	entries, err := os.ReadDir(installPath)
 	if err != nil {
@@ -285,8 +242,6 @@ func latestAppVersionDir(installPath string) string {
 	return strings.TrimPrefix(best, "app-")
 }
 
-// FindDiscordInstalls scans the usual locations and returns the Discord
-// installations that actually exist on disk, enriched with asar info.
 func FindDiscordInstalls(home string) []DiscordInstall {
 	found := []DiscordInstall{}
 	for _, candidate := range discordCandidates(home) {
@@ -303,12 +258,8 @@ func FindDiscordInstalls(home string) []DiscordInstall {
 	return found
 }
 
-// maxAsarScanBytes bounds how much of app.asar is read when looking for
-// the Pandacord marker.
 const maxAsarScanBytes = 4 << 20
 
-// inspectAsar fills AsarPresent, AsarSize and PandacordPatched for one
-// installation by looking at its app.asar file.
 func inspectAsar(install *DiscordInstall) {
 	if install.ResourcesDir == "" {
 		return
@@ -331,7 +282,6 @@ func inspectAsar(install *DiscordInstall) {
 	install.PandacordPatched = bytes.Contains(bytes.ToLower(head[:n]), []byte("pandacord"))
 }
 
-// checkDiscordInstalls reports every Discord installation found, or a
 // warning when none was found.
 func checkDiscordInstalls(home string) []Check {
 	installs := FindDiscordInstalls(home)
@@ -368,7 +318,6 @@ func checkDiscordInstalls(home string) []Check {
 	return checks
 }
 
-// checkGitHubConnectivity verifies that api.github.com answers.
 func checkGitHubConnectivity(ctx context.Context, client *GitHubClient) Check {
 	start := time.Now()
 	if err := client.CheckConnectivity(ctx); err != nil {
@@ -386,8 +335,6 @@ func checkGitHubConnectivity(ctx context.Context, client *GitHubClient) Check {
 	}
 }
 
-// checkLatestRelease verifies that the latest release can be read and
-// reports its tag and asset count.
 func checkLatestRelease(ctx context.Context, client *GitHubClient, repo string) Check {
 	rel, err := client.LatestRelease(ctx, repo)
 	if err != nil {
@@ -410,22 +357,14 @@ func checkLatestRelease(ctx context.Context, client *GitHubClient, repo string) 
 	}
 }
 
-// mobileBundleURL is where the native mobile bundle (pandacord.js) is
-// published for the Kettu loader: the mobile-updates branch.
 func mobileBundleURL(repo string) string {
 	return "https://raw.githubusercontent.com/" + repo + "/mobile-updates/pandacord.js"
 }
 
-// checkMobileBundle verifies that the native mobile bundle is reachable
-// on the mobile-updates branch. The loader in the Pandacord Manager
-// downloads this file, so when it is missing or unreachable the mobile
-// install cannot fetch updates.
 func checkMobileBundle(ctx context.Context, repo string) Check {
 	return checkMobileBundleURL(ctx, mobileBundleURL(repo))
 }
 
-// checkMobileBundleURL is checkMobileBundle with an injectable URL, so
-// tests can point it at a local server.
 func checkMobileBundleURL(ctx context.Context, bundleURL string) Check {
 	name := "Bundle mobile (pandacord.js)"
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -461,7 +400,6 @@ func checkMobileBundleURL(ctx context.Context, bundleURL string) Check {
 	return Check{Name: name, Status: StatusOK, Detail: detail}
 }
 
-// printDoctorReport renders a report as a human readable checklist.
 func printDoctorReport(w io.Writer, report DoctorReport) {
 	fmt.Fprintf(w, "Pandacord doctor — %s\n", formatTime(report.GeneratedAt))
 	fmt.Fprintf(w, "ferramenta %s · repositório %s\n\n", report.ToolVersion, report.Repository)
@@ -484,7 +422,6 @@ func printDoctorReport(w io.Writer, report DoctorReport) {
 	}
 }
 
-// checkMark returns the glyph used for a check status.
 func checkMark(status CheckStatus) string {
 	switch status {
 	case StatusOK:

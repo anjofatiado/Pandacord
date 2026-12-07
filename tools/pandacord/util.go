@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-// FormatBytes renders a byte count in a human readable form, for example
-// "2,1 MB" (pt-BR decimal separator) or "512 B".
 func FormatBytes(n int64) string {
 	if n < 0 {
 		n = 0
@@ -31,8 +29,6 @@ func FormatBytes(n int64) string {
 	return text + " " + units[unitIndex]
 }
 
-// formatTime renders a time in a short, local, human readable form. Zero
-// times render as "-".
 func formatTime(t time.Time) string {
 	if t.IsZero() {
 		return "-"
@@ -40,8 +36,6 @@ func formatTime(t time.Time) string {
 	return t.Local().Format("02/01/2006 15:04")
 }
 
-// writeJSON encodes v as indented JSON on stdout and returns exitCodeOK,
-// or prints the error and returns exitCodeError.
 func writeJSON(w io.Writer, v any) int {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
@@ -52,8 +46,6 @@ func writeJSON(w io.Writer, v any) int {
 	return exitCodeOK
 }
 
-// plural returns the singular form when n == 1 and the plural form
-// otherwise. It is a tiny helper to keep user facing messages grammatical.
 func plural(n int, singular, pluralForm string) string {
 	if n == 1 {
 		return singular
@@ -61,8 +53,6 @@ func plural(n int, singular, pluralForm string) string {
 	return pluralForm
 }
 
-// truncate shortens s to at most max runes, appending "…" when it was cut.
-// It is used to keep long release notes readable in listings.
 func truncate(s string, max int) string {
 	if max <= 0 {
 		return ""
@@ -77,8 +67,6 @@ func truncate(s string, max int) string {
 	return string(runes[:max-1]) + "…"
 }
 
-// firstLine returns the first non-empty line of s, trimmed. It is used to
-// show a one line summary of multi-line release notes.
 func firstLine(s string) string {
 	for _, line := range strings.Split(s, "\n") {
 		if trimmed := strings.TrimSpace(line); trimmed != "" {
@@ -88,8 +76,6 @@ func firstLine(s string) string {
 	return ""
 }
 
-// humanDuration renders a duration in a compact form such as "1m30s" or
-// "350ms", dropping zero components where sensible.
 func humanDuration(d time.Duration) string {
 	if d < time.Second {
 		return d.Round(time.Millisecond).String()
