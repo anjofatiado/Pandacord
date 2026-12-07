@@ -291,8 +291,8 @@ catalogs:
       specifier: ^4.23.15
       version: 4.23.15
     type-fest:
-      specifier: ^5.10.0
-      version: 5.10.0
+      specifier: ^6.0.3
+      version: 6.0.3
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -439,7 +439,7 @@ importers:
         version: 4.23.15
       type-fest:
         specifier: 'catalog:'
-        version: 5.10.0
+        version: 6.0.3
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -460,7 +460,7 @@ importers:
         version: 2.30.1
       type-fest:
         specifier: 'catalog:'
-        version: 5.10.0
+        version: 6.0.3
 
   packages/vencord-types:
     dependencies:
@@ -487,7 +487,7 @@ importers:
         version: 5.9.2
       type-fest:
         specifier: 'catalog:'
-        version: 5.10.0
+        version: 6.0.3
     devDependencies:
       '@types/fs-extra':
         specifier: 'catalog:'
@@ -1800,9 +1800,9 @@ packages:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
 
-  type-fest@5.10.0:
-    resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
-    engines: {node: '>=20'}
+  type-fest@6.0.3:
+    resolution: {integrity: sha512-MOJXegkac3h+sWdVb6VY/ACclsa71z3BprNpedGV8ljIzYCo+LRWgyIkWhidKNoiNJOb6kUds1pNCyzQ2p6hJQ==}
+    engines: {node: '>=22'}
 
   typed-query-selector@2.12.3:
     resolution: {integrity: sha512-/dtuMZyutHLlrxWhhC1uib00ELUr2dZ8C9B8YzZYsJmeE3V56OxRblrSM2UaF142pcMtak7ehZ6+poWGeehNIg==}
@@ -3013,7 +3013,7 @@ snapshots:
     dependencies:
       prelude-ls: 1.2.1
 
-  type-fest@5.10.0:
+  type-fest@6.0.3:
     dependencies:
       tagged-tag: 1.0.0
 
