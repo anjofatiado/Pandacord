@@ -4,7 +4,7 @@ packages:
 catalog:
     "@electron/asar": "^4.3.4"
     "@ffmpeg/ffmpeg": "^0.12.15"
-    "@ffmpeg/util": "^0.12.1"
+    "@ffmpeg/util": "^0.12.2"
     "@intrnl/xxhash64": "^0.1.2"
     "@song-spotlight/api": "^2.2.0"
     "@streamparser/json": "^0.0.22"
