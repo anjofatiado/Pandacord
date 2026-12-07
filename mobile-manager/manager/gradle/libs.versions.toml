@@ -24,7 +24,7 @@ kotlinx-datetime = "0.6.1"
 kotlinx-collections = "0.3.8"
 ktor = "3.0.1"
 shizuku = "13.1.0"
-voyager = "1.1.0-beta03"
+voyager = "2.2.21-1.10.3"
 zip-android = "2.3.1"
 
 [libraries]
