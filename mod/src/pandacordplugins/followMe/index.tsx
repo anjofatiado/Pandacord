@@ -99,14 +99,14 @@ function hasMovePermission(guildId: string, channelId?: string): boolean {
     try {
         const guild = GuildStore?.getGuild?.(guildId);
         if (guild) {
-            if (PermissionStore.can(PermissionsBits.ADMINISTRATOR, guild)) return true;
-            if (PermissionStore.can(PermissionsBits.MOVE_MEMBERS, guild)) return true;
+            return PermissionStore.can(PermissionsBits.ADMINISTRATOR, guild)
+                || PermissionStore.can(PermissionsBits.MOVE_MEMBERS, guild);
         }
 
         if (channelId) {
             const channel = ChannelStore?.getChannel?.(channelId);
-            if (channel && PermissionStore.can(PermissionsBits.MOVE_MEMBERS, channel)) {
-                return true;
+            if (channel) {
+                return PermissionStore.can(PermissionsBits.MOVE_MEMBERS, channel);
             }
         }
     } catch { }
@@ -141,6 +141,8 @@ async function moveTargetTo(guildId: string, channelId: string) {
         }
     }
 
+    if (moved) return;
+
     try {
         await RestAPI.patch({
             url: `/guilds/${guildId}/members/${targetId}`,
@@ -148,16 +150,14 @@ async function moveTargetTo(guildId: string, channelId: string) {
         });
         moved = true;
     } catch (e: any) {
-        if (!moved) {
-            if (Constants?.Endpoints?.GUILD_MEMBER) {
-                try {
-                    await RestAPI.patch({
-                        url: Constants.Endpoints.GUILD_MEMBER(guildId, targetId),
-                        body: { channel_id: channelId }
-                    });
-                    moved = true;
-                } catch { }
-            }
+        if (Constants?.Endpoints?.GUILD_MEMBER) {
+            try {
+                await RestAPI.patch({
+                    url: Constants.Endpoints.GUILD_MEMBER(guildId, targetId),
+                    body: { channel_id: channelId }
+                });
+                moved = true;
+            } catch { }
         }
         if (!moved) {
             console.error("[FollowMe] Failed to move user:", e);

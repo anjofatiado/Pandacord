@@ -52,7 +52,14 @@ type PersistedFake = PersistedMessage | PersistedCall;
 function loadPersisted(): PersistedFake[] {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+        if (!raw) return [];
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((f): f is PersistedFake =>
+            !!f && typeof f === "object"
+            && typeof (f as PersistedFake).channelId === "string"
+            && typeof (f as PersistedFake).snowflakeId === "string"
+            && ((f as PersistedFake).type === "message" || (f as PersistedFake).type === "call"));
     } catch { return []; }
 }
 

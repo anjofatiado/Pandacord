@@ -467,9 +467,9 @@ export default definePlugin({
         }
         refreshPanel();
 
-        const savedIds: string[] = (await DataStore.get(DS_KEY)) ?? [];
+        const savedIds: unknown = await DataStore.get(DS_KEY);
         if (!running || currentRun !== runId) return;
-        for (const id of savedIds) {
+        if (Array.isArray(savedIds)) for (const id of savedIds) {
             if (fakeAccounts.find(f => f.id === id)) continue;
             const user = UserStore.getUser(id);
             if (!user) continue;

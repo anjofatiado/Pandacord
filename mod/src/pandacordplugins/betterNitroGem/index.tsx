@@ -34,7 +34,7 @@ export default definePlugin({
   settingsAboutComponent: () => (
     <div>
       <Paragraph>
-        Gemas animadas para os nove níveis de Boost. A alteração é visual, apenas no seu ByaFlux.
+        Gemas animadas para os nove níveis de Boost. A alteração é visual, apenas no seu Pandacord.
       </Paragraph>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         {boostGems.map(gem => (
