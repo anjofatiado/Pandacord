@@ -1,121 +1,51 @@
-<div align="center">
+# PandacordMobile
 
-<img src="assets/pandacord-banner.png" alt="Pandacord Banner" width="100%">
+App Android do Pandacord — **experimental, proof-of-concept**.
 
-<br>
-<br>
+Baseado no [Equidroid](https://github.com/Equicord/Equidroid) (fork do Vendroid), adaptado
+para o Pandacord. O app abre o site do Discord (`discord.com/app`) num WebView e injeta
+o bundle web do Pandacord (`browser.js` + `browser.css`) baixado da release mais recente
+do repositório `anjofatiado/Pandacord`.
 
-<h1>Pandacord</h1>
+## Limitações honestas
 
-<p><b>Um mod para Discord fofo, rápido e fácil de instalar.</b><br>
-<sub></sub></p>
+- É um WebView, não um cliente nativo. O próprio upstream avisa que o site mobile do
+  Discord não é muito usável e que o app é só uma prova de conceito.
+- O app precisa de internet ao abrir: ele baixa o `browser.js` da release mais recente
+  do Pandacord no GitHub. Sem o `browser.js` publicado na release, o app abre o Discord
+  sem o mod (e mostra erro no log).
+- Nem todos os plugins funcionam bem no modo web/mobile; plugins de desktop não se
+  aplicam aqui.
 
-<p>
-  <a href="https://github.com/anjofatiado/Pandacord/releases/latest">
-    <img src="https://img.shields.io/github/v/release/anjofatiado/Pandacord?style=for-the-badge&color=89CFF0&labelColor=0a1230" alt="Última versão">
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-4aa3ff?style=for-the-badge&labelColor=0a1230" alt="Licença GPL-3.0">
-  </a>
-  <a href="https://github.com/anjofatiado/Pandacord/stargazers">
-    <img src="https://img.shields.io/github/stars/anjofatiado/Pandacord?style=for-the-badge&color=89CFF0&labelColor=0a1230" alt="Estrelas">
-  </a>
-  <img src="https://img.shields.io/badge/pnpm-ready-4aa3ff?style=for-the-badge&logo=pnpm&logoColor=white&labelColor=0a1230" alt="pnpm">
-</p>
+## Build local
 
-<p>
-  <a href="#-sobre">Sobre</a> •
-  <a href="#-instalação">Instalação</a> •
-  <a href="#-compilando-do-código-fonte">Compilar</a> •
-  <a href="#-contribuindo">Contribuir</a> •
-  <a href="#-créditos">Créditos</a>
-</p>
+Pré-requisitos: JDK 17 e Android SDK com `platforms;android-33` e `build-tools;33.0.0`.
 
-</div>
-
----
-
-##  Sobre
-
-O **Pandacord** adiciona recursos e personalização ao seu cliente do Discord.
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Recursos</h3>
-      <ul>
-        <li>Instalador próprio, sem dor de cabeça</li>
-        <li>Atualizações acompanhando o projeto original</li>
-        <li>Visual estiloso</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Feito com</h3>
-      <ul>
-        <li>JavaScript / TypeScript</li>
-        <li>Node.js + <a href="https://pnpm.io">pnpm</a></li>
-        <li>GitHub Actions para build e releases</li>
-      </ul>
-    </td>
-  </tr>
-</table>
-
-##  Instalação
-
-1. Baixe o instalador na página de [**Releases**](https://github.com/anjofatiado/Pandacord/releases/latest).
-2. Abra o instalador e escolha a sua instalação do Discord.
-3. Clique em **Instalar** e reinicie o Discord.
-
-<details>
-<summary><b>Como desinstalar</b></summary>
-<br>
-
-Abra o instalador de novo e escolha **Desinstalar**. O Discord volta ao normal.
-
-</details>
-
-> [!NOTE]
-> Mods de cliente não são oficiais do Discord.
-
-## ️ Compilando do código-fonte
-
-Você vai precisar do [Node.js](https://nodejs.org) e do [pnpm](https://pnpm.io).
-
-```bash
-git clone https://github.com/anjofatiado/Pandacord.git
-cd Pandacord
-pnpm install
-pnpm build
+```sh
+# aponte o SDK (não commitar o local.properties)
+echo "sdk.dir=/caminho/para/o/Android/sdk" > local.properties
+./gradlew app:assembleRelease
 ```
 
-##  Contribuindo
+O APK sai em `app/build/outputs/apk/release/app-release-unsigned.apk`.
+Assine com o keystore de release (veja abaixo) usando `apksigner` do build-tools.
 
-Contribuições são bem-vindas!
+## Assinatura / release
 
-1. Faça um **fork** do projeto
-2. Crie uma branch: `git checkout -b minha-feature`
-3. Faça o commit: `git commit -m "feat: minha feature"`
-4. Envie: `git push origin minha-feature`
-5. Abra um **Pull Request**
+O keystore de release **não** fica no repositório. O APK da v0.1.0 foi assinado com o
+keystore guardado fora do repo (`~/workspace/pandacord-mobile-keystore.jks`); guarde-o
+bem — sem ele não dá para publicar atualizações do mesmo app (o Android exige a mesma
+chave). As próximas releases devem ser assinadas com esse mesmo keystore.
 
-Achou um bug ou tem uma ideia? Abra uma [issue](https://github.com/anjofatiado/Pandacord/issues).
+## Como o APK entra na release do Pandacord
 
-##  Créditos
+1. O APK é publicado na release `mobile-v<versão>` do repositório, com o nome
+   `PandacordMobile-<versão>.apk`.
+2. A branch `mobile-updates` contém um `android.json` com `versionName`, `apkSize`
+   (bytes) e `sha256` do APK.
+3. O workflow de release (`scripts/include-mobile-release.py`) lê esse arquivo e
+   inclui o APK na release principal (`v<versão>`).
 
-O Pandacord é construído em cima do trabalho incrível de:
+## Licença
 
-- [**Vencord**](https://github.com/Vendicated/Vencord)
-- [**Equicord**](https://github.com/Equicord/Equicord)
-- [**Equilotl**](https://github.com/Equicord/Equilotl)
-
-
-##  Licença
-
-Distribuído sob a licença **GPL-3.0**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
-
----
-
-<div align="center">
-  <sub>Feito com carinho!</sub>
-</div>
-
+GPL-3.0, como o Pandacord e o Equidroid.
