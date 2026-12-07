@@ -17,7 +17,7 @@
 */
 
 import { onceDefined } from "@shared/onceDefined";
-import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
+import electron, { app, BrowserWindowConstructorOptions, dialog, Menu } from "electron";
 import { dirname, join } from "path";
 
 import { RendererSettings } from "./settings";
@@ -32,7 +32,26 @@ const injectorPath = require.main!.filename;
 // The original app.asar
 const asarPath = join(dirname(injectorPath), "..", "_app.asar");
 
-const discordPkg = require(join(asarPath, "package.json"));
+// The original app.asar. If it is missing or corrupt (e.g. a previous
+// patch was interrupted), requiring it throws an uncaught exception in
+// the main process and Discord never opens — a silent crash with no
+// explanation. Fail loudly instead, with a message the user can act on.
+let discordPkg: { main?: string };
+try {
+    discordPkg = require(join(asarPath, "package.json"));
+    if (!discordPkg || typeof discordPkg.main !== "string")
+        throw new Error("package.json has no main entry");
+} catch (err) {
+    console.error("[ByaFlux] Failed to load the original Discord app.asar at", asarPath, err);
+    if (!IS_VANILLA) {
+        dialog.showErrorBox(
+            "Pandacord — Discord não pôde iniciar",
+            "O Pandacord está instalado, mas o Discord original (_app.asar) não foi encontrado ou está corrompido.\n\nReinstale o Discord ou use o instalador do Pandacord para reparar a instalação."
+        );
+    }
+    app.quit();
+    process.exit(1);
+}
 require.main!.filename = join(asarPath, discordPkg.main);
 if (IS_VESKTOP || IS_EQUIBOP) require.main!.filename = join(dirname(injectorPath), "..", "..", "package.json");
 
