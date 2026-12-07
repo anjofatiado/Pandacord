@@ -202,12 +202,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
           rm -rf mobile-updates-checkout
           git clone --depth 1 --branch mobile-updates "https://x-access-token:$GH_TOKEN@github.com/anjofatiado/Pandacord.git" mobile-updates-checkout
           cp mobile-native/dist/pandacord.js mobile-updates-checkout/pandacord.js
           cd mobile-updates-checkout
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           if git status --porcelain | grep -q pandacord.js; then
             git add pandacord.js
             git commit -m "mobile: atualizar pandacord.js (v$VERSION)"
