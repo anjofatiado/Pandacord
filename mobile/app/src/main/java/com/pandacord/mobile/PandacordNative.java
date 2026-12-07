@@ -19,7 +19,7 @@ public class PandacordNative {
             if (wv.canGoBack())
                 wv.goBack();
             else
-                // no idea what i was smoking when I wrote this
+
                 activity.getActionBar();
         });
     }

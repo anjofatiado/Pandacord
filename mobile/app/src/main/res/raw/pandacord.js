@@ -13,12 +13,12 @@
     });
 
     window.PandacordMobile = {
-        // returns true if an action was taken, false if the java side should handle the back press
+
         onBackPress() {
-            // false means modal closed (no further action rewuired?)
+
             if (ModalEscapeHandler.action() === false) return true;
 
-            // try to close quick css window if open
+
             const quickCssWin = window.__VENCORD_MONACO_WIN__?.deref();
             if (quickCssWin && !quickCssWin.closed) {
                 quickCssWin.close();

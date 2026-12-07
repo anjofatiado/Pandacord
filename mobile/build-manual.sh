@@ -1,20 +1,6 @@
 #!/usr/bin/env bash
-# Build manual do APK do PandacordMobile sem Gradle.
-#
-# Por que manual: neste ambiente o daemon do Gradle nao consegue se comunicar
-# (o sandbox intercepta as conexoes TCP do Java, inclusive loopback), entao o
-# build usa direto as ferramentas do Android SDK: aapt2, javac, d8, zipalign
-# e apksigner. O resultado e o mesmo APK que o `./gradlew app:assembleRelease`
-# produziria.
-#
-# Uso:
-#   ANDROID_HOME=/caminho/para/o/sdk \
-#   KEYSTORE=/caminho/para/pandacord-mobile-keystore.jks \
-#   KEYSTORE_PASS_FILE=/caminho/para/o/arquivo/com/a/senha \
-#   ./build-manual.sh
-#
-# O keystore NAO fica no repositorio. Sem ele nao da para assinar atualizacoes
-# do mesmo app (o Android exige a mesma chave).
+
+
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -37,8 +23,8 @@ echo "== aapt2 compile =="
 "$BT/aapt2" compile --dir app/src/main/res -o "$OUT/compiled.zip"
 
 echo "== aapt2 link =="
-# O aapt2 puro exige o atributo package no manifest (o Gradle injeta isso
-# a partir do namespace); gera uma copia temporaria com o atributo.
+
+
 sed 's|<manifest |<manifest package="com.pandacord.mobile" |' \
     app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" link -o "$OUT/app-unsigned.apk" \
@@ -53,7 +39,7 @@ sed 's|<manifest |<manifest package="com.pandacord.mobile" |' \
     --version-name 0.1.0
 
 echo "== javac =="
-# O BuildConfig e gerado pelo Gradle (AGP); no build manual ele e criado aqui.
+
 cat > "$OUT/gen/com/pandacord/mobile/BuildConfig.java" <<'EOF'
 package com.pandacord.mobile;
 public final class BuildConfig {
@@ -72,7 +58,7 @@ EOF
     app/src/main/java/com/pandacord/mobile/*.java
 
 echo "== d8 =="
-# O d8 nao aceita um diretorio de .class como entrada: empacota num jar antes.
+
 "$JAVA_HOME/bin/jar" --create --file "$OUT/classes.jar" -C "$OUT/classes" .
 "$BT/d8" \
     --lib "$ANDROID_JAR" \

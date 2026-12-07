@@ -20,12 +20,12 @@ public class MainActivity extends Activity {
 
     public ValueCallback<Uri[]> filePathCallback;
 
-    @SuppressLint("SetJavaScriptEnabled") // mad? watch this swag
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // https://developer.chrome.com/docs/devtools/remote-debugging/webviews/
+
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
 
         setContentView(R.layout.activity_main);
@@ -85,12 +85,12 @@ public class MainActivity extends Activity {
             Uri[] uris;
             try {
                 var clipData = intent.getClipData();
-                if (clipData != null) { // multiple items
+                if (clipData != null) {
                     uris = new Uri[clipData.getItemCount()];
                     for (int i = 0; i < clipData.getItemCount(); i++) {
                         uris[i] = clipData.getItemAt(i).getUri();
                     }
-                } else { // single item
+                } else {
                     uris = new Uri[] { intent.getData() };
                 }
             } catch (Exception ex) {
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
     private void explodeAndroid() {
         StrictMode.setThreadPolicy(
                 new StrictMode.ThreadPolicy.Builder()
-                        // trolley
+
                         .permitNetwork()
                         .build()
         );

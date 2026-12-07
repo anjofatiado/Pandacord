@@ -66,13 +66,13 @@ public class HttpClient {
     private static String readAsText(InputStream is) throws IOException {
         try (var baos = new ByteArrayOutputStream()) {
             int n;
-            byte[] buf = new byte[16384]; // 16 KB
+            byte[] buf = new byte[16384];
             while ((n = is.read(buf)) > -1) {
                 baos.write(buf, 0, n);
             }
             baos.flush();
 
-            //noinspection CharsetObjectCanBeUsed thank you so much android studio but no i do not want to use an sdk33 api ._.
+
             return baos.toString("UTF-8");
         }
     }
