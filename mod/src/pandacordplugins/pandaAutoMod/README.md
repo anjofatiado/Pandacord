@@ -69,3 +69,7 @@ Edite `wordlists.ts` (um item por linha: palavra, categoria, severidade) e rode 
 - **Sem contexto:** o filtro lê palavras, não intenção. Ironia e citações podem ser sinalizadas — é para isso que existe o modo "Só observar" e a severidade 1.
 - **Só funciona no seu cliente:** o automod modera o que VOCÊ vê. Não substitui a moderação do servidor nem o Trust & Safety do Discord.
 - **Ban do aplicativo depende da API:** sem a URL da API configurada, só a lista local vale; e a lista compartilhada só muda quando alguém edita `web/data/bans.json` no repo.
+
+## Sempre ativo (não dá para desligar)
+
+O PandaAutoMod é um plugin **obrigatório** do Pandacord (`required: true`): ele vem habilitado por padrão em instalações novas e não pode ser desligado nem removido nas configurações — o botão de ligar/desligar dele aparece travado, e o "desligar tudo" da lista de plugins pula ele. O que continua configurável são as **ações** (apagar, avisar, banir do aplicativo, bloquear vídeo) e os filtros. O modo "Só observar" continua ligado por padrão: com ele ligado, o automod só registra no log, sem agir.
