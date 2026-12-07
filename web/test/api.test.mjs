@@ -11,6 +11,7 @@ const release = {
         { name: "PandacordInstaller.exe", size: 5_000_000, browser_download_url: "https://example.test/PandacordInstaller.exe" },
         { name: "PandacordInstallerCli-Linux-x86_64", size: 4_000_000, browser_download_url: "https://example.test/linux" },
         { name: "PandacordMobile-1.0.apk", size: 9_000_000, browser_download_url: "https://example.test/app.apk" },
+        { name: "PandacordManager-0.1.1.apk", size: 8_000_000, browser_download_url: "https://example.test/manager.apk" },
         { name: "LICENSE", size: 10, browser_download_url: "https://example.test/LICENSE" }
     ]
 };
@@ -55,15 +56,19 @@ test("classifyAsset reconhece os arquivos da release", () => {
     assert.equal(classifyAsset("PandacordInstaller.exe").platform, "windows");
     assert.equal(classifyAsset("PandacordInstallerCli.exe").platform, "windows-cli");
     assert.equal(classifyAsset("PandacordInstallerCli-Linux-aarch64").platform, "linux-arm64");
+    assert.equal(classifyAsset("PandacordManager-0.1.1.apk").platform, "android-manager");
     assert.equal(classifyAsset("LICENSE"), null);
 });
 
 test("GET /api/releases/latest lista só arquivos conhecidos e esconde a URL do GitHub", async () => {
     const data = await (await fetch(`${base}/api/releases/latest`)).json();
     assert.equal(data.version, "0.1.0");
-    assert.deepEqual(data.assets.map(a => a.platform), ["windows", "linux-x64", "android"]);
+    assert.deepEqual(data.assets.map(a => a.platform), ["windows", "linux-x64", "android", "android-manager"]);
     assert.equal(data.assets[0].download, "/api/download/windows");
     assert.equal("github" in data.assets[0], false);
+    const manager = await fetch(`${base}/api/download/android-manager`, { method: "HEAD", redirect: "manual" });
+    assert.equal(manager.status, 302);
+    assert.equal(manager.headers.get("location"), "https://example.test/manager.apk");
 });
 
 test("GET /api/releases lista as releases com ?limit=", async () => {
@@ -126,6 +131,14 @@ test("POST /api/client/install valida o corpo", async () => {
 });
 
 test("GET perfil de badges devolve o formato esperado pelo cliente", async () => {
+    // Isola o teste: um run anterior pode ter deixado bans.json com este
+    // usuário banido (o teste de bans usa o mesmo ID).
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { resetBansCache } = await import("../dist-server/server.js");
+    const dir = new URL("./tmp-data/", import.meta.url).pathname;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}bans.json`, JSON.stringify({ users: [], ips: [] }));
+    resetBansCache();
     const id = "123456789012345678";
     const data = await (await fetch(`${base}/api/client/profiles/${id}/badges`)).json();
     assert.deepEqual(data, { profileId: id, badges: [], layout: null, revision: 0 });
@@ -182,12 +195,161 @@ test("banimentos do aplicativo: GET /api/bans e 403 para banidos", async () => {
 });
 
 test("rotas do site servem a página (SPA)", async () => {
-    for (const path of ["/downloads", "/plugins", "/sobre"]) {
+    for (const path of ["/downloads", "/plugins", "/sobre", "/staff"]) {
         const res = await fetch(`${base}${path}`);
         assert.equal(res.status, 200);
         assert.match(await res.text(), /Pandacord/);
     }
     assert.equal((await fetch(`${base}/rota-que-nao-existe`)).status, 404);
+});
+
+test("rotas SPA com barra final servem a página", async () => {
+    for (const path of ["/downloads/", "/plugins/", "/sobre/", "/staff/"]) {
+        const res = await fetch(`${base}${path}`);
+        assert.equal(res.status, 200, path);
+        assert.match(await res.text(), /Pandacord/);
+    }
+    const staff = await (await fetch(`${base}/staff`)).text();
+    assert.match(staff, /Painel staff/);
+});
+
+test("GET /api/diagnostics devolve o estado real do servidor", async () => {
+    const data = await (await fetch(`${base}/api/diagnostics`)).json();
+    assert.equal(data.version, "0.1.1");
+    assert.equal(data.repository, "anjofatiado/Pandacord");
+    assert.equal(typeof data.uptimeSeconds, "number");
+    assert.ok(data.uptimeSeconds >= 0);
+    assert.equal(typeof data.github.reachable, "boolean");
+    assert.equal(typeof data.github.status, "number");
+    assert.ok(data.plugins.count >= 16);
+    assert.equal(data.plugins.error, null);
+    assert.equal(typeof data.bans.users, "number");
+    assert.equal(typeof data.bans.ips, "number");
+    assert.equal(data.staffAuthEnabled, false);
+});
+
+test("staff bans: CRUD sem STAFF_TOKEN (modo aberto)", async () => {
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { resetBansCache } = await import("../dist-server/server.js");
+    const dir = new URL("./tmp-data/", import.meta.url).pathname;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}bans.json`, JSON.stringify({ users: [], ips: [] }));
+    resetBansCache();
+    delete process.env.STAFF_TOKEN;
+
+    const empty = await (await fetch(`${base}/api/staff/bans`)).json();
+    assert.equal(empty.authEnabled, false);
+    assert.deepEqual(empty.users, []);
+    assert.deepEqual(empty.ips, []);
+
+    const post = (body, headers = {}) => fetch(`${base}/api/staff/bans`, {
+        method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body)
+    });
+    assert.equal((await post({ type: "user", id: "abc", reason: "x" })).status, 400);
+    assert.equal((await post({ type: "user", id: "333333333333333333", reason: "" })).status, 400);
+    const created = await post({ type: "user", id: "333333333333333333", reason: "spam", bannedBy: "teste" });
+    assert.equal(created.status, 201);
+    assert.equal((await created.json()).id, "333333333333333333");
+    assert.equal((await post({ type: "user", id: "333333333333333333", reason: "spam" })).status, 409);
+    const createdIp = await post({ type: "ip", id: "203.0.113.100", reason: "abuso" });
+    assert.equal(createdIp.status, 201);
+    assert.equal((await post({ type: "ip", id: "999.999.999.999", reason: "x" })).status, 400);
+
+    const listed = await (await fetch(`${base}/api/staff/bans`)).json();
+    assert.equal(listed.users.length, 1);
+    assert.equal(listed.users[0].reason, "spam");
+    assert.equal(listed.ips.length, 1);
+    assert.equal(listed.ips[0].ip, "203.0.113.100");
+    // O ban passou a valer de verdade: o usuário perde os serviços.
+    assert.equal((await fetch(`${base}/api/client/profiles/333333333333333333/badges`)).status, 403);
+
+    assert.equal((await fetch(`${base}/api/staff/bans/user/333333333333333333`, { method: "DELETE" })).status, 200);
+    assert.equal((await fetch(`${base}/api/staff/bans/user/333333333333333333`, { method: "DELETE" })).status, 404);
+    assert.equal((await fetch(`${base}/api/staff/bans/ip/203.0.113.100`, { method: "DELETE" })).status, 200);
+    const cleared = await (await fetch(`${base}/api/staff/bans`)).json();
+    assert.deepEqual(cleared.users, []);
+    assert.deepEqual(cleared.ips, []);
+    // E os serviços voltam.
+    assert.equal((await fetch(`${base}/api/client/profiles/333333333333333333/badges`)).status, 200);
+});
+
+test("staff: com STAFF_TOKEN, sem token dá 401 e com token funciona", async () => {
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { resetBansCache } = await import("../dist-server/server.js");
+    const dir = new URL("./tmp-data/", import.meta.url).pathname;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}bans.json`, JSON.stringify({ users: [], ips: [] }));
+    resetBansCache();
+    process.env.STAFF_TOKEN = "token-de-teste";
+    try {
+        assert.equal((await fetch(`${base}/api/staff/bans`)).status, 401);
+        assert.equal((await fetch(`${base}/api/staff/bans`, { headers: { Authorization: "Bearer errado" } })).status, 401);
+        const ok = await fetch(`${base}/api/staff/bans`, { headers: { "X-Staff-Token": "token-de-teste" } });
+        assert.equal(ok.status, 200);
+        assert.equal((await ok.json()).authEnabled, true);
+        const created = await fetch(`${base}/api/staff/bans`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer token-de-teste" },
+            body: JSON.stringify({ type: "user", id: "111111111111111111", reason: "teste" })
+        });
+        assert.equal(created.status, 201);
+        assert.equal((await fetch(`${base}/api/staff/bans/user/111111111111111111`, { method: "DELETE" })).status, 401);
+        assert.equal((await fetch(`${base}/api/staff/bans/user/111111111111111111`, {
+            method: "DELETE", headers: { Authorization: "Bearer token-de-teste" }
+        })).status, 200);
+    } finally {
+        delete process.env.STAFF_TOKEN;
+    }
+});
+
+test("staff badges: salvar e servir badges, com validação", async () => {
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { resetProfilesCache } = await import("../dist-server/server.js");
+    const dir = new URL("./tmp-data/", import.meta.url).pathname;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}profiles.json`, JSON.stringify({ profiles: {} }));
+    resetProfilesCache();
+    delete process.env.STAFF_TOKEN;
+
+    const userId = "222222222222222222";
+    const icon = "data:image/webp;base64,AAAA";
+    const put = (badges, headers = {}) => fetch(`${base}/api/staff/profiles/${userId}/badges`, {
+        method: "PUT", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ badges })
+    });
+    // Ícone fora do formato que o cliente aceita é recusado.
+    assert.equal((await put([{ id: "x", name: "X", description: "x", icon: "https://example.test/x.png" }])).status, 400);
+    // Id duplicado é recusado.
+    assert.equal((await put([
+        { id: "dup", name: "A", description: "a", icon },
+        { id: "dup", name: "B", description: "b", icon }
+    ])).status, 400);
+    assert.equal((await fetch(`${base}/api/staff/profiles/${userId}/badges`)).status, 404);
+
+    const saved = await put([{ id: "fundador", name: "Fundador", description: "Criou o Pandacord", icon }]);
+    assert.equal(saved.status, 200);
+    const savedData = await saved.json();
+    assert.equal(savedData.revision, 1);
+    assert.equal(savedData.badges[0].name, "Fundador");
+
+    // O endpoint do cliente passa a servir as badges salvas.
+    const client = await (await fetch(`${base}/api/client/profiles/${userId}/badges`)).json();
+    assert.deepEqual(client, { profileId: userId, badges: [{ id: "fundador", name: "Fundador", description: "Criou o Pandacord", icon }], layout: null, revision: 1 });
+
+    const list = await (await fetch(`${base}/api/staff/profiles`)).json();
+    assert.equal(list.profiles.length, 1);
+    assert.equal(list.profiles[0].profileId, userId);
+    assert.equal(list.profiles[0].badges, 1);
+
+    // Segunda gravação incrementa a revisão.
+    assert.equal((await put([
+        { id: "fundador", name: "Fundador", description: "Criou o Pandacord", icon },
+        { id: "staff", name: "Staff", description: "Equipe", icon }
+    ])).status, 200);
+    assert.equal((await (await fetch(`${base}/api/client/profiles/${userId}/badges`)).json()).revision, 2);
+
+    assert.equal((await fetch(`${base}/api/staff/profiles/${userId}/badges`, { method: "DELETE" })).status, 200);
+    assert.equal((await fetch(`${base}/api/staff/profiles/${userId}/badges`, { method: "DELETE" })).status, 404);
+    assert.deepEqual((await (await fetch(`${base}/api/client/profiles/${userId}/badges`)).json()).badges, []);
 });
 
 test("arquivos estáticos e proteção contra path traversal", async () => {
