@@ -36,11 +36,13 @@ const ROUTES: Record<string, Route> = {
     "/": { page: "home", title: "Pandacord — um mod para Discord, rápido e fácil de instalar" },
     "/downloads": { page: "downloads", title: "Downloads — Pandacord" },
     "/plugins": { page: "plugins", title: "Plugins — Pandacord" },
-    "/sobre": { page: "about", title: "Sobre — Pandacord" }
+    "/sobre": { page: "about", title: "Sobre — Pandacord" },
+    "/staff": { page: "staff", title: "Staff — Pandacord" }
 };
 
 function currentRoute(): Route {
-    return ROUTES[location.pathname] || ROUTES["/"];
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    return ROUTES[path] || ROUTES["/"];
 }
 
 function render(scrollToTop: boolean): void {
@@ -57,6 +59,7 @@ function render(scrollToTop: boolean): void {
     });
     document.title = route.title;
     if (scrollToTop) window.scrollTo(0, 0);
+    if (route.page === "staff") void refreshStaff();
 }
 
 function navigate(path: string): void {
@@ -201,3 +204,307 @@ async function loadStats(): Promise<void> {
 
 void load();
 void loadStats();
+
+// ─── Painel staff (/staff) ───────────────────────────────────────────────────
+// O token (STAFF_TOKEN) é digitado no campo da página e guardado só na
+// memória desta aba — nunca em localStorage nem no código.
+interface StaffBadge {
+    id: string;
+    name: string;
+    description: string;
+    icon: string;
+}
+
+interface StaffProfile {
+    profileId: string;
+    badges: StaffBadge[];
+    layout: { revision: number; order: string[]; hidden: string[]; updatedAt?: number } | null;
+    revision: number;
+    updatedAt: string;
+}
+
+const BADGE_ICON_RE = /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/;
+let draftBadges: StaffBadge[] = [];
+let draftUserId = "";
+
+function staffToken(): string {
+    return ($("staff-token") as HTMLInputElement).value.trim();
+}
+
+function staffHeaders(): Record<string, string> {
+    const token = staffToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function staffFetch(path: string, init: RequestInit = {}): Promise<unknown> {
+    const response = await fetch(path, {
+        ...init,
+        headers: { "Content-Type": "application/json", ...staffHeaders(), ...((init.headers as Record<string, string>) || {}) }
+    });
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+}
+
+function setText(id: string, text: string): void {
+    $(id).textContent = text;
+}
+
+async function refreshStaff(): Promise<void> {
+    try {
+        const diag = (await staffFetch("/api/diagnostics")) as {
+            version?: string;
+            repository?: string;
+            uptimeSeconds?: number;
+            github?: { reachable?: boolean; status?: number | null; error?: string | null };
+            plugins?: { count?: number; error?: string | null };
+            bans?: { users?: number; ips?: number };
+            staffAuthEnabled?: boolean;
+        };
+        setText("staff-version", diag.version ? `v${diag.version}` : "—");
+        setText("staff-repo", diag.repository || "—");
+        setText("staff-uptime", typeof diag.uptimeSeconds === "number"
+            ? `${Math.floor(diag.uptimeSeconds / 3600)}h ${Math.floor((diag.uptimeSeconds % 3600) / 60)}min`
+            : "—");
+        setText("staff-github", diag.github?.reachable ? `alcançável (HTTP ${diag.github.status ?? ""})` : `fora do ar${diag.github?.error ? ` — ${diag.github.error}` : ""}`);
+        setText("staff-plugins-count", String(diag.plugins?.count ?? "—"));
+        setText("staff-bans-count", `${diag.bans?.users ?? 0} usuários · ${diag.bans?.ips ?? 0} IPs`);
+        ($("staff-auth-warning") as HTMLElement).hidden = diag.staffAuthEnabled !== false;
+        setText("staff-auth-state", diag.staffAuthEnabled ? "protegido por STAFF_TOKEN" : "ABERTO — sem STAFF_TOKEN");
+    } catch (error) {
+        setText("staff-diag-error", `Não foi possível carregar o diagnóstico: ${(error as Error).message}`);
+        ($("staff-diag-error") as HTMLElement).hidden = false;
+    }
+    try {
+        const release = (await staffFetch("/api/releases/latest")) as { version?: string; tag?: string; publishedAt?: string };
+        setText("staff-release", `Versão atual: ${release.version || release.tag || "—"}${release.publishedAt ? ` · publicada em ${new Date(release.publishedAt).toLocaleDateString("pt-BR")}` : ""}`);
+    } catch {
+        setText("staff-release", "Não foi possível consultar a versão atual.");
+    }
+    try {
+        const { plugins } = (await staffFetch("/api/plugins")) as { plugins: { id: string; name: string; description: string }[] };
+        $("staff-plugins-list").replaceChildren(...plugins.map(p =>
+            el("li", {}, el("strong", {}, p.name), ` — ${p.description}`)));
+    } catch {
+        setText("staff-plugins-list", "Não foi possível listar os plugins.");
+    }
+    await refreshBans();
+    await refreshStaffProfiles();
+}
+
+async function refreshBans(): Promise<void> {
+    try {
+        const { users, ips } = (await staffFetch("/api/staff/bans")) as {
+            users: { id: string; reason: string; date: string; bannedBy: string }[];
+            ips: { ip: string; reason: string; date: string; bannedBy: string }[];
+        };
+        $("staff-bans-users").replaceChildren(...users.map(u =>
+            el("tr", {},
+                el("td", {}, el("code", {}, u.id)),
+                el("td", {}, u.reason),
+                el("td", {}, u.date),
+                el("td", {}, u.bannedBy),
+                el("td", {}, deleteButton(() => removeBan("user", u.id))))));
+        $("staff-bans-ips").replaceChildren(...ips.map(b =>
+            el("tr", {},
+                el("td", {}, el("code", {}, b.ip)),
+                el("td", {}, b.reason),
+                el("td", {}, b.date),
+                el("td", {}, b.bannedBy),
+                el("td", {}, deleteButton(() => removeBan("ip", b.ip))))));
+        setText("staff-bans-msg", users.length || ips.length ? "" : "Nenhum banimento registrado.");
+    } catch (error) {
+        setText("staff-bans-msg", `Não foi possível carregar os bans: ${(error as Error).message}`);
+    }
+}
+
+function deleteButton(onClick: () => void): HTMLButtonElement {
+    const button = el("button", { class: "btn btn--ghost btn--sm", type: "button" }, "Remover") as HTMLButtonElement;
+    button.addEventListener("click", onClick);
+    return button;
+}
+
+async function removeBan(type: "user" | "ip", id: string): Promise<void> {
+    if (!window.confirm(`Remover o ban de ${id}?`)) return;
+    try {
+        await staffFetch(`/api/staff/bans/${type}/${encodeURIComponent(id)}`, { method: "DELETE" });
+        setText("staff-bans-msg", "Ban removido.");
+        await refreshBans();
+    } catch (error) {
+        setText("staff-bans-msg", `Erro ao remover: ${(error as Error).message}`);
+    }
+}
+
+async function refreshStaffProfiles(): Promise<void> {
+    try {
+        const { profiles } = (await staffFetch("/api/staff/profiles")) as {
+            profiles: { profileId: string; badges: number; revision: number; updatedAt: string }[];
+        };
+        $("staff-profiles-list").replaceChildren(...profiles.map(p => {
+            const button = el("button", { class: "btn btn--ghost btn--sm", type: "button" }, "Abrir") as HTMLButtonElement;
+            button.addEventListener("click", () => {
+                ($("badge-user-id") as HTMLInputElement).value = p.profileId;
+                void loadBadges();
+            });
+            return el("li", {}, el("code", {}, p.profileId), ` — ${p.badges} badge(s) · revisão ${p.revision} `, button);
+        }));
+        if (!profiles.length) setText("staff-profiles-list", "Nenhum usuário com badges registradas.");
+    } catch (error) {
+        setText("staff-profiles-list", `Não foi possível listar os perfis: ${(error as Error).message}`);
+    }
+}
+
+function renderDraftBadges(): void {
+    const list = $("badge-current");
+    list.replaceChildren(...draftBadges.map(badge => {
+        const remove = el("button", { class: "btn btn--ghost btn--sm", type: "button" }, "Remover") as HTMLButtonElement;
+        remove.addEventListener("click", () => {
+            draftBadges = draftBadges.filter(b => b.id !== badge.id);
+            renderDraftBadges();
+        });
+        const img = el("img", { class: "staff__badge-icon", src: badge.icon, alt: "" }) as HTMLImageElement;
+        return el("li", { class: "staff__badge" }, img,
+            el("div", {}, el("strong", {}, badge.name), el("span", {}, ` (${badge.id}) — ${badge.description}`)), remove);
+    }));
+    if (!draftBadges.length) setText("badge-current", "Sem badges. Adicione uma abaixo e salve.");
+}
+
+async function loadBadges(): Promise<void> {
+    const userId = ($("badge-user-id") as HTMLInputElement).value.trim();
+    if (!/^\d{17,20}$/.test(userId)) {
+        setText("badge-msg", "ID do Discord inválido: 17 a 20 dígitos.");
+        return;
+    }
+    draftUserId = userId;
+    try {
+        const profile = (await staffFetch(`/api/staff/profiles/${userId}/badges`)) as StaffProfile;
+        draftBadges = profile.badges;
+        setText("badge-msg", `Perfil carregado: ${profile.badges.length} badge(s) · revisão ${profile.revision}.` +
+            (profile.layout ? ` Layout do usuário: ordem [${(profile.layout.order || []).join(", ")}], ocultas [${(profile.layout.hidden || []).join(", ")}].` : " Sem layout publicado pelo usuário."));
+    } catch (error) {
+        draftBadges = [];
+        setText("badge-msg", `Sem badges registradas para esse usuário (${(error as Error).message}). Você pode adicionar e salvar.`);
+    }
+    renderDraftBadges();
+}
+
+async function fileToWebpDataUrl(file: File): Promise<string> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível processar a imagem.");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/webp", 0.9);
+}
+
+function wireStaff(): void {
+    const tokenInput = $("staff-token") as HTMLInputElement;
+    tokenInput.addEventListener("change", () => void refreshStaff());
+    ($("ban-add") as HTMLButtonElement).addEventListener("click", async () => {
+        const type = ($("ban-type") as HTMLSelectElement).value as "user" | "ip";
+        const id = ($("ban-id") as HTMLInputElement).value.trim();
+        const reason = ($("ban-reason") as HTMLInputElement).value.trim();
+        if (!id || !reason) {
+            setText("ban-msg", "Informe o ID/IP e o motivo.");
+            return;
+        }
+        try {
+            await staffFetch("/api/staff/bans", { method: "POST", body: JSON.stringify({ type, id, reason }) });
+            setText("ban-msg", "Ban adicionado.");
+            ($("ban-id") as HTMLInputElement).value = "";
+            ($("ban-reason") as HTMLInputElement).value = "";
+            await refreshBans();
+        } catch (error) {
+            setText("ban-msg", `Erro ao adicionar: ${(error as Error).message}`);
+        }
+    });
+    ($("badge-load") as HTMLButtonElement).addEventListener("click", () => void loadBadges());
+    ($("badge-icon-file") as HTMLInputElement).addEventListener("change", async event => {
+        const file = (event.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        try {
+            const dataUrl = await fileToWebpDataUrl(file);
+            ($("badge-icon-text") as HTMLTextAreaElement).value = dataUrl;
+            ($("badge-icon-preview") as HTMLImageElement).src = dataUrl;
+            ($("badge-icon-preview") as HTMLImageElement).hidden = false;
+            setText("badge-msg", `Imagem convertida para WebP (${(dataUrl.length / 1024).toFixed(0)} KB em base64).`);
+        } catch {
+            setText("badge-msg", "Não foi possível converter essa imagem. Envie um PNG ou JPG.");
+        }
+    });
+    ($("badge-icon-text") as HTMLTextAreaElement).addEventListener("input", event => {
+        const value = (event.target as HTMLTextAreaElement).value.trim();
+        const preview = $("badge-icon-preview") as HTMLImageElement;
+        if (BADGE_ICON_RE.test(value)) {
+            preview.src = value;
+            preview.hidden = false;
+        } else {
+            preview.hidden = true;
+        }
+    });
+    ($("badge-add") as HTMLButtonElement).addEventListener("click", () => {
+        if (!draftUserId) {
+            setText("badge-msg", "Carregue um usuário primeiro.");
+            return;
+        }
+        const badge: StaffBadge = {
+            id: ($("badge-id") as HTMLInputElement).value.trim(),
+            name: ($("badge-name") as HTMLInputElement).value.trim(),
+            description: ($("badge-desc") as HTMLInputElement).value.trim(),
+            icon: ($("badge-icon-text") as HTMLTextAreaElement).value.trim()
+        };
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(badge.id) || !badge.name || !badge.description || !BADGE_ICON_RE.test(badge.icon)) {
+            setText("badge-msg", "Badge inválida: id (letras, números, _ ou -, até 80), nome e descrição são obrigatórios, e o ícone precisa ser data:image/webp;base64,... (use o campo de arquivo para converter uma imagem).");
+            return;
+        }
+        if (draftBadges.some(b => b.id === badge.id)) {
+            setText("badge-msg", `Já existe uma badge com o id ${badge.id} neste perfil.`);
+            return;
+        }
+        draftBadges = [...draftBadges, badge];
+        for (const id of ["badge-id", "badge-name", "badge-desc", "badge-icon-text"]) {
+            ($(id) as HTMLInputElement).value = "";
+        }
+        ($("badge-icon-preview") as HTMLImageElement).hidden = true;
+        ($("badge-icon-file") as HTMLInputElement).value = "";
+        renderDraftBadges();
+    });
+    ($("badge-save") as HTMLButtonElement).addEventListener("click", async () => {
+        if (!draftUserId) {
+            setText("badge-msg", "Carregue um usuário primeiro.");
+            return;
+        }
+        try {
+            const profile = (await staffFetch(`/api/staff/profiles/${draftUserId}/badges`, {
+                method: "PUT",
+                body: JSON.stringify({ badges: draftBadges })
+            })) as StaffProfile;
+            setText("badge-msg", `Badges salvas (revisão ${profile.revision}). O cliente passa a recebê-las em GET /api/client/profiles/${draftUserId}/badges.`);
+            await refreshStaffProfiles();
+        } catch (error) {
+            setText("badge-msg", `Erro ao salvar: ${(error as Error).message}`);
+        }
+    });
+    ($("badge-clear") as HTMLButtonElement).addEventListener("click", async () => {
+        if (!draftUserId || !window.confirm(`Remover TODAS as badges de ${draftUserId}?`)) return;
+        try {
+            await staffFetch(`/api/staff/profiles/${draftUserId}/badges`, { method: "DELETE" });
+            draftBadges = [];
+            renderDraftBadges();
+            setText("badge-msg", "Badges removidas.");
+            await refreshStaffProfiles();
+        } catch (error) {
+            setText("badge-msg", `Erro ao remover: ${(error as Error).message}`);
+        }
+    });
+}
+
+try {
+    wireStaff();
+} catch {
+    /* a seção staff só existe na página completa */
+}
