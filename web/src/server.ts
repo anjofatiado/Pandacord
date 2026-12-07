@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { readFile, writeFile, rename, mkdir, stat } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir, stat, readdir } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,6 +126,99 @@ export function resetReleaseCache(): void {
     releaseCache = { at: 0, value: null };
 }
 
+// ---------- Lista de releases (com cache em memória) ----------
+
+interface ReleaseListItem {
+    tag: string;
+    name: string;
+    publishedAt: string;
+    draft: boolean;
+    prerelease: boolean;
+    url: string;
+}
+
+let releasesListCache: { at: number; value: ReleaseListItem[] | null } = { at: 0, value: null };
+
+async function fetchReleasesList(): Promise<ReleaseListItem[]> {
+    const now = Date.now();
+    if (releasesListCache.value && now - releasesListCache.at < config.cacheMs) return releasesListCache.value;
+    const response = await fetch(`https://api.github.com/repos/${config.repository}/releases?per_page=100`, {
+        headers: {
+            Accept: "application/vnd.github+json",
+            "User-Agent": "Pandacord-Web",
+            ...(config.githubToken ? { Authorization: `Bearer ${config.githubToken}` } : {})
+        },
+        signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) throw new Error(`GitHub respondeu ${response.status}`);
+    const data = (await response.json()) as {
+        tag_name?: string;
+        name?: string;
+        published_at?: string;
+        draft?: boolean;
+        prerelease?: boolean;
+        html_url?: string;
+    }[];
+    const value: ReleaseListItem[] = (Array.isArray(data) ? data : []).map(item => ({
+        tag: item.tag_name || "",
+        name: item.name || "",
+        publishedAt: item.published_at || "",
+        draft: Boolean(item.draft),
+        prerelease: Boolean(item.prerelease),
+        url: item.html_url || ""
+    }));
+    releasesListCache = { at: now, value };
+    return value;
+}
+
+export function resetReleasesListCache(): void {
+    releasesListCache = { at: 0, value: null };
+}
+
+// ---------- Plugins próprios do Pandacord (lidos do código do mod) ----------
+
+const PLUGINS_DIR = join(WEB_ROOT, "..", "mod", "src", "pandacordplugins");
+
+export interface OwnPlugin {
+    id: string;
+    name: string;
+    description: string;
+}
+
+let pluginsCache: { at: number; value: OwnPlugin[] | null } = { at: 0, value: null };
+
+async function fetchOwnPlugins(): Promise<OwnPlugin[]> {
+    const now = Date.now();
+    if (pluginsCache.value && now - pluginsCache.at < config.cacheMs) return pluginsCache.value;
+    const entries = await readdir(PLUGINS_DIR, { withFileTypes: true });
+    const plugins: OwnPlugin[] = [];
+    for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name.startsWith("_")) continue;
+        const dir = join(PLUGINS_DIR, entry.name);
+        let source: string | null = null;
+        for (const file of ["index.tsx", "index.ts"]) {
+            try {
+                source = await readFile(join(dir, file), "utf8");
+                break;
+            } catch {
+                /* tenta o próximo nome de arquivo */
+            }
+        }
+        if (!source) continue;
+        const definition = source.slice(Math.max(0, source.indexOf("definePlugin({")));
+        const name = definition.match(/name:\s*"([^"]+)"/)?.[1];
+        const description = definition.match(/description:\s*"([^"]+)"/)?.[1];
+        if (name && description) plugins.push({ id: entry.name, name, description });
+    }
+    plugins.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    pluginsCache = { at: now, value: plugins };
+    return plugins;
+}
+
+export function resetPluginsCache(): void {
+    pluginsCache = { at: 0, value: null };
+}
+
 interface Stats {
     downloads: Record<string, number>;
     installs: number;
@@ -224,6 +317,7 @@ async function readJson(req: IncomingMessage, limit = 4096): Promise<Record<stri
 }
 
 const PLATFORMS = new Set(["windows", "linux"]);
+const KNOWN_PLATFORMS = ["windows", "windows-cli", "linux-x64", "linux-arm64", "android", "asar"];
 function validReport(body: Record<string, unknown>): body is { platform: string; version: string } {
     return PLATFORMS.has(body.platform as string) && typeof body.version === "string" && body.version.length <= 40;
 }
@@ -246,9 +340,47 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
         }
     }
 
+    if (path === "/api/releases" && req.method === "GET") {
+        const rawLimit = Number(url.searchParams.get("limit") ?? "10");
+        const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.floor(rawLimit))) : 10;
+        try {
+            const releases = await fetchReleasesList();
+            return sendJson(res, 200, releases.slice(0, limit), { "Cache-Control": "public, max-age=60" });
+        } catch (error) {
+            return sendJson(res, 502, { error: "Não foi possível consultar as versões agora.", detail: (error as Error).message });
+        }
+    }
+
+    if (path === "/api/changelog" && req.method === "GET") {
+        try {
+            const release = await fetchLatestRelease();
+            return sendJson(res, 200, {
+                tag: release.tag,
+                name: release.name,
+                body: release.notes,
+                publishedAt: release.publishedAt,
+                url: release.url
+            }, { "Cache-Control": "public, max-age=60" });
+        } catch (error) {
+            return sendJson(res, 502, { error: "Não foi possível consultar a última versão agora.", detail: (error as Error).message });
+        }
+    }
+
+    if (path === "/api/plugins" && req.method === "GET") {
+        try {
+            const plugins = await fetchOwnPlugins();
+            return sendJson(res, 200, { count: plugins.length, plugins }, { "Cache-Control": "public, max-age=60" });
+        } catch (error) {
+            return sendJson(res, 502, { error: "Não foi possível listar os plugins agora.", detail: (error as Error).message });
+        }
+    }
+
     const download = path.match(/^\/api\/download\/([a-z0-9-]+)$/);
     if (download && (req.method === "GET" || req.method === "HEAD")) {
         if (rateLimited(ip, "download", 60, 60_000)) return sendJson(res, 429, { error: "Muitas requisições." });
+        if (!KNOWN_PLATFORMS.includes(download[1])) {
+            return sendJson(res, 404, { error: `Plataforma desconhecida: ${download[1]}.`, platforms: KNOWN_PLATFORMS });
+        }
         try {
             const release = await fetchLatestRelease();
             const asset = release.assets.find(a => a.platform === download[1]);
