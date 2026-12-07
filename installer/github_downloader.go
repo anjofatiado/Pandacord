@@ -139,6 +139,49 @@ func InitGithubDownloader() {
 	}
 }
 
+// validatePandacordAsar checks that path holds a usable Pandacord build.
+//
+// A truncated or corrupt build is worse than no build at all: the
+// installer would happily patch Discord to require it, and Discord
+// would then crash on launch when the main process tries to load it.
+// The build banner ("// Pandacord <hash>") sits at the very start of
+// the bundle, so a truncated download can still contain it — a size
+// check is needed as well.
+const minPandacordAsarSize = 1024 * 1024
+
+var pandacordBannerRe = regexp.MustCompile(`// Pandacord \w+`)
+
+func validatePandacordAsar(asarPath string) error {
+	stat, err := os.Stat(asarPath)
+	if err != nil {
+		return fmt.Errorf("Pandacord build not found at %s: %w", asarPath, err)
+	}
+	// Dev install: a directory containing main.js
+	if stat.IsDir() {
+		if _, err := os.Stat(path.Join(asarPath, "main.js")); err != nil {
+			return fmt.Errorf("Pandacord dev directory at %s has no main.js: %w", asarPath, err)
+		}
+		return nil
+	}
+	if stat.Size() < minPandacordAsarSize {
+		return fmt.Errorf("Pandacord build at %s is only %d bytes (expected at least %d) — the download was probably truncated", asarPath, stat.Size(), minPandacordAsarSize)
+	}
+	f, err := os.Open(asarPath)
+	if err != nil {
+		return fmt.Errorf("cannot open Pandacord build at %s: %w", asarPath, err)
+	}
+	defer f.Close()
+	head := make([]byte, 64*1024)
+	n, err := io.ReadFull(f, head)
+	if err != nil && err != io.ErrUnexpectedEOF {
+		return fmt.Errorf("cannot read Pandacord build at %s: %w", asarPath, err)
+	}
+	if !pandacordBannerRe.Match(head[:n]) {
+		return fmt.Errorf("Pandacord build at %s has no build banner — the file is corrupt or not a Pandacord build", asarPath)
+	}
+	return nil
+}
+
 func installLatestBuilds() (retErr error) {
 	Log.Debug("Installing latest builds...")
 
@@ -175,25 +218,57 @@ func installLatestBuilds() (retErr error) {
 		Log.Error("Failed to download desktop.asar:", retErr)
 		return
 	}
-	out, err := os.OpenFile(EquicordDirectory, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+
+	// Download to a temp file in the same directory first. Writing
+	// straight to EquicordDirectory would truncate a good install on
+	// failure and leave a corrupt asar behind, which crashes Discord
+	// on launch. Only move it into place once it is fully validated.
+	dir := path.Dir(EquicordDirectory)
+	tmp, err := os.CreateTemp(dir, ".pandacord-download-*")
 	if err != nil {
-		Log.Error("Failed to create", EquicordDirectory+":", err)
+		retErr = fmt.Errorf("Failed to create temp download file: %w", err)
+		Log.Error(retErr)
+		return
+	}
+	tmpName := tmp.Name()
+	defer func() {
+		_ = tmp.Close()
+		if retErr != nil {
+			_ = os.Remove(tmpName)
+		}
+	}()
+
+	read, err := io.Copy(tmp, res.Body)
+	if err != nil {
+		Log.Error("Failed to download to", tmpName+":", err)
 		retErr = err
 		return
 	}
-	defer out.Close()
-	read, err := io.Copy(out, res.Body)
-	if err != nil {
-		Log.Error("Failed to download to", EquicordDirectory+":", err)
+	if err := tmp.Close(); err != nil {
+		Log.Error("Failed to close", tmpName+":", err)
 		retErr = err
 		return
 	}
-	contentLength := res.Header.Get("Content-Length")
-	expected := strconv.FormatInt(read, 10)
-	if expected != contentLength {
-		err = errors.New("Unexpected end of input. Content-Length was " + contentLength + ", but I only read " + expected)
-		Log.Error(err.Error())
+	// Only enforce Content-Length when the server actually sent one.
+	// Some CDNs omit it (chunked encoding); rejecting a complete
+	// download as "unexpected end of input" would break installs.
+	if contentLength := res.Header.Get("Content-Length"); contentLength != "" {
+		if expected := strconv.FormatInt(read, 10); expected != contentLength {
+			retErr = errors.New("Unexpected end of input. Content-Length was " + contentLength + ", but I only read " + expected)
+			Log.Error(retErr.Error())
+			return
+		}
+	}
+
+	if err := validatePandacordAsar(tmpName); err != nil {
+		Log.Error("Downloaded Pandacord build failed validation:", err)
 		retErr = err
+		return
+	}
+
+	if err := os.Rename(tmpName, EquicordDirectory); err != nil {
+		retErr = fmt.Errorf("Failed to install downloaded build: %w", err)
+		Log.Error(retErr)
 		return
 	}
 
@@ -214,4 +289,3 @@ func validateStableRelease(release GithubRelease) error {
 	}
 	return errors.New("Stable Pandacord release has no desktop.asar")
 }
-
