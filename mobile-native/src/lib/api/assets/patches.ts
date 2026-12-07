@@ -9,9 +9,6 @@ interface AssetModule {
 
 export let assetsModule: AssetModule;
 
-/**
- * @internal
- */
 export function patchAssets(module: AssetModule) {
     if (assetsModule) return;
     assetsModule = module;

@@ -13,15 +13,10 @@ import * as fonts from "./addons/fonts/index.js";
 import * as plugins from "./addons/plugins/index.js";
 import * as themes from "./addons/themes/index.js";
 
-/** @internal */
 export * as _jsx from "react/jsx-runtime";
 
 import { proxyLazy } from "./utils/lazy";
 
-/**
- * @internal
- * @deprecated Moved to top level (bunny.*)
- */
 export const managers = proxyLazy(() => {
     console.warn("bunny.managers.* is deprecated, and moved the top level (bunny.*). bunny.managers will be eventually removed soon");
 

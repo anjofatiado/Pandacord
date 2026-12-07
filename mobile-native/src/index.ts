@@ -18,7 +18,6 @@ import { initDebugger } from "@lib/api/debug";
 import * as lib from "./lib";
 
 export default async () => {
-    // Load everything in parallel
 
     await Promise.all([
         initThemes(),
@@ -37,15 +36,12 @@ export default async () => {
         initPlugins(),
         VdPluginManager.initPlugins(),
     ]).then(
-        // Push them all to unloader
         u => u.forEach(f => f && lib.unload.push(f))
     );
 
     initDebugger()
 
-    // Assign window object
     window.bunny = lib;
 
-    // We good :)
     logger.log("Pandacord is ready!");
 };

@@ -9,7 +9,6 @@ export default function ThemeCard({ item: theme }: CardWrapper<VdThemeInfo>) {
   const navigation = NavigationNative.useNavigation();
   const [removed, setRemoved] = React.useState(false);
 
-  // This is needed because of React™
   if (removed) return null;
 
   const { authors } = theme.data;

@@ -11,7 +11,6 @@ export interface Asset {
     type: string;
 }
 
-// Cache common usage
 const _nameToAssetCache = {} as Record<string, Asset>;
 
 export function* iterateAssets() {
@@ -28,16 +27,12 @@ export function* iterateAssets() {
     }
 }
 
-// Apply additional properties for convenience
 function getAssetById(id: number): Asset {
     const asset = assetsModule.getAssetByID(id);
     if (!asset) return asset;
     return Object.assign(asset, { id });
 }
 
-/**
- * Returns the first asset registry by its registry id (number), name (string) or given filter (function)
- */
 export function findAsset(id: number): Asset | undefined;
 export function findAsset(name: string): Asset | undefined;
 export function findAsset(filter: (a: Asset) => boolean): Asset | undefined;
@@ -71,9 +66,6 @@ export function filterAssets(param: string | ((a: Asset) => boolean)) {
     return filteredAssets;
 }
 
-/**
- * Returns the first asset ID in the registry with the given name
- */
 export function findAssetId(name: string) {
     return findAsset(name)?.id;
 }

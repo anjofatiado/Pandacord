@@ -25,10 +25,6 @@ import {
 } from "@metro/common/components";
 import { View } from "react-native";
 
-/**
- * Theme options have been changed from radio groups to individual switches
- * for better UX. Each option can now be toggled independently.
- */
 
 export default function Themes() {
   useProxy(settings);
@@ -72,8 +68,7 @@ export default function Themes() {
           <ActionSheet>
             <BottomSheetTitleHeader title="Options" />
             <View style={{ paddingVertical: 20, gap: 12 }}>
-              {/* Changed from TableRadioGroup to individual TableSwitchRow components
-                  for better UX - users can now toggle options individually */}
+              { }
               <TableRowGroup title="Override Theme Type">
                 <TableSwitchRow
                   label="Auto"

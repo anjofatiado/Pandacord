@@ -14,8 +14,6 @@ import { showToast } from "@ui/toasts";
 
 type PostType = "Plugin" | "Theme";
 
-// const ForumPostLongPressActionSheet = findByNameProxy("ForumPostLongPressActionSheet", false);
-// const { ActionSheetRow } = findByPropsProxy("ActionSheetRow");
 const { useFirstForumPostMessage } = lazyDestructure(() => findByProps("useFirstForumPostMessage"));
 const forumReactions = findByPropsLazy("MostCommonForumPostReaction");
 
@@ -41,7 +39,6 @@ const postMap = {
 function useExtractThreadContent(thread: any, _firstMessage = null, actionSheet = false): ([PostType, string]) | void {
     if (thread.guild_id !== KETTU_DISCORD_SERVER_ID) return;
 
-    // Determine what type of addon this is.
     let postType: PostType;
     if (thread.parent_id === KETTU_PLUGINS_CHANNEL_ID) {
         postType = "Plugin";
@@ -54,7 +51,6 @@ function useExtractThreadContent(thread: any, _firstMessage = null, actionSheet 
     const urls = firstMessage?.content?.match(HTTP_REGEX_MULTI)?.filter(postMap[postType].urlsFilter);
     if (!urls || !urls[0]) return;
 
-    // Sync with lib/managers/plugins
     if (postType === "Plugin" && !urls[0].endsWith("/")) urls[0] += "/";
 
     return [postType, urls[0]];
@@ -86,23 +82,8 @@ function useInstaller(thread: any, firstMessage = null, actionSheet = false): [t
     return [false, postType, isInstalled, isInstalling, installOrRemove];
 }
 
-// // apparently broken???
-// const actionSheetPatch = () => after("default", ForumPostLongPressActionSheet, ([{ thread }], res) => {
-//     const [shouldReturn, postType, installed, loading, installOrRemove] = useInstaller(thread);
-//     if (shouldReturn) return;
 
-//     const actions = findInReactTree(res, t => t?.[0]?.key);
-//     const ActionsSection = actions[0].type;
 
-//     actions.unshift(<ActionsSection key="install">
-//         <ActionSheetRow
-//             icon={<ActionSheetRow.Icon source={getAssetIDByName(installed ? "ic_message_delete" : "DownloadIcon")} />}
-//             label={formatString(installed ? "UNINSTALL_TITLE" : "INSTALL_TITLE", { title: postType })}
-//             disabled={loading}
-//             onPress={installOrRemove}
-//         />
-//     </ActionsSection>);
-// });
 
 const installButtonPatch = () => after("MostCommonForumPostReaction", forumReactions, ([{ thread, firstMessage }], res) => {
     const [shouldReturn, _, installed, loading, installOrRemove] = useInstaller(thread, firstMessage, true);
@@ -115,7 +96,6 @@ const installButtonPatch = () => after("MostCommonForumPostReaction", forumReact
                 size="sm"
                 loading={loading}
                 disabled={loading}
-                // variant={installed ? "destructive" : "primary"} crashes older version because "destructive" was renamed from "danger" and there's no sane way for compat check horror
                 variant={installed ? "secondary" : "primary"}
                 text={installed ? Strings.UNINSTALL : Strings.INSTALL}
                 onPress={installOrRemove}
@@ -128,7 +108,6 @@ const installButtonPatch = () => after("MostCommonForumPostReaction", forumReact
 
 export default () => {
     const patches = [
-        // actionSheetPatch(),
         installButtonPatch()
     ];
 

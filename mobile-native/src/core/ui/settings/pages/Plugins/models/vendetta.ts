@@ -28,7 +28,6 @@ export default function unifyVdPlugin(
         : VdPluginManager.stopPlugin(vdPlugin.id);
     },
     resolveSheetComponent() {
-      // Return a Promise resolving to the unified PluginInfoActionSheet for consistency
       return Promise.resolve({
         default: require("../sheets/PluginInfoActionSheet").default,
       });

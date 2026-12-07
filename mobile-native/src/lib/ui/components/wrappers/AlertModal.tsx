@@ -19,7 +19,6 @@ export const AlertActionButton = _AlertActionButton as ComponentType<ActionButto
 export default function AlertModal(props: Record<string, unknown>) {
     const forwardFailedModal = findByFilePath("modules/forwarding/native/ForwardFailedAlertModal.tsx");
 
-    // ponyfill for extraContent
     if (!forwardFailedModal && "extraContent" in props) {
         props.content = (
             <View style={{ gap: 16 }}>

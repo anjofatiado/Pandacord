@@ -23,7 +23,6 @@ const useStyles = createStyles({
     },
 });
 
-// iOS doesn't support the selectable property on RN.Text...
 const InputBasedCodeblock = ({ style, children }: CodeblockProps) => <TextInput editable={false} multiline style={[useStyles().codeBlock, style && style]} value={children} />;
 const TextBasedCodeblock = ({ selectable, style, children }: CodeblockProps) => <Text selectable={selectable} style={[useStyles().codeBlock, style && style]}>{children}</Text>;
 

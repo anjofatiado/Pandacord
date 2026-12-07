@@ -19,7 +19,6 @@ function cleanup() {
     bump();
 }
 
-/** @internal */
 export function connectRdt(url: string, quiet?: boolean) {
     if (!isReactDevToolsPreloaded() || rdtClient) return;
 

@@ -36,12 +36,12 @@ for (const key in metroModules) {
 
             const { 1: metroRequire, 4: moduleObject } = args;
 
-            args[2 /* metroImportDefault */] = id => {
+            args[2 ] = id => {
                 const exps = metroRequire(id);
                 return exps && exps.__esModule ? exps.default : exps;
             };
 
-            args[3 /* metroImportAll */] = id => {
+            args[3 ] = id => {
                 const exps = metroRequire(id);
                 if (exps && exps.__esModule) return exps;
 
@@ -59,11 +59,10 @@ for (const key in metroModules) {
             }
 
             _importingModuleId = originalImportingId;
-        }) as any); // If only spitroast had better types
+        }) as any);
     }
 }
 
-/** Makes the module associated with the specified ID non-enumberable. */
 function blacklistModule(id: number) {
     Object.defineProperty(metroModules, id, { enumerable: false });
     blacklistedIds.add(id);
@@ -81,7 +80,6 @@ function isBadExports(exports: any) {
 function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
     indexExportsFlags(id, moduleExports);
 
-    // Temporary
     moduleExports.initSentry &&= () => undefined;
     if (moduleExports.default?.track && moduleExports.default.trackMaker)
         moduleExports.default.track = () => Promise.resolve();
@@ -90,7 +88,6 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
         require("@lib/api/assets/patches").patchAssets(moduleExports);
     }
 
-    // There are modules registering the same native component
     if (!patchedNativeComponentRegistry && ["customBubblingEventTypes", "customDirectEventTypes", "register", "get"].every(x => moduleExports[x])) {
         instead("register", moduleExports, ([name, cb]: any, origFunc: any) => {
             try {
@@ -104,12 +101,10 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
     }
 
 
-    // Hook DeveloperExperimentStore
     if (moduleExports?.default?.constructor?.displayName === "DeveloperExperimentStore") {
         moduleExports.default = new Proxy(moduleExports.default, {
             get(target, property, receiver) {
                 if (property === "isDeveloper") {
-                    // Hopefully won't explode accessing it here :3
                     const { settings } = require("@lib/api/settings");
                     return settings.enableDiscordDeveloperSettings ?? false;
                 }
@@ -127,14 +122,12 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
         patchedImportTracker = true;
     }
 
-    // Funny infinity recursion caused by a race condition
     if (!patchedInspectSource && window["__core-js_shared__"]) {
         const inspect = (f: unknown) => typeof f === "function" && functionToString.apply(f, []);
         window["__core-js_shared__"].inspectSource = inspect;
         patchedInspectSource = true;
     }
 
-    //
     if (moduleExports.findHostInstance_DEPRECATED) {
         const prevExports = metroModules[id - 1]?.publicModule.exports;
         const inc = prevExports.default?.reactProfilingEnabled ? 1 : -1;
@@ -143,7 +136,6 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
         }
     }
 
-    // Hindi timestamps moment
     if (moduleExports.isMoment) {
         instead("defineLocale", moduleExports, (args: [string], orig: (lcl: string) => string) => {
             const origLocale = moduleExports.locale();
@@ -182,7 +174,6 @@ export function requireModule(id: Metro.ModuleID) {
         return metroRequire(id);
     }
 
-    // Disable Internal RN error reporting logic
     const originalHandler = ErrorUtils.getGlobalHandler();
     ErrorUtils.setGlobalHandler(noopHandler);
 
@@ -194,7 +185,6 @@ export function requireModule(id: Metro.ModuleID) {
         moduleExports = undefined;
     }
 
-    // Done initializing! Now, revert our hacks
     ErrorUtils.setGlobalHandler(originalHandler);
 
     return moduleExports;

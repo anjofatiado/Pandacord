@@ -27,10 +27,8 @@ async function initializeKettu() {
 }
 
 if (typeof window.__r === "undefined") {
-    // Used for storing the current require function for the global.__r getter defined below
     var _requireFunc: any;
 
-    // Calls from the native side are deferred until the index.ts(x) is loaded
     interface DeferredQueue {
         object: any;
         method: string;
@@ -55,7 +53,6 @@ if (typeof window.__r === "undefined") {
                 return returnWith ? returnWith(queue) : undefined;
             }
 
-            // If the condition is not met, we execute the original method immediately
             return original.apply(this, args);
         });
 
@@ -77,14 +74,11 @@ if (typeof window.__r === "undefined") {
     }
 
     const onceIndexRequired = (originalRequire: Metro.RequireFn) => {
-        // We hold calls from the native side
         if (window.__fbBatchedBridge) {
             const batchedBridge = window.__fbBatchedBridge;
             deferMethodExecution(
                 batchedBridge,
                 "callFunctionReturnFlushedQueue",
-                // If the call is to AppRegistry, we want to defer it because it is not yet registered (Revenge delays it)
-                // Same goes to the non-callable modules, which are not registered yet, so we ensure that only registered ones can get through
                 (...args) => args[0] === "AppRegistry" || !batchedBridge.getCallableModule(args[0]),
                 ({ args }) => {
                     if (batchedBridge.getCallableModule(args[0])) {
@@ -95,7 +89,6 @@ if (typeof window.__r === "undefined") {
             );
         }
 
-        // Introduced since RN New Architecture
         if (window.RN$AppRegistry) {
             deferMethodExecution(window.RN$AppRegistry, "runApplication");
         }
@@ -118,9 +111,7 @@ if (typeof window.__r === "undefined") {
             configurable: true,
             get: () => _requireFunc,
             set(v) {
-                // _requireFunc is required here, because using 'this' here errors for some unknown reason
                 _requireFunc = function patchedRequire(a: number) {
-                    // Initializing index.ts(x)
                     if (a === 0) {
                         if (window.modules instanceof Map) window.modules = Object.fromEntries(window.modules);
                         onceIndexRequired(v);

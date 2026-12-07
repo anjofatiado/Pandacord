@@ -65,7 +65,6 @@ export default () => {
             const urlType = typeFromUrl(url);
             if (!urlType) return orig.apply(this, args);
 
-            // Make clicking on theme links only work in #themes, should there be a theme proxy in the future, this can be removed.
             if (urlType === "theme" && getChannel(getChannelId())?.parent_id !== VD_THEMES_CHANNEL_ID) return orig.apply(this, args);
 
             showConfirmationAlert({

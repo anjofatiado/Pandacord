@@ -303,7 +303,6 @@ export default function BrowserPage() {
             } else if (isPluginMode && data.OFFICIAL_PLUGINS) {
                 addonList = data.OFFICIAL_PLUGINS;
             } else if (!isPluginMode) {
-                // Handle any other structure for themes - try common property names
                 addonList = data.OFFICIAL_THEMES || data.themes || data.THEMES || data.items || [];
             }
 

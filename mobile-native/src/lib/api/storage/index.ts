@@ -184,7 +184,6 @@ export function awaitStorage(...proxies: any[]) {
     return Promise.all(proxies.map(proxy => proxy[storagePromiseSymbol]));
 }
 
-/** @internal */
 export function getPreloadedStorage<T extends object = {}>(path: string): T | undefined {
     return _loadedStorage[path];
 }

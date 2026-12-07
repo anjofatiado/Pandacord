@@ -161,7 +161,6 @@ const filePathFixer = (file: string): string => Platform.select({
 
 const getMMKVPath = (name: string): string => {
     if (ILLEGAL_CHARS_REGEX.test(name)) {
-        // Replace forbidden characters with hyphens
         name = name.replace(ILLEGAL_CHARS_REGEX, "-").replace(/-+/g, "-");
     }
 
@@ -189,7 +188,6 @@ export const createMMKVBackend = (store: string, defaultData = {}) => {
 
         let oldData = await NativeCacheModule.getItem(store) ?? defaultStr;
 
-        // From the testing on Android, it seems to return this if the data is too large
         if (oldData === "!!LARGE_VALUE!!") {
             const cachePath = `${NativeFileModule.getConstants().CacheDirPath}/mmkv/${store}`;
             if (await NativeFileModule.fileExists(cachePath)) {

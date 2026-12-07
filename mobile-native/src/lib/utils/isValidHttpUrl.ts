@@ -1,4 +1,3 @@
-// https://stackoverflow.com/a/43467144/15031462
 export default function isValidHttpUrl(input: string) {
     let url: URL;
 

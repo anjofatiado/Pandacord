@@ -1,4 +1,3 @@
-// Good luck reading this!
 import { lazy } from "react";
 import type { ImageURISource } from "react-native";
 
@@ -24,9 +23,6 @@ export function registerSection(section: { name: string; items: RowConfig[]; }) 
     return () => delete registeredSections[section.name];
 }
 
-/**
- * @internal
- */
 export function patchSettings() {
     const unpatches = new Array<() => boolean>;
 

@@ -70,9 +70,7 @@ function polyfillVendettaLoaderIdentity() {
         };
 
         Object.defineProperty(globalThis, "__vendetta_theme", {
-            // get: () => getStoredTheme(),
             get: () => {
-                // PyonXposed only returns keys it parses, making custom keys like Themes+' to gone
                 const id = getStoredTheme()?.id;
                 if (!id) return null;
 
@@ -109,7 +107,6 @@ export function getVendettaLoaderIdentity(): VendettaLoaderIdentity | null {
     return polyfillVendettaLoaderIdentity();
 }
 
-// add to __vendetta_loader anyway
 getVendettaLoaderIdentity();
 
 export function getLoaderName() {
@@ -144,7 +141,7 @@ export function isThemeSupported() {
     } else if (isVendettaLoader()) {
         return vendettaLoaderIdentity!!.features.themes != null;
     } else if (isRa1nLoader()) {
-        return false; // Ra1n has theme support disabled, this is here just to make sure it doesnt think it does
+        return false;
     }
 
     return false;
@@ -246,6 +243,5 @@ export function isFontSupported() {
 }
 
 export async function clearBundle() {
-    // TODO: This should be not be hardcoded, maybe put in loader.json?
     return void await removeCacheFile("bundle.js");
 }

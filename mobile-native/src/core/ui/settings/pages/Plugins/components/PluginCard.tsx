@@ -30,7 +30,6 @@ function Title() {
   const styles = usePluginCardStyles();
   const { plugin, result } = useCardContext();
 
-  // could be empty if the plugin name is irrelevant!
   const highlightedNode = result[0].highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}
@@ -59,7 +58,6 @@ function Authors() {
 
   if (!plugin.authors) return null;
 
-  // could be empty if the author(s) are irrelevant with the search!
   const highlightedNode = result[2].highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}
@@ -93,7 +91,6 @@ function Authors() {
 function Description() {
   const { plugin, result } = useCardContext();
 
-  // could be empty if the description is irrelevant with the search!
   const highlightedNode = result[1].highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}

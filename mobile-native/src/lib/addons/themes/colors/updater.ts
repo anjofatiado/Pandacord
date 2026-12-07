@@ -19,7 +19,6 @@ interface InternalColorRef {
     lastSetDiscordTheme: string;
 }
 
-/** @internal */
 export const _colorRef: InternalColorRef = {
     current: null,
     key: `bn-theme-${_inc}`,

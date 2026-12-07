@@ -30,7 +30,6 @@ interface AddonPageProps<T extends object, I = any> {
     };
     installAction?: {
         label?: string;
-        // Ignored when onPress is defined!
         fetchFn?: (url: string) => Promise<void>;
         onPress?: () => void;
     };
@@ -91,7 +90,7 @@ function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<vo
         }
         actions={
             <Stack>
-                {/* Manual button as we don't want alert to immediately dismiss when we tap on it */}
+                { }
                 <Button
                     loading={isFetching}
                     text="Install"

@@ -193,7 +193,6 @@ export function parseColorManifest(manifest: ColorManifest): InternalColorDefini
 export function applyAndroidAlphaKeys(rawColors?: Record<string, string>) {
     if (!rawColors) return;
 
-    // these are native Discord Android keys
     const alphaMap: Record<string, [string, number]> = {
         "BLACK_ALPHA_60": ["BLACK", 0.6],
         "BRAND_NEW_360_ALPHA_20": ["BRAND_360", 0.2],
@@ -229,6 +228,6 @@ export function normalizeToHex(colorString: string | undefined): string | undefi
         color >> 16 & 0xff, // red
         color >> 8 & 0xff, // green
         color & 0xff, // blue
-        color >> 24 & 0xff // alpha
+        color >> 24 & 0xff
     ).hex();
 }

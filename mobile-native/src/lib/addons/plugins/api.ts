@@ -25,7 +25,6 @@ function shimDisposableFn<F extends DisposableFn>(unpatches: (() => void)[], f: 
 export function createBunnyPluginApi(id: string) {
     const disposers = new Array<DisposableFn>;
 
-    // proxying this would be a good idea
     const object = {
         ...window.bunny,
         api: {
@@ -44,7 +43,6 @@ export function createBunnyPluginApi(id: string) {
                 intercept: shimDisposableFn(disposers, window.bunny.api.flux.intercept)
             }
         },
-        // Added something in here? Make sure to also update BunnyPluginProperty in ./types
         plugin: {
             createStorage: <T extends object = any>() => createStorage<T>(`plugins/storage/${id}.json`),
             manifest: registeredPlugins.get(id),

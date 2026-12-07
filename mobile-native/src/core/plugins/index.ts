@@ -5,7 +5,6 @@ interface CorePlugin {
   preenabled: boolean;
 }
 
-// Called from @lib/plugins
 export const getCorePlugins = (): Record<string, CorePlugin> => ({
     "bunny.quickinstall": require("./quickinstall"),
     "bunny.badges": require("./badges"),
@@ -14,9 +13,6 @@ export const getCorePlugins = (): Record<string, CorePlugin> => ({
     "bunny.messagefix": require("./messagefix"),
 });
 
-/**
- * @internal
- */
 export function defineCorePlugin(
   instance: PluginInstanceInternal,
 ): PluginInstanceInternal {

@@ -19,18 +19,12 @@ export interface VdThemeInfo {
 
 export const themes = wrapSync(createStorage<Record<string, VdThemeInfo>>(createMMKVBackend("VENDETTA_THEMES")));
 
-/**
- * @internal
- */
 export async function writeThemeToNative(theme: VdThemeInfo | {}) {
     if (typeof theme !== "object") throw new Error("Theme must be an object");
 
-    // Save the current theme as current-theme.json. When supported by loader,
-    // this json will be written to appropriate path and be used to theme the native side.
     await createFileBackend(getThemeFilePath() || "theme.json").set(theme);
 }
 
-// Process data for some compatiblity with native side
 function processData(data: VendettaThemeManifest) {
     if (data.semanticColors) {
         const { semanticColors } = data;
@@ -57,7 +51,6 @@ function processData(data: VendettaThemeManifest) {
         if (!('theme_color_map' in data)) {
           data.spec = 2;
         }
-        //If not then Enmity theme and no spec
     }
 
     return data;
@@ -84,7 +77,6 @@ export async function fetchTheme(url: string, selected = false) {
         throw new Error(`Failed to fetch theme at ${url}`);
     }
 
-    // Validate theme
     if (!validateTheme(themeJSON)) throw new Error(`Invalid theme at ${url}`);
 
     themes[url] = {
@@ -137,16 +129,10 @@ export function getCurrentTheme() {
     return Object.values(themes).find(t => t.selected) ?? null;
 }
 
-/**
- * @internal
- */
 export function getThemeFromLoader(): VdThemeInfo | null {
     return getStoredTheme();
 }
 
-/**
- * @internal
- */
 export async function initThemes() {
     if (!isThemeSupported()) return;
     if (settings.safeMode?.enabled) return;

@@ -91,7 +91,6 @@ export default defineCorePlugin({
 
                 const allBadges: Badge[] = [];
 
-                // process role badges
                 if (userBadgeData.roles) {
                     userBadgeData.roles.forEach(roleName => {
                         const roleData = rolesData[roleName];
@@ -104,7 +103,6 @@ export default defineCorePlugin({
                     });
                 }
 
-                // process custom badges
                 if (userBadgeData.custom) {
                     allBadges.push(...userBadgeData.custom);
                 }

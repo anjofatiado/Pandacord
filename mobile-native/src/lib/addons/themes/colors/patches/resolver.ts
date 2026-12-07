@@ -73,11 +73,9 @@ export default function patchDefinitionAndResolver() {
 
             const rawValue = _colorRef.current.raw[colorDef.raw];
             if (rawValue) {
-                // Set opacity if needed
                 return colorDef.opacity === 1 ? rawValue : chroma(rawValue).alpha(colorDef.opacity).hex();
             }
 
-            // Fallback to default
             return orig(...args);
         }),
         () => {

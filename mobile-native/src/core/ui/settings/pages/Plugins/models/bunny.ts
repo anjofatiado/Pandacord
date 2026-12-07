@@ -23,7 +23,6 @@ export default function unifyBunnyPlugin(
     getBadges() {
       return [
         { source: { uri: PupuIcon } },
-        // { source: findAssetId("CheckmarkLargeBoldIcon")! }
       ];
     },
     isEnabled: () => isPluginEnabled(manifest.id),
@@ -36,11 +35,9 @@ export default function unifyBunnyPlugin(
         start ? enablePlugin(manifest.id, true) : disablePlugin(manifest.id);
       } catch (e) {
         console.error(e);
-        // showToast("Failed to toggle plugin " + e, findAssetId("Small"));
       }
     },
     resolveSheetComponent() {
-      // Return a Promise resolving to the sheet component for interface consistency
       return Promise.resolve({
         default: require("../sheets/PluginInfoActionSheet").default,
       });

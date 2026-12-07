@@ -63,7 +63,6 @@ function fetchLocale(locale: string) {
         _loadedLocale.add(resolvedLocale);
 
         if (resolvedLocale.toLowerCase().startsWith("en")) {
-            // use local default.json for english
             logger.log("[i18n] Using local default.json for English locale");
             _loadedStrings[resolvedLocale] = langDefault;
             _currentLocale = resolvedLocale;

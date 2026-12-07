@@ -37,7 +37,6 @@ export interface VendettaThemeManifest {
     };
 }
 
-/** @internal */
 export interface InternalColorDefinition {
     spec: 1 | 2 | 3;
     reference: "darker" | "light";

@@ -31,7 +31,6 @@ export async function createVdPluginObject(plugin: VendettaPlugin) {
         plugin: {
             id: plugin.id,
             manifest: plugin.manifest,
-            // Wrapping this with wrapSync is NOT an option.
             storage: await createStorage<Record<string, any>>(storage.createMMKVBackend(plugin.id)),
         },
         logger: new LoggerClass(`Pandacord » ${plugin.manifest.name}`),
@@ -39,9 +38,6 @@ export async function createVdPluginObject(plugin: VendettaPlugin) {
 }
 
 export const initVendettaObject = (): any => {
-    // pitfall: this assumes the returning module(s) are the same within the same location
-    // find(m => m.render?.name === "ActionSheet") - would work fine
-    // ["trackThis", "trackThat"].forEach(p => find(m => m[p])) - would not
     const createStackBasedFilter = (fn: any) => {
         return (filter: (m: any) => boolean) => {
             return fn(metro.factories.createSimpleFilter(filter, cyrb64Hash(new Error().stack!)));
@@ -69,8 +65,6 @@ export const initVendettaObject = (): any => {
                     if (props.includes("ActionSheetTitleHeader")) {
                         const module = metro.findByProps("ActionSheetRow");
 
-                        // returning a fake object probably wouldn't cause an issue,
-                        // since the original object are full of getters anyway
                         return {
                             ...module,
                             ActionSheetTitleHeader: module.BottomSheetTitleHeader,
@@ -225,7 +219,6 @@ export const initVendettaObject = (): any => {
             awaitSyncWrapper: (store: any) => storage.awaitStorage(store),
             createMMKVBackend: (store: string) => storage.createMMKVBackend(store),
             createFileBackend: (file: string) => {
-                // Redirect path to vendetta_theme.json
                 if (isPyonLoader() && file === "vendetta_theme.json") {
                     file = "pyon/current-theme.json";
                 }

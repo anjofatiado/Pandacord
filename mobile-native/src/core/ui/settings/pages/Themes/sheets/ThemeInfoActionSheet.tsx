@@ -26,7 +26,6 @@ function ThemeInfoIconButton(props: ComponentProps<typeof IconButton>) {
   return <IconButton {...props} label={props.label} />;
 }
 
-// theme title component for header
 function TitleComponent({ theme }: { theme: VdThemeInfo }) {
   const { authors } = theme.data;
 
@@ -63,11 +62,9 @@ export default function ThemeInfoActionSheet({
   theme,
   navigation,
 }: ThemeInfoActionSheetProps) {
-  // use component state to track theme data
   const [themeState, setThemeState] = useState({ ...theme });
   const [loading, setLoading] = useState(false);
 
-  // periodic refresh to detect external changes to theme state
   useEffect(() => {
     const interval = setInterval(() => {
       setThemeState({ ...theme });
@@ -77,7 +74,6 @@ export default function ThemeInfoActionSheet({
   }, [theme]);
 
   const copyThemeUrl = () => {
-    // Copy theme ID as URL
     clipboard.setString(themeState.id);
     if (typeof showToast?.showCopyToClipboard === "function") {
       showToast.showCopyToClipboard();

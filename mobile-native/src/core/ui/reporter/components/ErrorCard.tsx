@@ -25,13 +25,11 @@ export default function ErrorCard(props: ErrorCardProps) {
             <TwinButtons>
                 {props.onRetryRender && <Button
                     variant="destructive"
-                    // icon={findAssetId("RetryIcon")}
                     text={Strings.RETRY_RENDER}
                     onPress={props.onRetryRender}
                 />}
                 {props.error instanceof Error ? <Button
                     text={"Details"}
-                    // icon={findAssetId("CircleInformationIcon-primary")}
                     onPress={() => showSheet(
                         "BunnyErrorDetailsActionSheet",
                         ErrorDetailsActionSheet,

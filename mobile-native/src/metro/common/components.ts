@@ -14,18 +14,14 @@ const bySingularProp = createFilterDefinition<[string]>(
 const findSingular = (prop: string) => proxyLazy(() => findExports(bySingularProp(prop))?.[prop]);
 const findProp = (...props: string[]) => proxyLazy(() => findByProps(...props)[props[0]]);
 
-// Discord
 export const LegacyAlert = findByDisplayNameLazy("FluxContainer(Alert)");
 export const CompatButton = findByPropsLazy("Looks", "Colors", "Sizes");
 export const HelpMessage = findByNameLazy("HelpMessage");
 
-// React Native's included SafeAreaView only adds padding on iOS.
 export const { SafeAreaView, SafeAreaProvider, useSafeAreaInsets } = lazyDestructure(() => findByProps("useSafeAreaInsets"));
 
-// ActionSheet
 export const ActionSheetRow = findProp("ActionSheetRow");
 
-// Buttons
 export const Button = findSingular("Button") as t.Button;
 export const TwinButtons = findProp("TwinButtons") as t.TwinButtons;
 export const IconButton = findSingular("IconButton") as t.IconButton;
@@ -33,7 +29,6 @@ export const RowButton = findProp("RowButton") as t.RowButton;
 
 export const PressableScale = findProp("PressableScale");
 
-// Tables
 export const TableRow = findProp("TableRow") as t.TableRow;
 export const TableRowIcon = findProp("TableRowIcon") as t.TableRowIcon;
 export const TableRowTrailingText = findProp("TableRowTrailingText") as t.TableRowTrailingText;
@@ -51,29 +46,23 @@ export const FormSwitch = findSingular("FormSwitch");
 export const FormRadio = findSingular("FormRadio");
 export const FormCheckbox = findSingular("FormCheckbox");
 
-// Card
 export const Card = findProp("Card");
 export const RedesignCompat = proxyLazy(() => findByProps("RedesignCompat").RedesignCompat);
 
-// Alert
 export const AlertModal = findProp("AlertModal");
 export const AlertActionButton = findProp("AlertActionButton");
 export const AlertActions = findProp("AlertActions");
 
-// Pile
 export const AvatarPile = findSingular("AvatarPile");
 
-// Misc.
 export const ContextMenu = findProp("ContextMenu") as t.ContextMenu;
 export const Stack = findProp("Stack") as t.Stack;
 export const Avatar = findProp("default", "AvatarSizes", "getStatusSize");
 
 
-// Inputs
 export const TextInput = findSingular("TextInput") as t.TextInput;
 export const TextArea = findSingular("TextArea");
 
-// SegmentedControl
 export const SegmentedControl = findProp("SegmentedControl") as t.SegmentedControl;
 export const SegmentedControlPages = findProp("SegmentedControlPages") as t.SegmentedControlPages;
 export const useSegmentedControlState = findSingular("useSegmentedControlState") as (arg: t.SegmentedControlStateArgs) => t.SegmentedControlState;

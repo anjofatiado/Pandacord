@@ -10,7 +10,6 @@ import { version } from "bunny-build-info";
 import { Platform, type PlatformConstants, StyleSheet } from "react-native";
 
 export interface RNConstants extends PlatformConstants {
-    // Android
     Version: number;
     Release: string;
     Serial: string;
@@ -20,16 +19,12 @@ export interface RNConstants extends PlatformConstants {
     Manufacturer: string;
     ServerHost?: string;
 
-    // iOS
     forceTouchAvailable: boolean;
     interfaceIdiom: string;
     osVersion: string;
     systemName: string;
 }
 
-/**
- * @internal
- */
 export async function toggleSafeMode() {
     settings.safeMode = { ...settings.safeMode, enabled: !settings.safeMode?.enabled };
     if (isThemeSupported()) {
@@ -268,7 +263,6 @@ function cleanupRdt() {
     bump();
 }
 
-/** @internal */
 export function connectRdt(url: string, quiet?: boolean) {
     if (!isReactDevToolsPreloaded() || rdtClient) return;
 
@@ -316,9 +310,6 @@ export function useIsRdtConnected() {
     return connected;
 }
 
-/**
- * @internal
- */
 export function patchLogHook() {
     const unpatch = after("nativeLoggingHook", globalThis, args => {
         if (socket?.readyState === WebSocket.OPEN) {
@@ -333,7 +324,6 @@ export function patchLogHook() {
     };
 }
 
-/** @internal */
 export const versionHash = version;
 
 export function getDebugInfo() {
@@ -379,9 +369,6 @@ export function getDebugInfo() {
     };
 }
 
-/**
- * @internal
- */
 export function initDebugger() {
     if (settings.autoDebugger) {
         try {

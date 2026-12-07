@@ -1,14 +1,3 @@
-/* Pandacord — PandaBadges para mobile (Kettu). GPL-3.0-or-later.
- *
- * Porte do plugin pandaBadges do Pandacord de desktop para a API do Kettu.
- * Busca as insígnias do perfil na API do Pandacord
- * (GET {apiUrl}/api/client/profiles/:id/badges) e as exibe no perfil,
- * seguindo o mesmo padrão do plugin core "bunny.badges".
- *
- * A URL base da API é configurável nas configurações do plugin. Sem ela
- * (padrão vazio), o plugin não faz nada: a API do Pandacord ainda não tem
- * um endereço público fixo.
- */
 import { after } from "@lib/api/patcher";
 import { onJsxCreate } from "@lib/api/react/jsx";
 import { findByNameLazy } from "@metro";

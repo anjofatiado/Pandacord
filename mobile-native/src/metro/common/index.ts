@@ -5,7 +5,6 @@ import type { Dispatcher } from "./types/flux";
 
 export * as components from "./components";
 
-// Discord
 export const constants = findByPropsLazy("Fonts", "Permissions");
 export const channels = findByPropsLazy("getVoiceChannelId");
 export const i18n = findByPropsLazy("Messages");
@@ -24,7 +23,6 @@ export const semver = findByPropsLazy("parse", "clean");
 export const tokens = findByPropsLazy("unsafe_rawColors", "colors");
 export const { useToken } = lazyDestructure(() => findByProps("useToken"));
 
-// Polyfill LinkingUtils
 
 const openURL = (url: string) => Linking.openURL(url);
 export const url = nativeModuleProxy.NativeLinkingModule || nativeModuleProxy.DCDLinkingManager ? {
@@ -39,12 +37,9 @@ export const url = nativeModuleProxy.NativeLinkingModule || nativeModuleProxy.DC
     handleMessageLinking: findByFilePathLazy("modules/links/native/handleContentLinking.tsx", true),
 } : findByPropsLazy("openURL", "openDeeplink");
 
-// Flux
 export const Flux = findByPropsLazy("connectStores");
-// TODO: Making this a proxy/lazy fuck things up for some reason
 export const FluxDispatcher = findByProps("_interceptors") as Dispatcher;
 export const FluxUtils = findByProps("useStateFromStores");
 
-// React
 export const React = window.React = findByPropsLazy("createElement") as typeof import("react");
 export const ReactNative = window.ReactNative = findByPropsLazy("AppRegistry") as typeof import("react-native");

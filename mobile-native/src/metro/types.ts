@@ -1,6 +1,5 @@
 import { Nullish } from "@lib/utils/types";
 
-/** @see {@link https://github.com/facebook/metro/blob/c2d7539dfc10aacb2f99fcc2f268a3b53e867a90/packages/metro-runtime/src/polyfills/require.js} */
 export namespace Metro {
     export type DependencyMap = Array<ModuleID> & {
         readonly paths?: Readonly<Record<ModuleID, string>> | undefined;
@@ -39,48 +38,27 @@ export namespace Metro {
     }
 
     export interface ModuleDefinition {
-        /** Set to undefined once module is initialized */
         dependencyMap: DependencyMap | Nullish;
-        /** Error.value thrown by the factory */
         error?: any;
-        /** Set to undefined once module is initialized */
         factory: FactoryFn | undefined;
-        /**
-         * If factory thrown any error
-         * */
         hasError: boolean;
         /**
          * Only available on Discord's development environment, will never be defined on release builds
          * */
         hot?: HotModuleReloadingData | undefined;
-        /**
-         * Cached `import *` imports in Metro, always an empty object as Bunny prevents outdated import cache
-         * */
         importedAll: any;
-        /**
-         * Cached `import module from "./module"` imports in Metro, always an empty object as Bunny prevents outdated import cache
-         * */
         importedDefault: any;
-        /**
-         * Whether factory has been successfully called
-         * */
         isInitialized: boolean;
         /**
          * Only available on Discord's development environment, will never be defined on release builds
          * */
         path?: string | undefined;
-        /**
-         * Acts as CJS module in the bundler
-         * */
         publicModule: Module;
         /**
          * Only available on Discord's development environment, will never be defined on release builds
          * */
         verboseName?: string | undefined;
 
-        /**
-         * This is set by us. Should be available for all Discord's tsx modules!
-         */
         __filePath?: string;
     }
 
@@ -111,9 +89,7 @@ export namespace Metro {
     export interface Require extends RequireFn {
         importDefault: RequireFn;
         importAll: RequireFn;
-        /** @throws {Error} A macro, will always throws an error at runtime */
         context: () => never;
-        /** @throws {Error} A macro, will always throws an error at runtime */
         resolveWeak: () => never;
         unpackModuleId: (moduleId: ModuleID) => {
             localId: number;

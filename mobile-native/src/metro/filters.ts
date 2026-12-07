@@ -27,8 +27,6 @@ export const byStoreName = createFilterDefinition<[string]>(
 );
 
 export const byFilePath = createFilterDefinition<[string, boolean]>(
-    // module return depends on defaultCheck. if true, it'll return module.default, otherwise the whole module
-    // unlike filters like byName, defaultCheck doesn't affect the return since we don't rely on exports, but only its ID
     // one could say that this is technically a hack, since defaultCheck is meant for filtering exports
     ([path, exportDefault], _, id, defaultCheck) => (exportDefault === defaultCheck) && metroModules[id]?.__filePath === path,
     ([path, exportDefault]) => `bunny.metro.byFilePath(${path},${exportDefault})`

@@ -7,12 +7,10 @@ import { ImageSourcePropType, PressableProps } from "react-native";
 import { SharedValue } from "react-native-reanimated";
 import { LiteralUnion } from "type-fest";
 
-// Abandon all hope, ye who enter here
 type Style = RN.ViewStyle & RN.ImageStyle & RN.TextStyle;
 
 type InteractiveSize = "sm" | "md" | "lg";
 
-// Buttons
 type ButtonVariant = "primary" | "secondary" | "tertiary" | "destructive" | "active";
 
 interface ButtonProps {
@@ -37,7 +35,6 @@ interface TwinButtonsProps {
 
 export type TwinButtons = React.ComponentType<TwinButtonsProps>;
 
-// Segmented Control
 interface SegmentedControlItem {
     id: string;
     label: string;
@@ -60,7 +57,7 @@ export interface SegmentedControlState {
     itemDimensions: SharedValue<unknown[]>;
     pageWidth: number;
     pressedIndex: SharedValue<number>;
-    onPageChangeRef: MutableRefObject<unknown>; // { current: undefined }
+    onPageChangeRef: MutableRefObject<unknown>;
     setActiveIndex: (index: number) => void;
     setItemDimensions: (index: number, dimensions: unknown[]) => void;
     useReducedMotion: boolean;
@@ -88,7 +85,6 @@ interface CompatSegmentedControlProps {
 
 export type CompatSegmentedControl = React.FC<CompatSegmentedControlProps>;
 
-// TODO: Confirm if this is real
 interface TextInputProps extends Omit<RN.TextInputProps, "onChange" | "onChangeText" | "value"> {
     defaultValue?: string;
     description?: string;
@@ -129,9 +125,7 @@ interface RowButtonProps {
 export type RowButton = React.FC<RowButtonProps>;
 
 interface StackProps {
-    /** defaults to vertical */
     direction?: "vertical" | "horizontal";
-    /** defaults to 8 */
     spacing?: number;
 }
 

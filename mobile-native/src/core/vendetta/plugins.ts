@@ -11,14 +11,12 @@ type EvaledPlugin = {
     settings: React.ComponentType<unknown>;
 };
 
-// See https://github.com/vendetta-mod/polymanifest
 interface PluginManifest {
     name: string;
     description: string;
     authors: Author[];
     main: string;
     hash: string;
-    // Vendor-specific field, contains our own data
     vendetta?: {
         icon?: string;
     };
@@ -63,9 +61,8 @@ export const VdPluginManager = {
 
         if (existingPlugin?.manifest.hash !== pluginManifest.hash) {
             try {
-                // by polymanifest spec, plugins should always specify their main file, but just in case
                 pluginJs = await (await this.pluginFetch(id + (pluginManifest.main || "index.js"))).text();
-            } catch { } // Empty catch, checked below
+            } catch { }
         }
 
         if (!pluginJs && !existingPlugin) throw new Error(`Failed to fetch JS for ${id}`);
@@ -86,16 +83,12 @@ export const VdPluginManager = {
         if (enabled) await this.startPlugin(id);
     },
 
-    /**
-     * @internal
-     */
     async evalPlugin(plugin: VendettaPlugin) {
         const vendettaForPlugins = {
             ...window.vendetta,
             plugin: {
                 id: plugin.id,
                 manifest: plugin.manifest,
-                // Wrapping this with wrapSync is NOT an option.
                 storage: await createStorage<Record<string, any>>(createMMKVBackend(plugin.id)),
             },
             logger: new LoggerClass(`Pandacord » ${plugin.manifest.name}`),
@@ -163,17 +156,12 @@ export const VdPluginManager = {
         await purgeStorage(id);
     },
 
-    /**
-     * @internal
-     */
     async initPlugins() {
         await awaitStorage(settings, plugins);
         const allIds = Object.keys(plugins);
 
         if (!settings.safeMode?.enabled) {
-            // Loop over any plugin that is enabled, update it if allowed, then start it.
             Promise.allSettled(allIds.filter(pl => plugins[pl].enabled).map(async pl => (plugins[pl].update && await this.fetchPlugin(pl).catch((e: Error) => logger.error(e.message)), await this.startPlugin(pl))));
-            // Wait for the above to finish, then update all disabled plugins that are allowed to.
             allIds.filter(pl => !plugins[pl].enabled && plugins[pl].update).forEach(pl => this.fetchPlugin(pl));
         }
 

@@ -13,7 +13,7 @@ function SettingsSection() {
     return <>
         {Object.keys(registeredSections).map(sect => registeredSections[sect].length > 0 && (
             <LegacyFormSection key={sect} title={sect}>
-                { /** Is usePredicate here safe? */}
+                { }
                 {registeredSections[sect].filter(r => r.usePredicate?.() ?? true).map((row, i, arr) => (
                     <>
                         <LegacyFormRow

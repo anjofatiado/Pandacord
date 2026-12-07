@@ -3,20 +3,16 @@ import { findByProps } from "@metro";
 import { instead } from "@lib/api/patcher";
 import { logger } from "@lib/utils/logger";
 
-// Type for functions that need to be cleaned up when plugin is disabled
 type PatchCleanupFn = () => void;
 
-// Store all active patches for cleanup
 let patches: PatchCleanupFn[] = [];
 
-// AnalyticsUtils and other tracking utilities
 const AnalyticsUtils = findByProps("AnalyticsActionHandlers");
 const SuperPropUtils = findByProps("encodeProperties", "track");
 const VoiceStateUtils = findByProps("getVoiceStateMetadata");
 const CrashReportUtils = findByProps("submitLiveCrashReport");
 const MetricsUtils = findByProps("_metrics");
 
-// Sentry interface definition to avoid TypeScript errors
 interface SentryClient {
   getOptions: () => { enabled: boolean };
   close: () => void;
@@ -38,20 +34,17 @@ interface GlobalSentry {
   hub?: SentryHub;
 }
 
-// Get Sentry objects with proper type checking
 const sentryGlobal = (globalThis as unknown as { __SENTRY__?: GlobalSentry })
   .__SENTRY__;
 const sentryHub = sentryGlobal?.hub;
 const sentryClient = sentryHub?.getClient();
 
-// Sentry related objects with type safety
 const Sentry = {
   initializer: findByProps("initSentry"),
   main: sentryHub,
   client: sentryClient,
 };
 
-// Utility function to create no-operation patches
 const noop = (prop: string, parent: Record<string, any>): PatchCleanupFn => {
   try {
     return instead(prop, parent, () => undefined);
@@ -60,9 +53,7 @@ const noop = (prop: string, parent: Record<string, any>): PatchCleanupFn => {
   }
 };
 
-// Network tracking prevention
 function patchNetwork(): PatchCleanupFn {
-  // Analytics and tracking endpoints to block
   const analyticsTest =
     /client-analytics\.braintreegateway\.com|discord\.com\/api\/v9\/(science|track)|app\.adjust\..*|.*\.ingest\.sentry\.io/;
 
@@ -90,7 +81,6 @@ function patchNetwork(): PatchCleanupFn {
   }
 }
 
-// Console patching to remove Sentry wrappers
 function patchConsole(): PatchCleanupFn {
   type ConsoleFunction = Function & { __sentry_original__?: Function };
   type ConsoleFunctions = Record<string, ConsoleFunction>;
@@ -98,7 +88,6 @@ function patchConsole(): PatchCleanupFn {
   const sentrified: ConsoleFunctions = {};
 
   try {
-    // We need to use Object.keys because TypeScript doesn't allow indexing Console with strings
     (Object.keys(console) as Array<keyof Console>).forEach((key) => {
       const consoleFunc = (console as unknown as ConsoleFunctions)[key];
       if (consoleFunc) {
@@ -121,36 +110,28 @@ function patchConsole(): PatchCleanupFn {
   };
 }
 
-// Miscellaneous tracking functions
 function patchMiscellaneous(): PatchCleanupFn {
   const miscPatches = [
-    // Global analytics utilities
     AnalyticsUtils?.AnalyticsActionHandlers &&
       noop("handleTrack", AnalyticsUtils.AnalyticsActionHandlers),
     AnalyticsUtils?.AnalyticsActionHandlers &&
       noop("handleFingerprint", AnalyticsUtils.AnalyticsActionHandlers),
 
-    // Super properties tracking
     SuperPropUtils && noop("track", SuperPropUtils),
 
-    // Voice state metadata tracking
     VoiceStateUtils && noop("trackWithMetadata", VoiceStateUtils),
 
-    // Crash reporter
     CrashReportUtils && noop("submitLiveCrashReport", CrashReportUtils),
 
-    // Metrics
     MetricsUtils?._metrics && noop("push", MetricsUtils._metrics),
   ].filter(Boolean) as PatchCleanupFn[];
 
   return () => miscPatches.forEach((p) => p());
 }
 
-// Sentry error reporting prevention
 function patchSentry(): PatchCleanupFn {
   const sentryPatches: PatchCleanupFn[] = [];
 
-  // Add patches if Sentry components exist
   if (Sentry.initializer) {
     sentryPatches.push(noop("initSentry", Sentry.initializer));
   }
@@ -159,7 +140,6 @@ function patchSentry(): PatchCleanupFn {
     sentryPatches.push(noop("addBreadcrumb", Sentry.main));
   }
 
-  // Disable Sentry client
   if (Sentry.client) {
     try {
       Sentry.client.getOptions().enabled = false;
@@ -175,7 +155,6 @@ function patchSentry(): PatchCleanupFn {
         }
       }
     } catch (e) {
-      // Silent fail
     }
   }
 
@@ -183,13 +162,11 @@ function patchSentry(): PatchCleanupFn {
     try {
       sentryPatches.forEach((p) => p());
 
-      // Re-enable Sentry client on cleanup
       if (Sentry.client) {
         Sentry.client.getOptions().enabled = true;
         Sentry.client.open();
       }
     } catch (e) {
-      // Silent fail
     }
   };
 }
@@ -209,7 +186,6 @@ export default defineCorePlugin({
   },
 
   start() {
-    // Apply all patches
     patches = [
       patchNetwork(),
       patchConsole(),
@@ -221,7 +197,6 @@ export default defineCorePlugin({
   },
 
   stop() {
-    // Call all cleanup functions
     patches.forEach((p) => p?.());
     patches = [];
 

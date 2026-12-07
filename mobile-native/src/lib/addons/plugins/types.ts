@@ -4,7 +4,6 @@ import { Logger } from "@lib/utils/logger";
 
 export type PluginRepo = Record<string, {
     version: string;
-    // For plugin developing convenience, plugins with this on will always get fetched
     alwaysFetch?: boolean;
 }> & {
     $meta: {

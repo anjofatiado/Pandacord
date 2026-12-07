@@ -70,7 +70,6 @@ export async function updateFont(fontDef: FontDefinition) {
     let fontDefCopy = { ...fontDef }
     if (fontDefCopy.source) fontDefCopy = {
         ...await fetch(fontDefCopy.source).then(it => it.json()),
-        // Can't change these properties
         name: fontDef.name,
         source: fontDef.source
     }

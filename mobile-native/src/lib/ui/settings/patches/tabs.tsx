@@ -21,7 +21,6 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
         .flatMap(sect => sect.map(row => ({
             [row.key]: {
                 type: "pressable",
-                // title was renamed to useTitle, both are here for compatibility (thanks kmiioo) https://codeberg.org/raincord/rain/pulls/52
                 title: row.title,
                 useTitle: row.title,
                 icon: row.icon,
@@ -93,7 +92,6 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
                 const accountSectionIndex = sections.findIndex((i: any) => i.settings?.includes("ACCOUNT"));
             
                 if (accountSectionIndex !== -1) {
-                    // Credit to @palmdevs - https://discord.com/channels/1196075698301968455/1243605828783571024/1307940348378742816
 
                     let index = accountSectionIndex + 1;
                 
@@ -114,10 +112,9 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
 
     }catch{
     unpatches.push(after("default", SettingsOverviewScreen, (_, ret) => {
-        if (useIsFirstRender()) return; // :shrug:
+        if (useIsFirstRender()) return;
 
         const { sections } = findInReactTree(ret, i => i.props?.sections).props;
-        // Credit to @palmdevs - https://discord.com/channels/1196075698301968455/1243605828783571024/1307940348378742816
         let index = -~sections.findIndex((i: any) => i.settings.includes("ACCOUNT")) || 1;
 
         Object.keys(registeredSections).forEach(sect => {

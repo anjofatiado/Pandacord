@@ -29,10 +29,8 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
                         <Text variant="heading-lg/semibold">
                             {font.name}
                         </Text>
-                        {/* TODO: Text wrapping doesn't work well */}
-                        {/* <Text color="text-muted" variant="text-sm/semibold">
-                            {font.description}
-                        </Text> */}
+                        { }
+                        { }
                     </View>
                     <View style={{ marginLeft: "auto" }}>
                         <Stack spacing={12} direction="horizontal">

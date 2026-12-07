@@ -25,8 +25,6 @@ function buildInitCache() {
         polyfillIndex: {} as Record<string, ModulesMap | undefined>
     } as const;
 
-    // Force load all modules so useful modules are pre-cached. Add a minor
-    // delay so the cache is initialized before the modules are loaded.
     setTimeout(() => {
         for (const id in window.modules) {
             require("./modules").requireModule(id);
@@ -37,7 +35,6 @@ function buildInitCache() {
     return cache;
 }
 
-/** @internal */
 export async function initMetroCache() {
     if (!await fileExists(BUNNY_METRO_CACHE_PATH)) return void buildInitCache();
     const rawCache = await readFile(BUNNY_METRO_CACHE_PATH);
@@ -72,7 +69,6 @@ function extractExportsFlags(moduleExports: any) {
     return bit;
 }
 
-/** @internal */
 export function indexExportsFlags(moduleId: number, moduleExports: any) {
     const flags = extractExportsFlags(moduleExports);
     if (flags && flags !== ModuleFlags.EXISTS) {
@@ -80,17 +76,14 @@ export function indexExportsFlags(moduleId: number, moduleExports: any) {
     }
 }
 
-/** @internal */
 export function indexBlacklistFlag(id: number) {
     _metroCache.flagsIndex[id] |= ModuleFlags.BLACKLISTED;
 }
 
-/** @internal */
 export function indexAssetModuleFlag(id: number) {
     _metroCache.flagsIndex[id] |= ModuleFlags.ASSET;
 }
 
-/** @internal */
 export function getCacherForUniq(uniq: string, allFind: boolean) {
     const indexObject = _metroCache.findIndex[uniq] ??= {};
 
@@ -100,7 +93,6 @@ export function getCacherForUniq(uniq: string, allFind: boolean) {
 
             saveCache();
         },
-        // Finish may not be called by single find
         finish(notFound: boolean) {
             if (allFind) indexObject[`_${ModulesMapInternal.FULL_LOOKUP}`] = 1;
             if (notFound) indexObject[`_${ModulesMapInternal.NOT_FOUND}`] = 1;
@@ -110,7 +102,6 @@ export function getCacherForUniq(uniq: string, allFind: boolean) {
     };
 }
 
-/** @internal */
 export function getPolyfillModuleCacher(name: string) {
     const indexObject = _metroCache.polyfillIndex[name] ??= {};
 

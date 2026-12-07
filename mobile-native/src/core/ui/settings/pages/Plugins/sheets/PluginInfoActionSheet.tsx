@@ -29,7 +29,6 @@ export default function PluginInfoActionSheet({
   plugin.usePluginState();
   const [loading, setLoading] = useState(false);
 
-  // Determine plugin type
   const isVendettaPlugin = plugin.id.includes("/");
   const isCorePlugin =
     plugin.id.startsWith("bunny.") || plugin.id.startsWith("vendetta.");
@@ -65,8 +64,6 @@ export default function PluginInfoActionSheet({
         if (vdPlugin.enabled) await VdPluginManager.startPlugin(plugin.id);
         showToast("Plugin refreshed successfully");
       } else {
-        // For Bunny plugins
-        // If you have a refreshPlugin function, call it here
         showToast("Plugin refreshed successfully");
       }
     } catch (e) {

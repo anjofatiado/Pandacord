@@ -218,7 +218,6 @@ export default function Developer() {
                                 },
                                 options: [
                                     // @ts-expect-error
-                                    // Of course, to trigger an error, we need to do something incorrectly. The below will do!
                                     { label: Strings.PUPU, onPress: () => navigation.push("PUPU_CUSTOM_PAGE", { render: () => <undefined /> }) },
                                     { label: "Discord", isDestructive: true, onPress: () => navigation.push("PUPU_CUSTOM_PAGE", { noErrorBoundary: true }) },
                                 ],

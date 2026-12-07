@@ -4,7 +4,6 @@ const {
     instead: _instead
 } = require("spitroast");
 
-/** @internal */
 export const _patcherDelaySymbol = Symbol.for("bunny.api.patcher.delay");
 
 type Unpatcher = () => boolean;
@@ -63,5 +62,4 @@ export const after = create(_after) as AfterFn;
 export const before = create(_before) as BeforeFn;
 export const instead = create(_instead) as InsteadFn;
 
-/** @internal */
 export default { after, before, instead };

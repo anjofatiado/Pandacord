@@ -5,9 +5,6 @@ import { commands as commandsModule, messageUtil } from "@metro/common";
 
 let commands: ApplicationCommand[] = [];
 
-/**
- * @internal
- */
 export function patchCommands() {
     const unpatch = after("getBuiltInCommands", commandsModule, ([type], res: ApplicationCommand[]) => {
         return [...res, ...commands.filter(c =>
@@ -16,7 +13,6 @@ export function patchCommands() {
         ];
     });
 
-    // Register core commands
     [
         require("@core/commands/eval"),
         require("@core/commands/debug"),
@@ -30,7 +26,6 @@ export function patchCommands() {
 }
 
 export function registerCommand(command: BunnyApplicationCommand): () => void {
-    // Get built in commands
     let builtInCommands: ApplicationCommand[];
     try {
         builtInCommands = commandsModule.getBuiltInCommands(ApplicationCommandType.CHAT, true, false);
@@ -42,10 +37,8 @@ export function registerCommand(command: BunnyApplicationCommand): () => void {
 
     const lastCommand = builtInCommands[builtInCommands.length - 1];
 
-    // Override the new command's id to the last command id - 1
     command.id = (parseInt(lastCommand.id!, 10) - 1).toString();
 
-    // Fill optional args
     command.__bunny = {
         shouldHide: command.shouldHide
     };
@@ -75,9 +68,7 @@ export function registerCommand(command: BunnyApplicationCommand): () => void {
         });
     });
 
-    // Add it to the commands array
     commands.push(command);
 
-    // Return command id so it can be unregistered
     return () => (commands = commands.filter(({ id }) => id !== command.id));
 }
