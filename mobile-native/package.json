@@ -44,7 +44,7 @@
     "@types/react": "19.1.8",
     "es-toolkit": "^1.39.7",
     "fuzzysort": "^3.1.0",
-    "intl-messageformat": "^10.7.16",
+    "intl-messageformat": "^12.2.1",
     "moment": "2.31.0",
     "react-devtools": "^7.0.1",
     "react-native": "0.78.0",
